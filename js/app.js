@@ -185,10 +185,19 @@
     });
 
     const syncZoomClass = () => {
-      dom.atlasStage.classList.toggle("is-zoomed-out", map.getZoom() <= 14);
+      const z = map.getZoom();
+      dom.atlasStage.classList.toggle("is-zoomed-out", z <= 14);
+      updateLabelVisibility();
     };
     map.on("zoomend", syncZoomClass);
     syncZoomClass();
+  }
+
+  function updateLabelVisibility() {
+    if (!state.map) return;
+    const zoomedIn = state.map.getZoom() >= 16;
+    const isFiltered = state.selectedCategory !== "all" || state.searchQuery.trim().length > 0;
+    dom.atlasStage.classList.toggle("show-pin-labels", zoomedIn || isFiltered);
   }
 
   function setBasemap(key) {
@@ -377,7 +386,8 @@
       .filter((loc) => Number.isFinite(loc.lat) && Number.isFinite(loc.lng));
   }
 
-  function createPinIcon(category, isSelected) {
+  function createPinIcon(loc, isSelected) {
+    const category = loc.categoryObj;
     const selectedClass = isSelected ? " is-selected" : "";
     const strokeCol = isSelected ? "#F2AF4A" : "#FFFFFF";
 
@@ -389,7 +399,7 @@
       html: `
         <div class="pin-anchor${selectedClass}" style="--pin-color:${category.color};">
           <span class="pin-sonar" aria-hidden="true"></span>
-          <svg width="34" height="42" viewBox="0 0 34 42" fill="none" aria-hidden="true">
+          <svg class="pin-shape" width="34" height="42" viewBox="0 0 34 42" fill="none" aria-hidden="true">
             <ellipse cx="17" cy="40" rx="6.5" ry="2" fill="rgba(20,43,68,0.25)"/>
             <path
               d="M17 2C8.72 2 2 8.72 2 17C2 27.3 14.8 37.2 16.3 38.4C16.72 38.72 17.28 38.72 17.7 38.4C19.2 37.2 32 27.3 32 17C32 8.72 25.28 2 17 2Z"
@@ -399,6 +409,7 @@
             />
           </svg>
           <span class="pin-glyph">${category.icon}</span>
+          <span class="pin-label">${escapeHtml(loc.nama)}</span>
         </div>
       `
     });
@@ -431,7 +442,7 @@
     filteredLocations.forEach((loc) => {
       const isSelected = state.selectedId === loc.id;
       const marker = L.marker([loc.lat, loc.lng], {
-        icon: createPinIcon(loc.categoryObj, isSelected),
+        icon: createPinIcon(loc, isSelected),
         title: loc.nama,
         keyboard: true,
         zIndexOffset: isSelected ? 600 : 100
@@ -458,7 +469,7 @@
       const loc = state.locations.find((item) => item.id === id);
       if (!loc) return;
       const isSelected = state.selectedId === id;
-      marker.setIcon(createPinIcon(loc.categoryObj, isSelected));
+      marker.setIcon(createPinIcon(loc, isSelected));
       marker.setZIndexOffset(isSelected ? 600 : 100);
     });
   }
@@ -667,6 +678,7 @@
     renderMarkers(filtered);
     renderCategoryGrid();
     renderDirectory(filtered);
+    updateLabelVisibility();
     dom.togglePinsCheckbox.checked = state.showPins;
     dom.zenPinsLabel.textContent = state.showPins ? "Sembunyikan Pin" : "Tampilkan Pin";
     dom.zenPinsBtn.setAttribute("aria-pressed", String(state.showPins));
