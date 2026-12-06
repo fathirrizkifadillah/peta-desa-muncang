@@ -6,6 +6,7 @@
 window.MUNCANG_CONFIG = {
   dataPaths: {
     boundary: "data/batas-desa-muncang.geojson",
+    dusunBoundary: "data/batas-dusun-muncang.geojson",
     locations: "data/lokasi-desa.geojson"
   },
 

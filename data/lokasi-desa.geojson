@@ -2,10 +2,60 @@
   "type": "FeatureCollection",
   "name": "lokasi_desa_muncang",
   "metadata": {
-    "status": "pra-kkn-data-awal",
-    "catatan": "Berisi 9 fasilitas pendidikan dengan koordinat referensi resmi Kemendikdasmen dan 11 lokasi tercatat Desa Muncang dengan koordinat estimasi awal yang akan divalidasi saat survei lapangan KKN."
+    "status": "terverifikasi-osm-kemendikdasmen",
+    "catatan": "Seluruh 33 titik pada file ini berasal dari footprint bangunan & jembatan tercatat OpenStreetMap serta referensi Kemendikdasmen (tanpa titik perkiraan/tebakan). Kategori UMKM & Pariwisata akan dilengkapi dari survei lapangan KKN."
   },
   "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "gov-kantor-desa-muncang",
+        "nama": "Kantor Desa Muncang",
+        "kategori": "pemerintahan",
+        "subkategori": "Kantor Pemerintahan Desa",
+        "dusun": "Kp. Sudi — Dusun Cipende",
+        "alamat": "Kp. Sudi, Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya 46473",
+        "deskripsi": "Pusat pelayanan administrasi kependudukan dan pemerintahan Desa Muncang.",
+        "foto": "",
+        "kontak": "",
+        "jam_operasional": "Senin–Jumat, 08.00–15.00 WIB",
+        "sumber": "OpenStreetMap (Bangunan Tercatat)",
+        "status_data": "publik_tercatat",
+        "tanggal_survei": ""
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.081892,
+          -7.471488
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "hlt-pustu-muncang",
+        "nama": "Pustu Desa Muncang",
+        "kategori": "kesehatan",
+        "subkategori": "Puskesmas Pembantu / Klinik Desa",
+        "dusun": "Kp. Muncang (Dusun Muncang)",
+        "alamat": "Kp. Muncang, Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya",
+        "deskripsi": "Fasilitas pelayanan kesehatan dasar desa (Puskesmas Pembantu) di Kampung Muncang.",
+        "foto": "",
+        "kontak": "",
+        "jam_operasional": "",
+        "sumber": "OpenStreetMap (Bangunan Tercatat)",
+        "status_data": "publik_tercatat",
+        "tanggal_survei": ""
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.085824,
+          -7.470274
+        ]
+      }
+    },
     {
       "type": "Feature",
       "properties": {
@@ -13,19 +63,22 @@
         "nama": "SDN 1 Muncang",
         "kategori": "pendidikan",
         "subkategori": "Sekolah Dasar Negeri (NPSN 20210289)",
-        "dusun": "Kp. Muncang",
+        "dusun": "Kp. Muncang (Dusun Muncang)",
         "alamat": "Kp. Muncang, Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya 46473",
-        "deskripsi": "Sekolah dasar negeri yang melayani pendidikan dasar warga sekitar Kampung Muncang dan pusat desa.",
+        "deskripsi": "Sekolah dasar negeri yang melayani pendidikan dasar warga Kampung Muncang dan sekitarnya.",
         "foto": "",
         "kontak": "",
         "jam_operasional": "Senin–Sabtu, 07.00–12.30 WIB",
-        "sumber": "Data Referensi Kemendikdasmen",
+        "sumber": "OpenStreetMap & Kemendikdasmen",
         "status_data": "publik_tercatat",
         "tanggal_survei": ""
       },
       "geometry": {
         "type": "Point",
-        "coordinates": [108.0854, -7.4702]
+        "coordinates": [
+          108.085497,
+          -7.470141
+        ]
       }
     },
     {
@@ -35,63 +88,22 @@
         "nama": "SMPN 2 Sodonghilir",
         "kategori": "pendidikan",
         "subkategori": "Sekolah Menengah Pertama Negeri (NPSN 20210818)",
-        "dusun": "Dusun Muncang",
+        "dusun": "Kp. Sudi / Muncang — Dusun Cipende",
         "alamat": "Jl. Raya Muncang, Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya 46473",
-        "deskripsi": "Sekolah menengah pertama negeri di jalur utama Desa Muncang yang menjadi rujukan pendidikan tingkat SMP di wilayah sekitar.",
+        "deskripsi": "Sekolah menengah pertama negeri di Desa Muncang, berdekatan dengan Kantor Desa Muncang.",
         "foto": "",
         "kontak": "",
         "jam_operasional": "Senin–Sabtu, 07.00–13.30 WIB",
-        "sumber": "Data Referensi Kemendikdasmen",
+        "sumber": "Kemendikdasmen & OpenStreetMap",
         "status_data": "publik_tercatat",
         "tanggal_survei": ""
       },
       "geometry": {
         "type": "Point",
-        "coordinates": [108.082296, -7.470492]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "id": "edu-sdn2-muncang",
-        "nama": "SDN 2 Muncang",
-        "kategori": "pendidikan",
-        "subkategori": "Sekolah Dasar Negeri (NPSN 20210288)",
-        "dusun": "Kp. Parakantilu",
-        "alamat": "Kp. Parakantilu, Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya 46473",
-        "deskripsi": "Sekolah dasar negeri yang melayani wilayah utara Desa Muncang, khususnya Kampung Parakantilu dan sekitarnya.",
-        "foto": "",
-        "kontak": "",
-        "jam_operasional": "Senin–Sabtu, 07.00–12.30 WIB",
-        "sumber": "Data Referensi Kemendikdasmen",
-        "status_data": "publik_tercatat",
-        "tanggal_survei": ""
-      },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [108.0869, -7.4485]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "id": "edu-sdn-kaduagung",
-        "nama": "SDN Kaduagung",
-        "kategori": "pendidikan",
-        "subkategori": "Sekolah Dasar Negeri (NPSN 20210094)",
-        "dusun": "Kp. Ciroyom",
-        "alamat": "Kp. Ciroyom, Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya 46473",
-        "deskripsi": "Sekolah dasar negeri di sisi barat Desa Muncang yang melayani pendidikan anak-anak warga Kampung Ciroyom.",
-        "foto": "",
-        "kontak": "",
-        "jam_operasional": "Senin–Sabtu, 07.00–12.30 WIB",
-        "sumber": "Data Referensi Kemendikdasmen",
-        "status_data": "publik_tercatat",
-        "tanggal_survei": ""
-      },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [108.0754, -7.461]
+        "coordinates": [
+          108.082296,
+          -7.470492
+        ]
       }
     },
     {
@@ -101,41 +113,47 @@
         "nama": "SDN Mekarjaya",
         "kategori": "pendidikan",
         "subkategori": "Sekolah Dasar Negeri (NPSN 20210038)",
-        "dusun": "Kp. Desakolot",
-        "alamat": "Kp. Desakolot, Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya 46473",
-        "deskripsi": "Sekolah dasar negeri yang melayani pendidikan dasar warga Kampung Desakolot dan sekitarnya di bagian selatan Desa Muncang.",
+        "dusun": "Kp. Sudi / Desakolot — Dusun Cipende",
+        "alamat": "Kp. Sudi / Desakolot, Dusun Cipende, Desa Muncang, Kec. Sodonghilir",
+        "deskripsi": "Sekolah dasar negeri yang melayani pendidikan dasar di wilayah Dusun Cipende dan sekitarnya.",
         "foto": "",
         "kontak": "",
         "jam_operasional": "Senin–Sabtu, 07.00–12.30 WIB",
-        "sumber": "Data Referensi Kemendikdasmen",
+        "sumber": "OpenStreetMap & Kemendikdasmen",
         "status_data": "publik_tercatat",
         "tanggal_survei": ""
       },
       "geometry": {
         "type": "Point",
-        "coordinates": [108.0806, -7.4707]
+        "coordinates": [
+          108.080818,
+          -7.470594
+        ]
       }
     },
     {
       "type": "Feature",
       "properties": {
-        "id": "edu-sdn-nagrog",
-        "nama": "SDN Nagrog",
+        "id": "edu-mi-cipende",
+        "nama": "MI Cipende",
         "kategori": "pendidikan",
-        "subkategori": "Sekolah Dasar Negeri (NPSN 20210284)",
-        "dusun": "Kp. Nagrog",
-        "alamat": "Kp. Nagrog, Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya 46473",
-        "deskripsi": "Sekolah dasar negeri yang melayani anak-anak warga Kampung Nagrog di wilayah timur laut Desa Muncang.",
+        "subkategori": "Madrasah Ibtidaiyah",
+        "dusun": "Kp. Cipende (Dusun Cipende)",
+        "alamat": "Kp. Cipende, Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya",
+        "deskripsi": "Madrasah Ibtidaiyah yang melayani pendidikan dasar berbasis keislaman di Kampung Cipende.",
         "foto": "",
         "kontak": "",
-        "jam_operasional": "Senin–Sabtu, 07.00–12.30 WIB",
-        "sumber": "Data Referensi Kemendikdasmen",
+        "jam_operasional": "",
+        "sumber": "OpenStreetMap (Bangunan Tercatat)",
         "status_data": "publik_tercatat",
         "tanggal_survei": ""
       },
       "geometry": {
         "type": "Point",
-        "coordinates": [108.0955, -7.4481]
+        "coordinates": [
+          108.076557,
+          -7.471032
+        ]
       }
     },
     {
@@ -145,19 +163,147 @@
         "nama": "SMK Al-Mukhtara",
         "kategori": "pendidikan",
         "subkategori": "Sekolah Menengah Kejuruan Swasta (NPSN 69937714)",
-        "dusun": "Kp. Situanyar",
+        "dusun": "Kp. Situanyar — Dusun Sindangjaya",
         "alamat": "Kp. Situanyar RT 02 RW 07, Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya",
-        "deskripsi": "Lembaga pendidikan menengah kejuruan swasta yang berlokasi di Kampung Situanyar, Desa Muncang.",
+        "deskripsi": "Sekolah menengah kejuruan swasta di Kampung Situanyar, Desa Muncang.",
         "foto": "",
         "kontak": "",
         "jam_operasional": "",
-        "sumber": "Data Referensi Kemendikdasmen",
+        "sumber": "OpenStreetMap & Kemendikdasmen",
         "status_data": "publik_tercatat",
         "tanggal_survei": ""
       },
       "geometry": {
         "type": "Point",
-        "coordinates": [108.0814, -7.4651]
+        "coordinates": [
+          108.08151,
+          -7.465187
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "edu-sdn-kaduagung",
+        "nama": "SDN Kaduagung",
+        "kategori": "pendidikan",
+        "subkategori": "Sekolah Dasar Negeri (NPSN 20210094)",
+        "dusun": "Kp. Kaduagung / Ciroyom (Dusun Ciroyom)",
+        "alamat": "Kp. Kaduagung / Ciroyom, Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya",
+        "deskripsi": "Sekolah dasar negeri yang melayani warga Kampung Kaduagung dan Ciroyom di sisi barat desa.",
+        "foto": "",
+        "kontak": "",
+        "jam_operasional": "Senin–Sabtu, 07.00–12.30 WIB",
+        "sumber": "OpenStreetMap & Kemendikdasmen",
+        "status_data": "publik_tercatat",
+        "tanggal_survei": ""
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.075586,
+          -7.461087
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "edu-sdn2-muncang",
+        "nama": "SDN 2 Muncang",
+        "kategori": "pendidikan",
+        "subkategori": "Sekolah Dasar Negeri (NPSN 20210288)",
+        "dusun": "Kp. Cininda / Parakantilu (Dusun Cininda)",
+        "alamat": "Kp. Parakantilu / Cininda, Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya",
+        "deskripsi": "Sekolah dasar negeri yang melayani wilayah utara Desa Muncang (Cininda dan Parakantilu).",
+        "foto": "",
+        "kontak": "",
+        "jam_operasional": "Senin–Sabtu, 07.00–12.30 WIB",
+        "sumber": "OpenStreetMap & Kemendikdasmen",
+        "status_data": "publik_tercatat",
+        "tanggal_survei": ""
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.086845,
+          -7.448635
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "edu-sdn-nagrog",
+        "nama": "SDN Nagrog",
+        "kategori": "pendidikan",
+        "subkategori": "Sekolah Dasar Negeri (NPSN 20210284)",
+        "dusun": "Kp. Nagrog (Dusun Nagrog)",
+        "alamat": "Kp. Nagrog, Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya 46473",
+        "deskripsi": "Sekolah dasar negeri yang melayani anak-anak warga Kampung Nagrog di timur laut desa.",
+        "foto": "",
+        "kontak": "",
+        "jam_operasional": "Senin–Sabtu, 07.00–12.30 WIB",
+        "sumber": "OpenStreetMap & Kemendikdasmen",
+        "status_data": "publik_tercatat",
+        "tanggal_survei": ""
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.095608,
+          -7.44816
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "edu-madrasah-alikhlas",
+        "nama": "Madrasah Al-Ikhlas",
+        "kategori": "pendidikan",
+        "subkategori": "Madrasah",
+        "dusun": "Kp. Muncang (Dusun Muncang)",
+        "alamat": "Kp. Muncang, Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya",
+        "deskripsi": "Madrasah pendidikan keagamaan yang berdampingan dengan Masjid Al-Ikhlas Kampung Muncang.",
+        "foto": "",
+        "kontak": "",
+        "jam_operasional": "",
+        "sumber": "OpenStreetMap (Bangunan Tercatat)",
+        "status_data": "publik_tercatat",
+        "tanggal_survei": ""
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.087151,
+          -7.469444
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "edu-madrasah-parakantilu",
+        "nama": "Madrasah Parakantilu",
+        "kategori": "pendidikan",
+        "subkategori": "Madrasah",
+        "dusun": "Kp. Parakantilu (Dusun Parakantilu)",
+        "alamat": "Kp. Parakantilu, Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya",
+        "deskripsi": "Madrasah yang melayani pendidikan keagamaan warga Kampung Parakantilu.",
+        "foto": "",
+        "kontak": "",
+        "jam_operasional": "",
+        "sumber": "OpenStreetMap (Bangunan Tercatat)",
+        "status_data": "publik_tercatat",
+        "tanggal_survei": ""
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.087516,
+          -7.456035
+        ]
       }
     },
     {
@@ -167,9 +313,9 @@
         "nama": "RA Nurul Khoir",
         "kategori": "pendidikan",
         "subkategori": "Raudhatul Athfal (NPSN 69884405)",
-        "dusun": "Kp. Cantayan",
+        "dusun": "Kp. Cantayan — Dusun Muncang",
         "alamat": "Kp. Cantayan RT 18 RW 04, Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya",
-        "deskripsi": "Lembaga pendidikan anak usia dini berbasis keislaman (RA) yang melayani warga Kampung Cantayan dan sekitarnya.",
+        "deskripsi": "Pendidikan anak usia dini berbasis keislaman (RA) di Kampung Cantayan.",
         "foto": "",
         "kontak": "",
         "jam_operasional": "",
@@ -179,7 +325,10 @@
       },
       "geometry": {
         "type": "Point",
-        "coordinates": [108.085939, -7.46973]
+        "coordinates": [
+          108.085939,
+          -7.46973
+        ]
       }
     },
     {
@@ -189,9 +338,9 @@
         "nama": "TK Terpadu Al Hidayah",
         "kategori": "pendidikan",
         "subkategori": "Taman Kanak-Kanak",
-        "dusun": "Kp. Cininda",
+        "dusun": "Kp. Cininda (Dusun Cininda)",
         "alamat": "Kp. Cininda RT 002 RW 013, Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya",
-        "deskripsi": "Satuan pendidikan anak usia dini di wilayah utara Desa Muncang yang melayani Kampung Cininda.",
+        "deskripsi": "Satuan pendidikan anak usia dini di Kampung Cininda, sisi utara Desa Muncang.",
         "foto": "",
         "kontak": "",
         "jam_operasional": "",
@@ -201,249 +350,485 @@
       },
       "geometry": {
         "type": "Point",
-        "coordinates": [108.0844, -7.4464]
+        "coordinates": [
+          108.0844,
+          -7.4464
+        ]
       }
     },
     {
       "type": "Feature",
       "properties": {
-        "id": "edu-tk-tunasbangsa",
-        "nama": "TK Tunas Bangsa",
-        "kategori": "pendidikan",
-        "subkategori": "Taman Kanak-Kanak (NPSN 20262376)",
-        "dusun": "Kp. Muncang",
-        "alamat": "Kp. Muncang RT 04 RW 02, Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya",
-        "deskripsi": "Taman Kanak-Kanak di Kampung Muncang. Koordinat presisi akan disesuaikan kembali saat survei lapangan KKN.",
-        "foto": "",
-        "kontak": "",
-        "jam_operasional": "",
-        "sumber": "Referensi Kemendikdasmen (Titik Estimasi Pra-KKN)",
-        "status_data": "estimasi_pra_kkn",
-        "tanggal_survei": ""
-      },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [108.0846, -7.4712]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "id": "edu-kb-nurululum",
-        "nama": "KB Nurul Ulum",
-        "kategori": "pendidikan",
-        "subkategori": "Kelompok Bermain / PAUD (NPSN 69821825)",
-        "dusun": "Kp. Nagrog",
-        "alamat": "Kp. Nagrog, Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya",
-        "deskripsi": "Kelompok bermain (PAUD) yang melayani anak usia dini warga Kampung Nagrog. Titik koordinat presisi akan diverifikasi saat survei KKN.",
-        "foto": "",
-        "kontak": "",
-        "jam_operasional": "",
-        "sumber": "Referensi Kemendikdasmen (Titik Estimasi Pra-KKN)",
-        "status_data": "estimasi_pra_kkn",
-        "tanggal_survei": ""
-      },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [108.0942, -7.4494]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "id": "gov-kantor-desa",
-        "nama": "Kantor Desa Muncang",
-        "kategori": "pemerintahan",
-        "subkategori": "Pusat Pemerintahan Desa",
-        "dusun": "Dusun Muncang",
-        "alamat": "Jl. Raya Muncang, Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya 46473",
-        "deskripsi": "Pusat pelayanan administrasi kependudukan, pemerintahan, dan koordinasi pembangunan masyarakat Desa Muncang. Titik koordinat presisi akan divalidasi saat survei lapangan KKN.",
-        "foto": "",
-        "kontak": "",
-        "jam_operasional": "Senin–Jumat, 08.00–15.00 WIB",
-        "sumber": "Referensi Profil Desa (Titik Estimasi Pra-KKN)",
-        "status_data": "estimasi_pra_kkn",
-        "tanggal_survei": ""
-      },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [108.0835, -7.469]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "id": "rel-alhuda-ciroyom",
-        "nama": "Masjid Jami Al-Huda Ciroyom",
-        "kategori": "keagamaan",
-        "subkategori": "Masjid Jami",
-        "dusun": "Kp. Ciroyom",
-        "alamat": "Kp. Ciroyom RT 005 RW 011, Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya",
-        "deskripsi": "Masjid jami pusat kegiatan ibadah, pengajian, dan musyawarah warga Kampung Ciroyom. Titik presisi akan diverifikasi saat survei lapangan KKN.",
-        "foto": "",
-        "kontak": "",
-        "jam_operasional": "Buka setiap hari",
-        "sumber": "Referensi Publik Desa (Titik Estimasi Pra-KKN)",
-        "status_data": "estimasi_pra_kkn",
-        "tanggal_survei": ""
-      },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [108.0768, -7.4622]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "id": "rel-alikhlas-muncang",
-        "nama": "Masjid Jami Al-Ikhlas Muncang",
-        "kategori": "keagamaan",
-        "subkategori": "Masjid Jami",
-        "dusun": "Kp. Muncang",
-        "alamat": "Kp. Muncang, Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya",
-        "deskripsi": "Sarana peribadatan dan kegiatan keagamaan masyarakat sekitar Kampung Muncang. Titik presisi akan diverifikasi saat survei lapangan KKN.",
-        "foto": "",
-        "kontak": "",
-        "jam_operasional": "Buka setiap hari",
-        "sumber": "Referensi Publik Desa (Titik Estimasi Pra-KKN)",
-        "status_data": "estimasi_pra_kkn",
-        "tanggal_survei": ""
-      },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [108.0806, -7.4682]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "id": "rel-almukaromah-bojongjaya",
-        "nama": "Masjid Al-Mukaromah",
+        "id": "rel-masjid-alikhlas",
+        "nama": "Masjid Al-Ikhlas",
         "kategori": "keagamaan",
         "subkategori": "Masjid",
-        "dusun": "Kp. Bojongjaya",
-        "alamat": "Kp. Bojongjaya, Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya",
-        "deskripsi": "Masjid yang melayani kegiatan ibadah warga Kampung Bojongjaya, Desa Muncang. Titik koordinat presisi akan diverifikasi saat survei KKN.",
+        "dusun": "Kp. Muncang (Dusun Muncang)",
+        "alamat": "Kp. Muncang, Desa Muncang, Kec. Sodonghilir",
+        "deskripsi": "Masjid masyarakat Kampung Muncang.",
         "foto": "",
         "kontak": "",
         "jam_operasional": "Buka setiap hari",
-        "sumber": "Referensi Publik Desa (Titik Estimasi Pra-KKN)",
-        "status_data": "estimasi_pra_kkn",
+        "sumber": "OpenStreetMap (Bangunan Tercatat)",
+        "status_data": "publik_tercatat",
         "tanggal_survei": ""
       },
       "geometry": {
         "type": "Point",
-        "coordinates": [108.0785, -7.4732]
+        "coordinates": [
+          108.087052,
+          -7.469449
+        ]
       }
     },
     {
       "type": "Feature",
       "properties": {
-        "id": "hlt-poskesdes",
-        "nama": "Poskesdes Desa Muncang",
-        "kategori": "kesehatan",
-        "subkategori": "Pos Kesehatan Desa",
-        "dusun": "Dusun Muncang",
-        "alamat": "Wilayah Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya",
-        "deskripsi": "Layanan kesehatan dasar desa, pemeriksaan ibu dan anak, serta rujukan awal sebelum ke Puskesmas Kecamatan Sodonghilir. Koordinat detail akan diverifikasi di lapangan.",
+        "id": "rel-masjid-picungpugur",
+        "nama": "Masjid Picungpugur",
+        "kategori": "keagamaan",
+        "subkategori": "Masjid",
+        "dusun": "Kp. Picungpugur — Dusun Muncang",
+        "alamat": "Kp. Picungpugur, Desa Muncang, Kec. Sodonghilir",
+        "deskripsi": "Masjid masyarakat Kampung Picungpugur.",
         "foto": "",
         "kontak": "",
-        "jam_operasional": "",
-        "sumber": "Data Awal Pra-KKN (Perlu Verifikasi Lapangan)",
-        "status_data": "estimasi_pra_kkn",
+        "jam_operasional": "Buka setiap hari",
+        "sumber": "OpenStreetMap (Bangunan Tercatat)",
+        "status_data": "publik_tercatat",
         "tanggal_survei": ""
       },
       "geometry": {
         "type": "Point",
-        "coordinates": [108.0842, -7.4668]
+        "coordinates": [
+          108.08736,
+          -7.468699
+        ]
       }
     },
     {
       "type": "Feature",
       "properties": {
-        "id": "trm-sasak-gantung",
-        "nama": "Sasak Gantung Sungai Cilongan",
-        "kategori": "pariwisata",
-        "subkategori": "Potensi Wisata Alam & Sungai",
-        "dusun": "Koridor Sungai Cilongan",
-        "alamat": "Aliran Sungai Cilongan, Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya",
-        "deskripsi": "Ikon jembatan gantung di atas aliran Sungai Cilongan dengan latar terasering persawahan dan perbukitan Desa Muncang. Koordinat presisi akan dipetakan langsung saat survei KKN.",
+        "id": "rel-masjid-andir",
+        "nama": "Masjid Andir",
+        "kategori": "keagamaan",
+        "subkategori": "Masjid",
+        "dusun": "Kp. Andir — Dusun Muncang",
+        "alamat": "Kp. Andir, Desa Muncang, Kec. Sodonghilir",
+        "deskripsi": "Masjid masyarakat Kampung Andir.",
         "foto": "",
         "kontak": "",
-        "jam_operasional": "",
-        "sumber": "Referensi Potensi Desa (Titik Estimasi Pra-KKN)",
-        "status_data": "estimasi_pra_kkn",
+        "jam_operasional": "Buka setiap hari",
+        "sumber": "OpenStreetMap (Bangunan Tercatat)",
+        "status_data": "publik_tercatat",
         "tanggal_survei": ""
       },
       "geometry": {
         "type": "Point",
-        "coordinates": [108.0846, -7.4548]
+        "coordinates": [
+          108.086146,
+          -7.470013
+        ]
       }
     },
     {
       "type": "Feature",
       "properties": {
-        "id": "eco-umkm-muncang",
-        "nama": "Sentra UMKM & Olahan Lokal",
-        "kategori": "ekonomi_umkm",
-        "subkategori": "Ekonomi Kreatif & Pertanian",
-        "dusun": "Desa Muncang",
-        "alamat": "Wilayah Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya",
-        "deskripsi": "Ruang pendataan produk olahan pangan, pertanian, dan kerajinan warga Desa Muncang. Daftar pelaku UMKM beserta foto produk dan nomor WhatsApp akan dilengkapi selama KKN.",
+        "id": "rel-masjid-alfalah",
+        "nama": "Masjid Al-Falah",
+        "kategori": "keagamaan",
+        "subkategori": "Masjid",
+        "dusun": "Kp. Sudi — Dusun Cipende",
+        "alamat": "Kp. Sudi, Dusun Cipende, Desa Muncang, Kec. Sodonghilir",
+        "deskripsi": "Masjid masyarakat Kampung Sudi, Dusun Cipende.",
         "foto": "",
         "kontak": "",
-        "jam_operasional": "",
-        "sumber": "Data Awal Pra-KKN (Perlu Verifikasi Lapangan)",
-        "status_data": "estimasi_pra_kkn",
+        "jam_operasional": "Buka setiap hari",
+        "sumber": "OpenStreetMap (Bangunan Tercatat)",
+        "status_data": "publik_tercatat",
         "tanggal_survei": ""
       },
       "geometry": {
         "type": "Point",
-        "coordinates": [108.0894, -7.4562]
+        "coordinates": [
+          108.077823,
+          -7.470663
+        ]
       }
     },
     {
       "type": "Feature",
       "properties": {
-        "id": "inf-jembatan-cilongan",
-        "nama": "Jembatan Poros Sungai Cilongan",
+        "id": "rel-masjid-cipende",
+        "nama": "Masjid Cipende",
+        "kategori": "keagamaan",
+        "subkategori": "Masjid",
+        "dusun": "Kp. Cipende (Dusun Cipende)",
+        "alamat": "Kp. Cipende, Desa Muncang, Kec. Sodonghilir",
+        "deskripsi": "Masjid masyarakat Kampung Cipende.",
+        "foto": "",
+        "kontak": "",
+        "jam_operasional": "Buka setiap hari",
+        "sumber": "OpenStreetMap (Bangunan Tercatat)",
+        "status_data": "publik_tercatat",
+        "tanggal_survei": ""
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.075646,
+          -7.468441
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "rel-masjid-bojongjaya",
+        "nama": "Masjid Bojongjaya",
+        "kategori": "keagamaan",
+        "subkategori": "Masjid",
+        "dusun": "Kp. Bojongjaya — Dusun Cipende",
+        "alamat": "Kp. Bojongjaya, Desa Muncang, Kec. Sodonghilir",
+        "deskripsi": "Masjid masyarakat Kampung Bojongjaya.",
+        "foto": "",
+        "kontak": "",
+        "jam_operasional": "Buka setiap hari",
+        "sumber": "OpenStreetMap (Bangunan Tercatat)",
+        "status_data": "publik_tercatat",
+        "tanggal_survei": ""
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.080388,
+          -7.467789
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "rel-masjid-cisindang",
+        "nama": "Masjid Cisindang",
+        "kategori": "keagamaan",
+        "subkategori": "Masjid",
+        "dusun": "Kp. Cisindang — Dusun Sindangjaya",
+        "alamat": "Kp. Cisindang, Desa Muncang, Kec. Sodonghilir",
+        "deskripsi": "Masjid masyarakat Kampung Cisindang.",
+        "foto": "",
+        "kontak": "",
+        "jam_operasional": "Buka setiap hari",
+        "sumber": "OpenStreetMap (Bangunan Tercatat)",
+        "status_data": "publik_tercatat",
+        "tanggal_survei": ""
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.07893,
+          -7.464065
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "rel-masjid-ciroyom",
+        "nama": "Masjid Ciroyom",
+        "kategori": "keagamaan",
+        "subkategori": "Masjid",
+        "dusun": "Kp. Ciroyom (Dusun Ciroyom)",
+        "alamat": "Kp. Ciroyom, Desa Muncang, Kec. Sodonghilir",
+        "deskripsi": "Masjid masyarakat Kampung Ciroyom.",
+        "foto": "",
+        "kontak": "",
+        "jam_operasional": "Buka setiap hari",
+        "sumber": "OpenStreetMap (Bangunan Tercatat)",
+        "status_data": "publik_tercatat",
+        "tanggal_survei": ""
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.077595,
+          -7.457702
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "rel-masjid-kaduagung",
+        "nama": "Masjid Kaduagung",
+        "kategori": "keagamaan",
+        "subkategori": "Masjid",
+        "dusun": "Kp. Kaduagung — Dusun Ciroyom",
+        "alamat": "Kp. Kaduagung, Desa Muncang, Kec. Sodonghilir",
+        "deskripsi": "Masjid masyarakat Kampung Kaduagung.",
+        "foto": "",
+        "kontak": "",
+        "jam_operasional": "Buka setiap hari",
+        "sumber": "OpenStreetMap (Bangunan Tercatat)",
+        "status_data": "publik_tercatat",
+        "tanggal_survei": ""
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.072715,
+          -7.457571
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "rel-masjid-parakantilu",
+        "nama": "Masjid Parakantilu",
+        "kategori": "keagamaan",
+        "subkategori": "Masjid",
+        "dusun": "Kp. Parakantilu (Dusun Parakantilu)",
+        "alamat": "Kp. Parakantilu, Desa Muncang, Kec. Sodonghilir",
+        "deskripsi": "Masjid masyarakat Kampung Parakantilu.",
+        "foto": "",
+        "kontak": "",
+        "jam_operasional": "Buka setiap hari",
+        "sumber": "OpenStreetMap (Bangunan Tercatat)",
+        "status_data": "publik_tercatat",
+        "tanggal_survei": ""
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.087692,
+          -7.456133
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "rel-masjid-cininda",
+        "nama": "Masjid Cininda",
+        "kategori": "keagamaan",
+        "subkategori": "Masjid",
+        "dusun": "Kp. Cininda (Dusun Cininda)",
+        "alamat": "Kp. Cininda, Desa Muncang, Kec. Sodonghilir",
+        "deskripsi": "Masjid masyarakat Kampung Cininda.",
+        "foto": "",
+        "kontak": "",
+        "jam_operasional": "Buka setiap hari",
+        "sumber": "OpenStreetMap (Bangunan Tercatat)",
+        "status_data": "publik_tercatat",
+        "tanggal_survei": ""
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.084664,
+          -7.446486
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "rel-masjid-cihaseum",
+        "nama": "Masjid Cihaseum",
+        "kategori": "keagamaan",
+        "subkategori": "Masjid",
+        "dusun": "Kp. Cihaseum (Dusun Cihaseum)",
+        "alamat": "Kp. Cihaseum, Desa Muncang, Kec. Sodonghilir",
+        "deskripsi": "Masjid masyarakat Kampung Cihaseum.",
+        "foto": "",
+        "kontak": "",
+        "jam_operasional": "Buka setiap hari",
+        "sumber": "OpenStreetMap (Bangunan Tercatat)",
+        "status_data": "publik_tercatat",
+        "tanggal_survei": ""
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.092622,
+          -7.448631
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "rel-masjid-nagrog",
+        "nama": "Masjid Nagrog",
+        "kategori": "keagamaan",
+        "subkategori": "Masjid",
+        "dusun": "Kp. Nagrog (Dusun Nagrog)",
+        "alamat": "Kp. Nagrog, Desa Muncang, Kec. Sodonghilir",
+        "deskripsi": "Masjid masyarakat Kampung Nagrog.",
+        "foto": "",
+        "kontak": "",
+        "jam_operasional": "Buka setiap hari",
+        "sumber": "OpenStreetMap (Bangunan Tercatat)",
+        "status_data": "publik_tercatat",
+        "tanggal_survei": ""
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.095403,
+          -7.447551
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "rel-masjid-cipicung",
+        "nama": "Masjid Cipicung",
+        "kategori": "keagamaan",
+        "subkategori": "Masjid",
+        "dusun": "Kp. Cipicung (Dusun Cipicung)",
+        "alamat": "Kp. Cipicung, Desa Muncang, Kec. Sodonghilir",
+        "deskripsi": "Masjid masyarakat Kampung Cipicung di ujung utara Desa Muncang.",
+        "foto": "",
+        "kontak": "",
+        "jam_operasional": "Buka setiap hari",
+        "sumber": "OpenStreetMap (Bangunan Tercatat)",
+        "status_data": "publik_tercatat",
+        "tanggal_survei": ""
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.090302,
+          -7.43923
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "inf-jembatan-cilonggan-poros",
+        "nama": "Jembatan Poros Sungai Ci Longgan",
         "kategori": "infrastruktur",
-        "subkategori": "Jembatan Penghubung Utara–Selatan",
-        "dusun": "Koridor Sungai Cilongan",
-        "alamat": "Jalur penghubung utara–selatan Desa Muncang, Kec. Sodonghilir",
-        "deskripsi": "Infrastruktur penyeberangan utama yang menghubungkan permukiman sisi utara dan selatan Desa Muncang melintasi Sungai Cilongan.",
+        "subkategori": "Jembatan Jalan Utama",
+        "dusun": "Perlintasan Sungai Ci Longgan — Dusun Parakantilu",
+        "alamat": "Jalan Poros Desa Muncang (melintasi Sungai Ci Longgan), Kec. Sodonghilir",
+        "deskripsi": "Jembatan jalan utama penghubung wilayah selatan dan utara Desa Muncang tepat di atas aliran Sungai Ci Longgan.",
         "foto": "",
         "kontak": "",
         "jam_operasional": "",
-        "sumber": "Referensi Infrastruktur (Titik Estimasi Pra-KKN)",
-        "status_data": "estimasi_pra_kkn",
+        "sumber": "OpenStreetMap (Jembatan & Perlintasan Sungai)",
+        "status_data": "publik_tercatat",
         "tanggal_survei": ""
       },
       "geometry": {
         "type": "Point",
-        "coordinates": [108.0772, -7.4545]
+        "coordinates": [
+          108.081554,
+          -7.454963
+        ]
       }
     },
     {
       "type": "Feature",
       "properties": {
-        "id": "inf-air-bersih-nagrog",
-        "nama": "Sarana Air Bersih Kp. Nagrog",
+        "id": "inf-jembatan-cilonggan-timur",
+        "nama": "Jembatan Sungai Ci Longgan Timur",
         "kategori": "infrastruktur",
-        "subkategori": "Sumur Artesis & Air Bersih",
-        "dusun": "Kp. Nagrog",
-        "alamat": "Kp. Nagrog, Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya",
-        "deskripsi": "Fasilitas penyediaan air bersih (sumur artesis) untuk membantu kebutuhan air warga Kampung Nagrog. Titik koordinat presisi akan diverifikasi saat survei KKN.",
+        "subkategori": "Jembatan Penghubung Kampung",
+        "dusun": "Kp. Parakantilu / Ci Longgan (Dusun Parakantilu)",
+        "alamat": "Perlintasan timur Sungai Ci Longgan, Desa Muncang, Kec. Sodonghilir",
+        "deskripsi": "Jembatan penyeberangan jalan desa di sisi timur Sungai Ci Longgan menuju Kampung Parakantilu.",
         "foto": "",
         "kontak": "",
         "jam_operasional": "",
-        "sumber": "Referensi Publik Desa (Titik Estimasi Pra-KKN)",
-        "status_data": "estimasi_pra_kkn",
+        "sumber": "OpenStreetMap (Jembatan & Perlintasan Sungai)",
+        "status_data": "publik_tercatat",
         "tanggal_survei": ""
       },
       "geometry": {
         "type": "Point",
-        "coordinates": [108.0938, -7.4468]
+        "coordinates": [
+          108.090908,
+          -7.456651
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "inf-jembatan-cininda",
+        "nama": "Jembatan Jalan Poros Cininda",
+        "kategori": "infrastruktur",
+        "subkategori": "Jembatan Jalan Utama",
+        "dusun": "Kp. Cininda (Dusun Cininda)",
+        "alamat": "Jalan Poros Kampung Cininda, Desa Muncang, Kec. Sodonghilir",
+        "deskripsi": "Jembatan jalan poros desa di wilayah utara dekat Kampung Cininda.",
+        "foto": "",
+        "kontak": "",
+        "jam_operasional": "",
+        "sumber": "OpenStreetMap (Jembatan Tercatat)",
+        "status_data": "publik_tercatat",
+        "tanggal_survei": ""
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.085564,
+          -7.446217
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "inf-gedung-futsal-cipende",
+        "nama": "Gedung Futsal Cipende",
+        "kategori": "infrastruktur",
+        "subkategori": "Sarana Olahraga Desa",
+        "dusun": "Kp. Cipende (Dusun Cipende)",
+        "alamat": "Kp. Cipende, Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya",
+        "deskripsi": "Fasilitas gedung olahraga futsal di Kampung Cipende, Desa Muncang.",
+        "foto": "",
+        "kontak": "",
+        "jam_operasional": "",
+        "sumber": "OpenStreetMap (Bangunan Tercatat)",
+        "status_data": "publik_tercatat",
+        "tanggal_survei": ""
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.076098,
+          -7.469812
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "inf-pam-cipulus",
+        "nama": "Instalasi PAM Cipulus",
+        "kategori": "infrastruktur",
+        "subkategori": "Instalasi Air Bersih / Reservoir",
+        "dusun": "Kp. Cipende / Cipulus (Dusun Cipende)",
+        "alamat": "Kp. Cipulus, Dusun Cipende, Desa Muncang, Kec. Sodonghilir",
+        "deskripsi": "Instalasi pengolahan dan penampungan air bersih (PAM) di wilayah Cipulus.",
+        "foto": "",
+        "kontak": "",
+        "jam_operasional": "",
+        "sumber": "OpenStreetMap (Infrastruktur Tercatat)",
+        "status_data": "publik_tercatat",
+        "tanggal_survei": ""
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.072598,
+          -7.469476
+        ]
       }
     }
   ]

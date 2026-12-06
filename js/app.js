@@ -16,8 +16,11 @@
     basemapLayers: {},
     cutoutMode: false,
     showPins: true,
+    showDusun: true,
     zenMode: false,
     maskLayer: null,
+    dusunGroup: null,
+    dusunPolygonLayer: null,
     boundaryHaloLayer: null,
     boundaryStrokeLayer: null,
     boundaryBounds: null,
@@ -57,6 +60,7 @@
     resetFilterPopoverBtn: document.getElementById("resetFilterPopoverBtn"),
     categoryGrid: document.getElementById("categoryGrid"),
     togglePinsCheckbox: document.getElementById("togglePinsCheckbox"),
+    toggleDusunCheckbox: document.getElementById("toggleDusunCheckbox"),
     toggleCutoutCheckbox: document.getElementById("toggleCutoutCheckbox"),
     startMeasureDistBtn: document.getElementById("startMeasureDistBtn"),
     startMeasureAreaBtn: document.getElementById("startMeasureAreaBtn"),
@@ -171,6 +175,10 @@
       fadeAnimation: true,
       markerZoomAnimation: true
     });
+
+    map.createPane("dusunPane");
+    map.getPane("dusunPane").style.zIndex = 350;
+    map.getPane("dusunPane").style.pointerEvents = "none";
 
     map.createPane("cutoutPane");
     map.getPane("cutoutPane").style.zIndex = 360;
@@ -379,7 +387,63 @@
       });
     }
 
+    if (state.dusunPolygonLayer) {
+      state.dusunPolygonLayer.setStyle({
+        color: isSat ? "#F2AF4A" : "#142B44",
+        opacity: isSat ? 0.55 : 0.45
+      });
+    }
+
     dom.toggleCutoutCheckbox.checked = isCutout;
+  }
+
+  function renderDusunBoundaries(geojson) {
+    if (state.dusunGroup) {
+      state.map.removeLayer(state.dusunGroup);
+      state.dusunGroup = null;
+      state.dusunPolygonLayer = null;
+    }
+    if (!geojson || !Array.isArray(geojson.features)) return;
+
+    const isSat = state.activeBasemap === "satellite";
+    const polyLayer = L.geoJSON(geojson, {
+      pane: "dusunPane",
+      interactive: false,
+      style: {
+        color: isSat ? "#F2AF4A" : "#142B44",
+        weight: 1.35,
+        dashArray: "4 4",
+        opacity: isSat ? 0.55 : 0.45,
+        fill: false,
+        smoothFactor: 1.2
+      }
+    });
+
+    const labels = [];
+    polyLayer.eachLayer((layer) => {
+      const name = layer.feature?.properties?.nama_dusun;
+      if (!name) return;
+      const center = layer.getBounds().getCenter();
+      const shortName = name.replace(/^Dusun\s+/i, "");
+      labels.push(
+        L.marker(center, {
+          interactive: false,
+          keyboard: false,
+          zIndexOffset: -200,
+          icon: L.divIcon({
+            className: "dusun-label-wrap",
+            iconSize: [0, 0],
+            html: `<span class="dusun-label-text">${escapeHtml(shortName)}</span>`
+          })
+        })
+      );
+    });
+
+    state.dusunPolygonLayer = polyLayer;
+    state.dusunGroup = L.layerGroup([polyLayer, ...labels]);
+    if (state.showDusun) {
+      state.dusunGroup.addTo(state.map);
+    }
   }
 
   function fitToBoundary(animate = true) {
@@ -760,7 +824,7 @@
     if (dom.infoDataStatusText) {
       const parts = [];
       if (verifiedFieldCount > 0) parts.push(`${verifiedFieldCount} titik terverifikasi lapangan`);
-      if (officialCount > 0) parts.push(`${officialCount} titik referensi resmi Kemendikdasmen`);
+      if (officialCount > 0) parts.push(`${officialCount} titik referensi publik (OpenStreetMap & Kemendikdasmen)`);
       if (estimateCount > 0) parts.push(`${estimateCount} titik estimasi pra-KKN`);
       dom.infoDataStatusText.textContent = `Total ${state.locations.length} lokasi (${parts.join(", ")}).`;
     }
@@ -1069,9 +1133,14 @@
     state.selectedCategory = "all";
     state.searchQuery = "";
     state.showPins = true;
+    state.showDusun = true;
     state.cutoutMode = false;
     dom.searchInput.value = "";
     dom.clearSearchBtn.hidden = true;
+    dom.toggleDusunCheckbox.checked = true;
+    if (state.dusunGroup && !state.map.hasLayer(state.dusunGroup)) {
+      state.dusunGroup.addTo(state.map);
+    }
     updateCutoutVisuals();
     syncAll();
     fitToBoundary(true);
@@ -1139,11 +1208,13 @@
     dom.loadingVeil.classList.remove("is-hidden");
 
     try {
-      const [boundaryGeoJson, locationsGeoJson] = await Promise.all([
+      const [boundaryGeoJson, locationsGeoJson, dusunGeoJson] = await Promise.all([
         fetchJson(CFG.dataPaths.boundary),
-        fetchJson(CFG.dataPaths.locations)
+        fetchJson(CFG.dataPaths.locations),
+        fetchJson(CFG.dataPaths.dusunBoundary).catch(() => null)
       ]);
       renderBoundaryAndCutout(boundaryGeoJson);
+      if (dusunGeoJson) renderDusunBoundaries(dusunGeoJson);
       state.locations = normalizeLocations(locationsGeoJson);
       syncAll();
       dom.loadingVeil.classList.add("is-hidden");
@@ -1225,6 +1296,15 @@
       state.showPins = e.target.checked;
       if (!state.showPins && !dom.detailSheet.hidden) closeDetail();
       syncAll();
+    });
+
+    dom.toggleDusunCheckbox.addEventListener("change", (e) => {
+      state.showDusun = e.target.checked;
+      if (state.dusunGroup) {
+        if (state.showDusun) state.dusunGroup.addTo(state.map);
+        else state.map.removeLayer(state.dusunGroup);
+      }
+      renderCategoryGrid();
     });
 
     dom.toggleCutoutCheckbox.addEventListener("change", (e) => {
