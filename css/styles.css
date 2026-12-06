@@ -494,8 +494,8 @@ a:focus-visible,
 }
 
 .icon-close-btn {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border: 0;
   border-radius: var(--r-pill);
   background: transparent;
@@ -1297,7 +1297,7 @@ a:focus-visible,
 .toast-pill {
   position: absolute;
   left: 50%;
-  bottom: 24px;
+  bottom: 82px;
   transform: translateX(-50%);
   z-index: var(--z-toast);
   max-width: calc(100% - 32px);
@@ -1493,6 +1493,301 @@ a:focus-visible,
   }
 
   .detail-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   v4 Additions: Measure Tool, Share/WhatsApp Actions, GPS Distance, Info Stats
+   ========================================================================== */
+
+.atlas-stage.is-measuring .map-canvas {
+  cursor: crosshair;
+}
+
+.popover-tools {
+  border-top: 1px solid var(--border);
+  padding: 10px 14px 12px;
+  background: var(--surface);
+}
+
+.popover-tools-label {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.popover-tools-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.tool-choice-btn {
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.tool-choice-btn:hover {
+  background: var(--surface-muted);
+}
+
+.tool-choice-btn.is-active {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #ffffff;
+}
+
+/* Compact Floating Measurement Bar */
+.measure-bar {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: var(--z-sheet);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-width: 280px;
+  max-width: calc(100% - 32px);
+  padding: 9px 12px 9px 16px;
+  background: var(--surface);
+  border: 1px solid var(--brand);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-modal);
+}
+
+.measure-bar[hidden] {
+  display: none;
+}
+
+.measure-readout {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.measure-mode {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent-ink);
+}
+
+.measure-value {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.measure-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.measure-btn {
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.measure-btn:hover:not(:disabled) {
+  background: var(--surface-muted);
+}
+
+.measure-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.measure-btn.is-primary {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #ffffff;
+}
+
+.measure-btn.is-primary:hover {
+  background: var(--brand-hover);
+}
+
+/* Directory Distance Badge */
+.drawer-item-dist {
+  flex: 0 0 auto;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--accent-ink);
+  background: var(--accent-wash);
+  padding: 3px 7px;
+  border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Detail Card Secondary Share & WhatsApp Actions */
+.detail-actions-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.detail-actions-secondary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.btn-whatsapp {
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: var(--r-sm);
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  text-decoration: none;
+  background: #0f6b58;
+  color: #ffffff;
+  border: 1px solid #0f6b58;
+}
+
+.btn-whatsapp:hover {
+  background: #0b5445;
+}
+
+/* Info Modal Profile & Auto-Stats */
+.info-section {
+  margin-bottom: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.info-section-title {
+  margin: 0 0 9px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.info-stats-bars {
+  display: grid;
+  gap: 7px;
+}
+
+.stat-bar-row {
+  display: grid;
+  grid-template-columns: 108px minmax(0, 1fr) 26px;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.stat-bar-label {
+  font-weight: 600;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stat-bar-track {
+  height: 7px;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+
+.stat-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.stat-bar-val {
+  text-align: right;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.compass-grid {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.compass-grid > div {
+  padding: 8px 10px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+}
+
+.compass-grid dt {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.compass-grid dd {
+  margin: 2px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.info-footer-action {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.info-editor-link {
+  width: 100%;
+}
+
+@media (max-width: 680px) {
+  .measure-bar {
+    left: 12px;
+    right: 12px;
+    bottom: calc(82px + env(safe-area-inset-bottom));
+    transform: none;
+    max-width: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .measure-actions {
+    justify-content: flex-end;
+  }
+
+  .measure-btn {
+    min-height: 44px;
+  }
+
+  .compass-grid {
     grid-template-columns: 1fr;
   }
 }

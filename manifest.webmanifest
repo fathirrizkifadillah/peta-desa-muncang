@@ -1,0 +1,19 @@
+{
+  "name": "Peta Digital Desa Muncang",
+  "short_name": "Peta Muncang",
+  "description": "Sistem Informasi Geografis interaktif Desa Muncang, Kecamatan Sodonghilir, Kabupaten Tasikmalaya.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#EAE7DF",
+  "theme_color": "#142B44",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "assets/icon-muncang.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

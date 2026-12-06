@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Pengelola Data Lokasi — Peta Digital Desa Muncang</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#142B44">
+  <link rel="icon" type="image/svg+xml" href="assets/icon-muncang.svg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="css/kelola.css">
+</head>
+<body>
+  <div class="editor-shell">
+    <!-- Left Workspace Rail -->
+    <aside class="editor-rail" aria-label="Formulir dan daftar pengelola data lokasi">
+      <header class="editor-header">
+        <div class="header-top">
+          <a href="index.html" class="back-link">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+            <span>Peta Publik</span>
+          </a>
+          <span class="dirty-badge" id="dirtyBadge" hidden>Ada perubahan</span>
+        </div>
+
+        <h1 class="editor-title">Pengelola Data Desa Muncang</h1>
+        <p class="editor-subtitle">Tambah, geser, atau perbarui titik lokasi lalu ekspor ke file <code>lokasi-desa.geojson</code>.</p>
+
+        <div class="export-bar">
+          <button type="button" class="btn-primary" id="downloadGeojsonBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Unduh GeoJSON</span>
+          </button>
+          <button type="button" class="btn-outline" id="copyGeojsonBtn">Salin JSON</button>
+          <label class="btn-outline import-label" for="importFileInput" title="Muat file GeoJSON dari komputer">
+            <span>Impor</span>
+            <input type="file" id="importFileInput" accept=".geojson,.json,application/geo+json,application/json" hidden>
+          </label>
+        </div>
+      </header>
+
+      <!-- Mode Tabs -->
+      <div class="editor-tabs" role="tablist" aria-label="Navigasi editor">
+        <button type="button" class="editor-tab is-active" role="tab" id="tabList" aria-selected="true" aria-controls="panelList">
+          Daftar Titik
+          <span class="tab-pill" id="listCountBadge">0</span>
+        </button>
+        <button type="button" class="editor-tab" role="tab" id="tabForm" aria-selected="false" aria-controls="panelForm">
+          <span id="formTabLabel">Tambah / Edit</span>
+        </button>
+      </div>
+
+      <!-- Scrollable Workspace Body -->
+      <div class="editor-body">
+        <!-- Panel 1: Existing Points List -->
+        <section id="panelList" role="tabpanel" aria-labelledby="tabList">
+          <div class="list-toolbar">
+            <label for="listSearchInput" class="sr-only">Cari titik lokasi</label>
+            <input type="search" id="listSearchInput" class="field-input" placeholder="Cari nama atau kampung...">
+            <button type="button" class="btn-accent" id="newPointBtn">+ Titik Baru</button>
+          </div>
+
+          <ul class="point-list" id="pointList"></ul>
+          <p class="list-empty" id="listEmptyMsg" hidden>Tidak ada titik yang cocok dengan pencarian.</p>
+
+          <details class="guide-box">
+            <summary>Cara menerapkan perubahan ke website (3 langkah)</summary>
+            <ol>
+              <li>Tambah atau edit titik lokasi pada halaman ini (klik peta untuk memilih koordinat, lalu klik <strong>Simpan Titik</strong>).</li>
+              <li>Klik tombol <strong>Unduh GeoJSON</strong> untuk menyimpan file <code>lokasi-desa.geojson</code> baru.</li>
+              <li>Buka repository GitHub proyek → masuk ke folder <code>data/</code> → ganti isi file <code>lokasi-desa.geojson</code> dan commit. Website akan otomatis terbarui dalam 1–2 menit.</li>
+            </ol>
+          </details>
+        </section>
+
+        <!-- Panel 2: Add / Edit Point Form -->
+        <section id="panelForm" role="tabpanel" aria-labelledby="tabForm" hidden>
+          <div class="coord-hint-box" id="coordHintBox">
+            Klik langsung pada peta (atau geser pin oranye) untuk menentukan titik koordinat secara akurat di atas citra satelit.
+          </div>
+
+          <div class="outside-warning" id="outsideWarning" role="alert" hidden>
+            Koordinat berada di luar batas poligon Desa Muncang. Periksa kembali posisi pin pada peta.
+          </div>
+
+          <form id="locationForm" class="loc-form" novalidate>
+            <input type="hidden" id="fieldId">
+
+            <div class="form-group">
+              <label for="fieldNama">Nama Lokasi <span class="req">*</span></label>
+              <input type="text" id="fieldNama" class="field-input" required placeholder="Contoh: Kantor Desa Muncang">
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="fieldKategori">Kategori <span class="req">*</span></label>
+                <select id="fieldKategori" class="field-input" required></select>
+              </div>
+              <div class="form-group">
+                <label for="fieldStatus">Status Data</label>
+                <select id="fieldStatus" class="field-input">
+                  <option value="terverifikasi_lapangan">Terverifikasi Lapangan</option>
+                  <option value="publik_tercatat">Data Referensi Resmi</option>
+                  <option value="estimasi_pra_kkn">Titik Estimasi Pra-KKN</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="fieldSubkategori">Subkategori / Jenis</label>
+                <input type="text" id="fieldSubkategori" class="field-input" placeholder="Contoh: Masjid Jami / Warung">
+              </div>
+              <div class="form-group">
+                <label for="fieldDusun">Kampung / Dusun</label>
+                <input type="text" id="fieldDusun" class="field-input" placeholder="Contoh: Kp. Parakantilu">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <div class="label-inline">
+                <label for="fieldLat">Koordinat (WGS 84) <span class="req">*</span></label>
+                <button type="button" class="mini-link-btn" id="useMyGpsBtn">Ambil dari GPS saya</button>
+              </div>
+              <div class="form-row-2">
+                <input type="number" step="any" id="fieldLat" class="field-input is-tabular" required placeholder="Lintang (-7.4580)">
+                <input type="number" step="any" id="fieldLng" class="field-input is-tabular" required placeholder="Bujur (108.0828)">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="fieldAlamat">Alamat Lengkap</label>
+              <input type="text" id="fieldAlamat" class="field-input" placeholder="Kp. ..., RT/RW, Desa Muncang, Kec. Sodonghilir">
+            </div>
+
+            <div class="form-group">
+              <label for="fieldDeskripsi">Deskripsi Singkat</label>
+              <textarea id="fieldDeskripsi" class="field-input field-textarea" rows="3" placeholder="Informasi singkat mengenai fasilitas, layanan, atau produk UMKM..."></textarea>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="fieldKontak">Nomor WhatsApp / Telepon</label>
+                <input type="text" id="fieldKontak" class="field-input is-tabular" placeholder="0812xxxxxxxx">
+              </div>
+              <div class="form-group">
+                <label for="fieldJam">Jam Operasional</label>
+                <input type="text" id="fieldJam" class="field-input" placeholder="Senin–Sabtu, 08.00–16.00">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="fieldFoto">Path File Foto (opsional)</label>
+              <input type="text" id="fieldFoto" class="field-input" placeholder="assets/foto/nama-file.jpg">
+              <span class="field-helper">Simpan foto terkompresi (.jpg/.webp) ke folder <code>assets/foto/</code> di repository.</span>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="fieldSumber">Sumber Data</label>
+                <input type="text" id="fieldSumber" class="field-input" placeholder="Survei Lapangan KKN UNSIL">
+              </div>
+              <div class="form-group">
+                <label for="fieldTanggal">Tanggal Survei</label>
+                <input type="date" id="fieldTanggal" class="field-input is-tabular">
+              </div>
+            </div>
+
+            <p class="form-error" id="formErrorMsg" role="alert" hidden></p>
+
+            <div class="form-actions">
+              <button type="submit" class="btn-primary" id="savePointBtn">Simpan Titik</button>
+              <button type="button" class="btn-outline" id="cancelFormBtn">Batal</button>
+              <button type="button" class="btn-danger" id="deletePointBtn" hidden>Hapus</button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </aside>
+
+    <!-- Right Interactive Picking Map -->
+    <main class="editor-map-stage" aria-label="Peta penentuan koordinat lokasi">
+      <div id="editorMap" class="editor-map"></div>
+
+      <div class="editor-map-controls">
+        <div class="basemap-pill" role="group" aria-label="Peta dasar">
+          <button type="button" class="basemap-seg is-active" id="edOsmBtn" aria-pressed="true">Peta</button>
+          <button type="button" class="basemap-seg" id="edSatBtn" aria-pressed="false">Satelit</button>
+        </div>
+        <button type="button" class="map-pill-btn" id="edFitBtn">Fokus Muncang</button>
+      </div>
+
+      <div class="editor-toast" id="editorToast" role="status" aria-live="polite" hidden></div>
+    </main>
+  </div>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/kelola.js"></script>
+</body>
+</html>

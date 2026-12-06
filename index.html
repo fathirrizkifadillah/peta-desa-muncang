@@ -6,6 +6,10 @@
   <title>Peta Digital Desa Muncang — Sodonghilir, Tasikmalaya</title>
   <meta name="description" content="Peta interaktif Desa Muncang, Kecamatan Sodonghilir, Kabupaten Tasikmalaya. Ringan, bersih, dan mudah dijelajahi.">
   <meta name="theme-color" content="#142B44">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Peta Muncang">
+  <link rel="icon" type="image/svg+xml" href="assets/icon-muncang.svg">
+  <link rel="manifest" href="manifest.webmanifest">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -138,6 +142,25 @@
             <input type="checkbox" id="toggleCutoutCheckbox">
           </label>
         </div>
+        <div class="popover-tools">
+          <span class="popover-tools-label">Alat Ukur Peta</span>
+          <div class="popover-tools-row">
+            <button type="button" class="tool-choice-btn" id="startMeasureDistBtn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 17l14-14 4 4-14 14H3v-4z"></path>
+                <path d="M12 8l2 2"></path>
+                <path d="M8 12l2 2"></path>
+              </svg>
+              <span>Ukur Jarak</span>
+            </button>
+            <button type="button" class="tool-choice-btn" id="startMeasureAreaBtn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="5 4 19 6 21 18 4 20 5 4"></polygon>
+              </svg>
+              <span>Ukur Luas</span>
+            </button>
+          </div>
+        </div>
       </section>
 
       <!-- Directory Drawer (hidden by default, opens on click or search) -->
@@ -255,6 +278,18 @@
       </div>
     </div>
 
+    <!-- Measurement Floating Bar (only appears while measuring distance or area) -->
+    <div class="measure-bar" id="measureBar" role="region" aria-label="Alat ukur peta" hidden>
+      <div class="measure-readout">
+        <span class="measure-mode" id="measureModeLabel">Ukur Jarak</span>
+        <strong class="measure-value" id="measureValue">Klik peta untuk mulai</strong>
+      </div>
+      <div class="measure-actions">
+        <button type="button" class="measure-btn" id="measureUndoBtn" aria-label="Hapus titik terakhir" disabled>Urungkan</button>
+        <button type="button" class="measure-btn is-primary" id="measureDoneBtn">Selesai</button>
+      </div>
+    </div>
+
     <!-- Toast Feedback -->
     <div class="toast-pill" id="mapToast" role="status" aria-live="polite" hidden></div>
   </main>
@@ -278,6 +313,22 @@
         <p>
           Peta interaktif untuk menjelajahi batas wilayah, fasilitas umum, sekolah, masjid, UMKM, pariwisata, dan infrastruktur Desa Muncang.
         </p>
+
+        <section class="info-section" aria-label="Ringkasan lokasi terpetakan">
+          <h3 class="info-section-title">Ringkasan Data Terpetakan</h3>
+          <div class="info-stats-bars" id="infoStatsBars"></div>
+        </section>
+
+        <section class="info-section" aria-label="Batas wilayah Desa Muncang">
+          <h3 class="info-section-title">Batas Wilayah Administratif</h3>
+          <dl class="compass-grid">
+            <div><dt>Utara</dt><dd>Desa Luyubakti (Kec. Puspahiang)</dd></div>
+            <div><dt>Timur</dt><dd>Desa Leuwidulang &amp; Pakalongan</dd></div>
+            <div><dt>Selatan</dt><dd>Desa Cipaingeun &amp; Raksajaya</dd></div>
+            <div><dt>Barat</dt><dd>Desa Cikalong</dd></div>
+          </dl>
+        </section>
+
         <dl class="info-list">
           <div>
             <dt>Batas administrasi</dt>
@@ -285,7 +336,7 @@
           </div>
           <div>
             <dt>Status data lokasi</dt>
-            <dd>9 titik sekolah bersumber dari Data Referensi Kemendikdasmen; 11 lokasi tercatat lainnya masih berupa titik estimasi awal yang akan divalidasi saat survei KKN.</dd>
+            <dd id="infoDataStatusText">Memuat ringkasan data...</dd>
           </div>
           <div>
             <dt>Teknologi</dt>
@@ -296,6 +347,16 @@
             <dd>Program kerja KKN Mahasiswa Universitas Siliwangi.</dd>
           </div>
         </dl>
+
+        <div class="info-footer-action">
+          <a href="kelola.html" class="btn-outline info-editor-link">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 20h9"></path>
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+            </svg>
+            <span>Buka Halaman Pengelola Data</span>
+          </a>
+        </div>
       </div>
     </div>
   </div>

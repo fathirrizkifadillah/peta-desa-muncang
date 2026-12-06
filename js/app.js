@@ -28,7 +28,11 @@
     markersById: new Map(),
     markerLayerGroup: null,
     selectedId: null,
+    userCoords: null,
     userLocationLayer: null,
+    measureMode: null, // null | 'distance' | 'area'
+    measurePoints: [],
+    measureLayerGroup: null,
     toastTimer: null
   };
 
@@ -54,6 +58,17 @@
     categoryGrid: document.getElementById("categoryGrid"),
     togglePinsCheckbox: document.getElementById("togglePinsCheckbox"),
     toggleCutoutCheckbox: document.getElementById("toggleCutoutCheckbox"),
+    startMeasureDistBtn: document.getElementById("startMeasureDistBtn"),
+    startMeasureAreaBtn: document.getElementById("startMeasureAreaBtn"),
+
+    measureBar: document.getElementById("measureBar"),
+    measureModeLabel: document.getElementById("measureModeLabel"),
+    measureValue: document.getElementById("measureValue"),
+    measureUndoBtn: document.getElementById("measureUndoBtn"),
+    measureDoneBtn: document.getElementById("measureDoneBtn"),
+
+    infoStatsBars: document.getElementById("infoStatsBars"),
+    infoDataStatusText: document.getElementById("infoDataStatusText"),
 
     directoryDrawer: document.getElementById("directoryDrawer"),
     drawerHeading: document.getElementById("drawerHeading"),
@@ -178,9 +193,14 @@
     state.basemapLayers.osm.addTo(map);
 
     state.markerLayerGroup = L.layerGroup().addTo(map);
+    state.measureLayerGroup = L.layerGroup().addTo(map);
     state.map = map;
 
-    map.on("click", () => {
+    map.on("click", (evt) => {
+      if (state.measureMode) {
+        addMeasurePoint(evt.latlng);
+        return;
+      }
       if (state.openPanel) setOpenPanel(null);
     });
 
@@ -473,6 +493,10 @@
 
       marker.on("click", (evt) => {
         L.DomEvent.stopPropagation(evt);
+        if (state.measureMode) {
+          addMeasurePoint(evt.latlng);
+          return;
+        }
         selectLocation(loc.id, { panToMarker: true });
       });
 
@@ -535,17 +559,236 @@
     }
   }
 
+  /* ========================================================================
+     Geodesic Helpers: Distance, Area, WhatsApp & Deep Link URLs
+     ======================================================================== */
+
+  function haversineMeters(lat1, lng1, lat2, lng2) {
+    const R = 6371000;
+    const toRad = (deg) => (deg * Math.PI) / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLng = toRad(lng2 - lng1);
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function geodesicAreaSqMeters(latlngs) {
+    if (latlngs.length < 3) return 0;
+    const R = 6378137;
+    const toRad = (deg) => (deg * Math.PI) / 180;
+    let total = 0;
+    for (let i = 0; i < latlngs.length; i++) {
+      const p1 = latlngs[i];
+      const p2 = latlngs[(i + 1) % latlngs.length];
+      total += toRad(p2.lng - p1.lng) * (2 + Math.sin(toRad(p1.lat)) + Math.sin(toRad(p2.lat)));
+    }
+    return Math.abs((total * R * R) / 2);
+  }
+
+  function formatDistanceId(meters) {
+    if (!Number.isFinite(meters)) return "";
+    if (meters < 1000) return `${Math.round(meters)} m`;
+    return `${(meters / 1000).toFixed(2).replace(".", ",")} km`;
+  }
+
+  function formatAreaSqMetersId(sqMeters) {
+    if (!Number.isFinite(sqMeters)) return "";
+    if (sqMeters < 10000) return `${Math.round(sqMeters).toLocaleString("id-ID")} m²`;
+    return `${(sqMeters / 10000).toFixed(2).replace(".", ",")} ha`;
+  }
+
+  function normalizeWhatsappNumber(raw) {
+    if (!raw) return "";
+    const digits = String(raw).replace(/\D/g, "");
+    if (digits.length < 9) return "";
+    if (digits.startsWith("62")) return digits;
+    if (digits.startsWith("0")) return `62${digits.slice(1)}`;
+    if (digits.startsWith("8")) return `62${digits}`;
+    return digits;
+  }
+
+  function buildLocationShareUrl(id) {
+    const url = new URL(window.location.href);
+    url.searchParams.set("lokasi", id);
+    return url.toString();
+  }
+
+  function syncUrlLocationParam(id) {
+    if (!window.history || !window.history.replaceState) return;
+    try {
+      const url = new URL(window.location.href);
+      if (id) url.searchParams.set("lokasi", id);
+      else url.searchParams.delete("lokasi");
+      window.history.replaceState(null, "", url.toString());
+    } catch (_err) {
+      // Ignore on restricted file:// origins
+    }
+  }
+
+  /* ========================================================================
+     Distance & Area Measurement Tool
+     ======================================================================== */
+
+  function startMeasurement(mode) {
+    state.measureMode = mode;
+    state.measurePoints = [];
+    setOpenPanel(null);
+    closeDetail();
+
+    dom.atlasStage.classList.add("is-measuring");
+    dom.measureBar.hidden = false;
+    dom.measureModeLabel.textContent = mode === "area" ? "Ukur Luas Wilayah" : "Ukur Jarak";
+    dom.startMeasureDistBtn.classList.toggle("is-active", mode === "distance");
+    dom.startMeasureAreaBtn.classList.toggle("is-active", mode === "area");
+    renderMeasurement();
+  }
+
+  function stopMeasurement() {
+    state.measureMode = null;
+    state.measurePoints = [];
+    if (state.measureLayerGroup) state.measureLayerGroup.clearLayers();
+
+    dom.atlasStage.classList.remove("is-measuring");
+    dom.measureBar.hidden = true;
+    dom.startMeasureDistBtn.classList.remove("is-active");
+    dom.startMeasureAreaBtn.classList.remove("is-active");
+  }
+
+  function addMeasurePoint(latlng) {
+    state.measurePoints.push(latlng);
+    renderMeasurement();
+  }
+
+  function undoMeasurePoint() {
+    if (state.measurePoints.length === 0) return;
+    state.measurePoints.pop();
+    renderMeasurement();
+  }
+
+  function renderMeasurement() {
+    state.measureLayerGroup.clearLayers();
+    const pts = state.measurePoints;
+    dom.measureUndoBtn.disabled = pts.length === 0;
+
+    if (pts.length === 0) {
+      dom.measureValue.textContent = "Klik peta untuk mulai";
+      return;
+    }
+
+    const color = state.activeBasemap === "satellite" ? "#F2AF4A" : "#C86D14";
+
+    if (state.measureMode === "area" && pts.length >= 3) {
+      L.polygon(pts, {
+        color,
+        weight: 2.5,
+        fillColor: color,
+        fillOpacity: 0.2,
+        dashArray: "6 5",
+        interactive: false
+      }).addTo(state.measureLayerGroup);
+    } else if (pts.length >= 2) {
+      L.polyline(pts, {
+        color,
+        weight: 3,
+        dashArray: "6 5",
+        interactive: false
+      }).addTo(state.measureLayerGroup);
+    }
+
+    pts.forEach((pt) => {
+      L.circleMarker(pt, {
+        radius: 5,
+        color: "#FFFFFF",
+        weight: 2,
+        fillColor: color,
+        fillOpacity: 1,
+        interactive: false
+      }).addTo(state.measureLayerGroup);
+    });
+
+    if (state.measureMode === "distance") {
+      if (pts.length < 2) {
+        dom.measureValue.textContent = "Pilih titik ke-2...";
+        return;
+      }
+      let total = 0;
+      for (let i = 1; i < pts.length; i++) {
+        total += haversineMeters(pts[i - 1].lat, pts[i - 1].lng, pts[i].lat, pts[i].lng);
+      }
+      dom.measureValue.textContent = `${formatDistanceId(total)} (${pts.length} titik)`;
+    } else {
+      if (pts.length < 3) {
+        dom.measureValue.textContent = `Tambah ${3 - pts.length} titik lagi...`;
+        return;
+      }
+      const area = geodesicAreaSqMeters(pts);
+      dom.measureValue.textContent = `${formatAreaSqMetersId(area)} (${pts.length} titik)`;
+    }
+  }
+
+  function renderInfoStats() {
+    if (!dom.infoStatsBars) return;
+    const counts = new Map(CFG.categories.map((c) => [c.id, 0]));
+    let officialCount = 0;
+    let verifiedFieldCount = 0;
+    let estimateCount = 0;
+
+    state.locations.forEach((loc) => {
+      counts.set(loc.kategori, (counts.get(loc.kategori) || 0) + 1);
+      if (loc.status_data === "terverifikasi_lapangan") verifiedFieldCount++;
+      else if (loc.status_data === "publik_tercatat") officialCount++;
+      else estimateCount++;
+    });
+
+    const maxCount = Math.max(1, ...counts.values());
+    dom.infoStatsBars.innerHTML = CFG.categories.map((cat) => {
+      const val = counts.get(cat.id) || 0;
+      const pct = Math.round((val / maxCount) * 100);
+      return `
+        <div class="stat-bar-row">
+          <span class="stat-bar-label">${escapeHtml(cat.shortLabel)}</span>
+          <div class="stat-bar-track" aria-hidden="true">
+            <div class="stat-bar-fill" style="width:${pct}%;background:${cat.color};"></div>
+          </div>
+          <span class="stat-bar-val">${val}</span>
+        </div>
+      `;
+    }).join("");
+
+    if (dom.infoDataStatusText) {
+      const parts = [];
+      if (verifiedFieldCount > 0) parts.push(`${verifiedFieldCount} titik terverifikasi lapangan`);
+      if (officialCount > 0) parts.push(`${officialCount} titik referensi resmi Kemendikdasmen`);
+      if (estimateCount > 0) parts.push(`${estimateCount} titik estimasi pra-KKN`);
+      dom.infoDataStatusText.textContent = `Total ${state.locations.length} lokasi (${parts.join(", ")}).`;
+    }
+  }
+
   function renderDirectory(filteredLocations) {
-    const visible = filteredLocations.length;
+    const list = state.userCoords
+      ? [...filteredLocations].sort((a, b) => {
+          const da = haversineMeters(state.userCoords.lat, state.userCoords.lng, a.lat, a.lng);
+          const db = haversineMeters(state.userCoords.lat, state.userCoords.lng, b.lat, b.lng);
+          return da - db;
+        })
+      : filteredLocations;
+
+    const visible = list.length;
     const total = state.locations.length;
 
     dom.visibleCountBadge.textContent = String(visible);
     dom.drawerHeading.textContent = state.selectedCategory === "all"
       ? "Lokasi Desa Muncang"
       : CATEGORY_MAP.get(state.selectedCategory).label;
-    dom.drawerSubtext.textContent = state.searchQuery.trim()
+
+    const baseSub = state.searchQuery.trim()
       ? `${visible} hasil dari ${total} titik`
       : `${visible} lokasi tersedia`;
+    dom.drawerSubtext.textContent = state.userCoords
+      ? `${baseSub} — urut terdekat`
+      : baseSub;
 
     if (visible === 0) {
       dom.directoryList.innerHTML = "";
@@ -554,9 +797,13 @@
     }
 
     dom.directoryEmptyState.hidden = true;
-    dom.directoryList.innerHTML = filteredLocations.map((loc) => {
+    dom.directoryList.innerHTML = list.map((loc) => {
       const selected = state.selectedId === loc.id;
       const subText = [loc.dusun, loc.categoryObj.shortLabel].filter(Boolean).join(" — ");
+      const distBadge = state.userCoords
+        ? `<span class="drawer-item-dist">${formatDistanceId(haversineMeters(state.userCoords.lat, state.userCoords.lng, loc.lat, loc.lng))}</span>`
+        : "";
+
       return `
         <li class="drawer-item">
           <button
@@ -569,6 +816,7 @@
               <span class="drawer-item-name">${escapeHtml(loc.nama)}</span>
               <span class="drawer-item-sub">${escapeHtml(subText)}</span>
             </span>
+            ${distBadge}
           </button>
         </li>
       `;
@@ -608,9 +856,24 @@
       { label: "Alamat", value: loc.alamat },
       { label: "Koordinat", value: coordStr, tabular: true }
     ];
+    if (state.userCoords) {
+      const dist = haversineMeters(state.userCoords.lat, state.userCoords.lng, loc.lat, loc.lng);
+      metaRows.unshift({ label: "Jarak", value: `± ${formatDistanceId(dist)} dari posisi Anda`, tabular: true });
+    }
     if (loc.jam_operasional) metaRows.push({ label: "Jam Buka", value: loc.jam_operasional });
     if (loc.kontak) metaRows.push({ label: "Kontak", value: loc.kontak, tabular: true });
     if (loc.sumber) metaRows.push({ label: "Sumber", value: loc.sumber });
+
+    const waNumber = normalizeWhatsappNumber(loc.kontak);
+    const waText = encodeURIComponent(`Halo, saya melihat informasi ${loc.nama} dari Peta Digital Desa Muncang.`);
+    const waBtnHtml = waNumber
+      ? `<a href="https://wa.me/${waNumber}?text=${waText}" target="_blank" rel="noopener noreferrer" class="btn-whatsapp">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+          </svg>
+          <span>Chat WhatsApp</span>
+        </a>`
+      : "";
 
     dom.detailContent.innerHTML = `
       <div class="detail-hero" id="detailHeroBox">
@@ -642,7 +905,7 @@
           `).join("")}
         </dl>
 
-        <div class="detail-actions">
+        <div class="detail-actions-stack">
           <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" class="btn-primary">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
@@ -650,13 +913,28 @@
             <span>Rute Google Maps</span>
           </a>
 
-          <button type="button" class="btn-outline" id="copyCoordBtn">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-            </svg>
-            <span>Salin</span>
-          </button>
+          ${waBtnHtml}
+
+          <div class="detail-actions-secondary">
+            <button type="button" class="btn-outline" id="shareLocationBtn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="18" cy="5" r="3"></circle>
+                <circle cx="6" cy="12" r="3"></circle>
+                <circle cx="18" cy="19" r="3"></circle>
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+              </svg>
+              <span>Bagikan</span>
+            </button>
+
+            <button type="button" class="btn-outline" id="copyCoordBtn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span>Salin Koordinat</span>
+            </button>
+          </div>
         </div>
       </div>
     `;
@@ -673,7 +951,28 @@
     }
 
     document.getElementById("closeDetailBtn")?.addEventListener("click", closeDetail);
+    document.getElementById("shareLocationBtn")?.addEventListener("click", () => shareLocation(loc));
     document.getElementById("copyCoordBtn")?.addEventListener("click", () => copyCoordinates(coordStr));
+  }
+
+  function shareLocation(loc) {
+    const shareUrl = buildLocationShareUrl(loc.id);
+    if (navigator.share) {
+      navigator.share({
+        title: `${loc.nama} — Peta Digital Desa Muncang`,
+        text: `Lokasi ${loc.nama} (${loc.dusun}, Desa Muncang)`,
+        url: shareUrl
+      }).catch(() => {});
+      return;
+    }
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(shareUrl)
+        .then(() => showToast("Tautan lokasi disalin."))
+        .catch(() => showToast("Gagal menyalin tautan."));
+    } else {
+      showToast(shareUrl);
+    }
   }
 
   function copyCoordinates(coordStr) {
@@ -695,6 +994,7 @@
     renderMarkers(filtered);
     renderCategoryGrid();
     renderDirectory(filtered);
+    renderInfoStats();
     updateLabelVisibility();
     dom.togglePinsCheckbox.checked = state.showPins;
     dom.zenPinsLabel.textContent = state.showPins ? "Sembunyikan Pin" : "Tampilkan Pin";
@@ -738,10 +1038,12 @@
     if (!loc) return;
 
     if (state.zenMode) setZenMode(false);
+    if (state.measureMode) stopMeasurement();
     state.selectedId = id;
     setOpenPanel(null);
     refreshMarkerStyles();
     renderDetailCard(loc);
+    syncUrlLocationParam(id);
 
     dom.detailSheet.hidden = false;
     dom.atlasStamp.hidden = true;
@@ -758,6 +1060,7 @@
     state.selectedId = null;
     dom.detailSheet.hidden = true;
     dom.atlasStamp.hidden = false;
+    syncUrlLocationParam(null);
     refreshMarkerStyles();
     renderDirectory(getFilteredLocations());
   }
@@ -787,6 +1090,7 @@
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         const { latitude, longitude, accuracy } = pos.coords;
+        state.userCoords = { lat: latitude, lng: longitude };
         if (state.userLocationLayer) state.map.removeLayer(state.userLocationLayer);
 
         const ring = L.circle([latitude, longitude], {
@@ -806,7 +1110,12 @@
 
         state.userLocationLayer = L.layerGroup([ring, dot]).addTo(state.map);
         state.map.flyTo([latitude, longitude], Math.max(state.map.getZoom(), 16), { duration: 0.45 });
-        showToast("Lokasi Anda ditampilkan.");
+        renderDirectory(getFilteredLocations());
+        if (state.selectedId) {
+          const cur = state.locations.find((item) => item.id === state.selectedId);
+          if (cur) renderDetailCard(cur);
+        }
+        showToast("Lokasi Anda aktif — daftar diurutkan dari terdekat.");
       },
       (err) => {
         showToast(err.code === err.PERMISSION_DENIED ? "Izin lokasi ditolak." : "Lokasi gagal dideteksi.");
@@ -838,6 +1147,12 @@
       state.locations = normalizeLocations(locationsGeoJson);
       syncAll();
       dom.loadingVeil.classList.add("is-hidden");
+
+      // Open shared deep-link location if ?lokasi=<id> is present in URL
+      const deepLinkId = new URLSearchParams(window.location.search).get("lokasi");
+      if (deepLinkId) {
+        selectLocation(deepLinkId, { panToMarker: true });
+      }
     } catch (err) {
       dom.loadingVeil.classList.add("is-hidden");
       dom.errorBanner.hidden = false;
@@ -918,6 +1233,12 @@
       renderCategoryGrid();
     });
 
+    // Measurement tool events
+    dom.startMeasureDistBtn.addEventListener("click", () => startMeasurement("distance"));
+    dom.startMeasureAreaBtn.addEventListener("click", () => startMeasurement("area"));
+    dom.measureUndoBtn.addEventListener("click", undoMeasurePoint);
+    dom.measureDoneBtn.addEventListener("click", stopMeasurement);
+
     dom.directoryList.addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-location-id]");
       if (!btn) return;
@@ -963,6 +1284,7 @@
       const inInput = document.activeElement && (document.activeElement.tagName === "INPUT" || document.activeElement.tagName === "TEXTAREA");
       if (e.key === "Escape") {
         if (!dom.infoModalBackdrop.hidden) dom.infoModalBackdrop.hidden = true;
+        else if (state.measureMode) stopMeasurement();
         else if (!dom.detailSheet.hidden) closeDetail();
         else if (state.openPanel) setOpenPanel(null);
         else if (state.zenMode) setZenMode(false);
