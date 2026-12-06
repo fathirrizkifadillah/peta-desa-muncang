@@ -421,9 +421,12 @@
 
     const labels = [];
     polyLayer.eachLayer((layer) => {
-      const name = layer.feature?.properties?.nama_dusun;
+      const props = layer.feature?.properties || {};
+      const name = props.nama_dusun;
       if (!name) return;
-      const center = layer.getBounds().getCenter();
+      const center = (Number.isFinite(props.label_lat) && Number.isFinite(props.label_lng))
+        ? [props.label_lat, props.label_lng]
+        : layer.getBounds().getCenter();
       const shortName = name.replace(/^Dusun\s+/i, "");
       labels.push(
         L.marker(center, {
