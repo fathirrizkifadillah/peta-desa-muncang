@@ -3,7 +3,7 @@
   "name": "lokasi_desa_muncang",
   "metadata": {
     "status": "pra-kkn-data-awal",
-    "catatan": "Berisi 7 fasilitas pendidikan dengan koordinat referensi resmi Kemendikdasmen dan 7 lokasi tercatat Desa Muncang dengan koordinat estimasi awal yang akan divalidasi saat survei lapangan KKN."
+    "catatan": "Berisi 9 fasilitas pendidikan dengan koordinat referensi resmi Kemendikdasmen dan 11 lokasi tercatat Desa Muncang dengan koordinat estimasi awal yang akan divalidasi saat survei lapangan KKN."
   },
   "features": [
     {
@@ -97,6 +97,50 @@
     {
       "type": "Feature",
       "properties": {
+        "id": "edu-sdn-mekarjaya",
+        "nama": "SDN Mekarjaya",
+        "kategori": "pendidikan",
+        "subkategori": "Sekolah Dasar Negeri (NPSN 20210038)",
+        "dusun": "Kp. Desakolot",
+        "alamat": "Kp. Desakolot, Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya 46473",
+        "deskripsi": "Sekolah dasar negeri yang melayani pendidikan dasar warga Kampung Desakolot dan sekitarnya di bagian selatan Desa Muncang.",
+        "foto": "",
+        "kontak": "",
+        "jam_operasional": "Senin–Sabtu, 07.00–12.30 WIB",
+        "sumber": "Data Referensi Kemendikdasmen",
+        "status_data": "publik_tercatat",
+        "tanggal_survei": ""
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [108.0806, -7.4707]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "edu-sdn-nagrog",
+        "nama": "SDN Nagrog",
+        "kategori": "pendidikan",
+        "subkategori": "Sekolah Dasar Negeri (NPSN 20210284)",
+        "dusun": "Kp. Nagrog",
+        "alamat": "Kp. Nagrog, Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya 46473",
+        "deskripsi": "Sekolah dasar negeri yang melayani anak-anak warga Kampung Nagrog di wilayah timur laut Desa Muncang.",
+        "foto": "",
+        "kontak": "",
+        "jam_operasional": "Senin–Sabtu, 07.00–12.30 WIB",
+        "sumber": "Data Referensi Kemendikdasmen",
+        "status_data": "publik_tercatat",
+        "tanggal_survei": ""
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [108.0955, -7.4481]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
         "id": "edu-smk-almukhtara",
         "nama": "SMK Al-Mukhtara",
         "kategori": "pendidikan",
@@ -163,6 +207,50 @@
     {
       "type": "Feature",
       "properties": {
+        "id": "edu-tk-tunasbangsa",
+        "nama": "TK Tunas Bangsa",
+        "kategori": "pendidikan",
+        "subkategori": "Taman Kanak-Kanak (NPSN 20262376)",
+        "dusun": "Kp. Muncang",
+        "alamat": "Kp. Muncang RT 04 RW 02, Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya",
+        "deskripsi": "Taman Kanak-Kanak di Kampung Muncang. Koordinat presisi akan disesuaikan kembali saat survei lapangan KKN.",
+        "foto": "",
+        "kontak": "",
+        "jam_operasional": "",
+        "sumber": "Referensi Kemendikdasmen (Titik Estimasi Pra-KKN)",
+        "status_data": "estimasi_pra_kkn",
+        "tanggal_survei": ""
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [108.0846, -7.4712]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "edu-kb-nurululum",
+        "nama": "KB Nurul Ulum",
+        "kategori": "pendidikan",
+        "subkategori": "Kelompok Bermain / PAUD (NPSN 69821825)",
+        "dusun": "Kp. Nagrog",
+        "alamat": "Kp. Nagrog, Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya",
+        "deskripsi": "Kelompok bermain (PAUD) yang melayani anak usia dini warga Kampung Nagrog. Titik koordinat presisi akan diverifikasi saat survei KKN.",
+        "foto": "",
+        "kontak": "",
+        "jam_operasional": "",
+        "sumber": "Referensi Kemendikdasmen (Titik Estimasi Pra-KKN)",
+        "status_data": "estimasi_pra_kkn",
+        "tanggal_survei": ""
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [108.0942, -7.4494]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
         "id": "gov-kantor-desa",
         "nama": "Kantor Desa Muncang",
         "kategori": "pemerintahan",
@@ -208,9 +296,9 @@
       "type": "Feature",
       "properties": {
         "id": "rel-alikhlas-muncang",
-        "nama": "Masjid Al-Ikhlas Muncang",
+        "nama": "Masjid Jami Al-Ikhlas Muncang",
         "kategori": "keagamaan",
-        "subkategori": "Masjid",
+        "subkategori": "Masjid Jami",
         "dusun": "Kp. Muncang",
         "alamat": "Kp. Muncang, Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya",
         "deskripsi": "Sarana peribadatan dan kegiatan keagamaan masyarakat sekitar Kampung Muncang. Titik presisi akan diverifikasi saat survei lapangan KKN.",
@@ -224,6 +312,28 @@
       "geometry": {
         "type": "Point",
         "coordinates": [108.0806, -7.4682]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "rel-almukaromah-bojongjaya",
+        "nama": "Masjid Al-Mukaromah",
+        "kategori": "keagamaan",
+        "subkategori": "Masjid",
+        "dusun": "Kp. Bojongjaya",
+        "alamat": "Kp. Bojongjaya, Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya",
+        "deskripsi": "Masjid yang melayani kegiatan ibadah warga Kampung Bojongjaya, Desa Muncang. Titik koordinat presisi akan diverifikasi saat survei KKN.",
+        "foto": "",
+        "kontak": "",
+        "jam_operasional": "Buka setiap hari",
+        "sumber": "Referensi Publik Desa (Titik Estimasi Pra-KKN)",
+        "status_data": "estimasi_pra_kkn",
+        "tanggal_survei": ""
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [108.0785, -7.4732]
       }
     },
     {
@@ -312,6 +422,28 @@
       "geometry": {
         "type": "Point",
         "coordinates": [108.0772, -7.4545]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "inf-air-bersih-nagrog",
+        "nama": "Sarana Air Bersih Kp. Nagrog",
+        "kategori": "infrastruktur",
+        "subkategori": "Sumur Artesis & Air Bersih",
+        "dusun": "Kp. Nagrog",
+        "alamat": "Kp. Nagrog, Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya",
+        "deskripsi": "Fasilitas penyediaan air bersih (sumur artesis) untuk membantu kebutuhan air warga Kampung Nagrog. Titik koordinat presisi akan diverifikasi saat survei KKN.",
+        "foto": "",
+        "kontak": "",
+        "jam_operasional": "",
+        "sumber": "Referensi Publik Desa (Titik Estimasi Pra-KKN)",
+        "status_data": "estimasi_pra_kkn",
+        "tanggal_survei": ""
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [108.0938, -7.4468]
       }
     }
   ]

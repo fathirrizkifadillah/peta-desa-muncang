@@ -14,7 +14,7 @@
     map: null,
     activeBasemap: "osm",
     basemapLayers: {},
-    cutoutMode: true,
+    cutoutMode: false,
     showPins: true,
     zenMode: false,
     maskLayer: null,
@@ -287,16 +287,17 @@
       interactive: false,
       style: {
         color: "#142B44",
-        weight: 2.6,
+        weight: 2.8,
         opacity: 1,
-        fill: false,
-        smoothFactor: 1.5,
+        fillColor: "#142B44",
+        fillOpacity: 0.05,
+        smoothFactor: 1.2,
         className: "muncang-boundary-line"
       }
     }).addTo(state.map);
 
     state.boundaryBounds = state.boundaryStrokeLayer.getBounds();
-    state.map.setMaxBounds(state.boundaryBounds.pad(0.65));
+    state.map.setMaxBounds(state.boundaryBounds.pad(1.2));
 
     updateCutoutVisuals();
     fitToBoundary(false);
@@ -314,6 +315,15 @@
         path.style.strokeDashoffset = `${len}`;
         path.getBoundingClientRect();
         path.classList.add("animate-draw");
+
+        // Clear dasharray once intro draw ends so zooming in NEVER creates missing border gaps
+        const clearDash = () => {
+          path.classList.remove("animate-draw");
+          path.style.strokeDasharray = "";
+          path.style.strokeDashoffset = "";
+        };
+        path.addEventListener("animationend", clearDash, { once: true });
+        window.setTimeout(clearDash, 1050);
       });
     });
   }
@@ -324,21 +334,28 @@
 
     if (state.maskLayer) {
       state.maskLayer.setStyle({
-        fillColor: isSat ? "#131A22" : "#EAE7DF",
-        fillOpacity: isCutout ? 1 : (isSat ? 0.35 : 0.2)
+        fillColor: isSat ? "#0E151D" : "#142B44",
+        fillOpacity: isCutout ? 1 : (isSat ? 0.44 : 0.24)
       });
+      if (isCutout) {
+        state.maskLayer.setStyle({
+          fillColor: isSat ? "#131A22" : "#EAE7DF"
+        });
+      }
     }
 
     if (state.boundaryHaloLayer) {
       state.boundaryHaloLayer.setStyle({
         color: isSat ? "#0B1117" : "#FFFFFF",
-        opacity: isSat ? 0.72 : 0.9
+        opacity: isSat ? 0.72 : 0.92
       });
     }
 
     if (state.boundaryStrokeLayer) {
       state.boundaryStrokeLayer.setStyle({
-        color: isSat ? "#F2AF4A" : "#142B44"
+        color: isSat ? "#F2AF4A" : "#142B44",
+        fillColor: isSat ? "#F2AF4A" : "#142B44",
+        fillOpacity: isCutout ? 0 : (isSat ? 0.05 : 0.06)
       });
     }
 
@@ -506,7 +523,7 @@
 
     dom.categoryGrid.innerHTML = items.join("");
 
-    const hasCustomFilter = state.selectedCategory !== "all" || !state.showPins || !state.cutoutMode;
+    const hasCustomFilter = state.selectedCategory !== "all" || !state.showPins || state.cutoutMode;
     dom.filterActiveDot.hidden = !hasCustomFilter;
 
     if (state.selectedCategory !== "all") {
@@ -749,7 +766,7 @@
     state.selectedCategory = "all";
     state.searchQuery = "";
     state.showPins = true;
-    state.cutoutMode = true;
+    state.cutoutMode = false;
     dom.searchInput.value = "";
     dom.clearSearchBtn.hidden = true;
     updateCutoutVisuals();

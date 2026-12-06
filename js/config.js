@@ -12,7 +12,7 @@ window.MUNCANG_CONFIG = {
   map: {
     defaultCenter: [-7.458, 108.0828],
     defaultZoom: 14,
-    minZoom: 13,
+    minZoom: 12,
     maxZoom: 19,
     fitPaddingDesktop: [96, 84],
     fitPaddingMobile: [34, 136]
@@ -23,6 +23,7 @@ window.MUNCANG_CONFIG = {
       label: "Peta",
       url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
       options: {
+        maxNativeZoom: 19,
         maxZoom: 19,
         attribution: "&copy; <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener noreferrer\">OpenStreetMap</a>"
       }
@@ -31,6 +32,7 @@ window.MUNCANG_CONFIG = {
       label: "Satelit",
       url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
       options: {
+        maxNativeZoom: 17,
         maxZoom: 19,
         attribution: "Citra &copy; Esri, Maxar"
       }
