@@ -21,6 +21,11 @@
     maskLayer: null,
     dusunGroup: null,
     dusunPolygonLayer: null,
+    dusunLayersByName: new Map(),
+    dusunLabelsByName: new Map(),
+    dusunFeaturesByName: new Map(),
+    selectedDusunName: null,
+    hoveredDusunName: null,
     boundaryHaloLayer: null,
     boundaryStrokeLayer: null,
     boundaryBounds: null,
@@ -176,13 +181,13 @@
       markerZoomAnimation: true
     });
 
-    map.createPane("dusunPane");
-    map.getPane("dusunPane").style.zIndex = 350;
-    map.getPane("dusunPane").style.pointerEvents = "none";
-
     map.createPane("cutoutPane");
     map.getPane("cutoutPane").style.zIndex = 360;
     map.getPane("cutoutPane").style.pointerEvents = "none";
+
+    map.createPane("dusunPane");
+    map.getPane("dusunPane").style.zIndex = 370;
+    map.getPane("dusunPane").style.pointerEvents = "auto";
 
     map.createPane("boundaryPane");
     map.getPane("boundaryPane").style.zIndex = 380;
@@ -210,6 +215,7 @@
         return;
       }
       if (state.openPanel) setOpenPanel(null);
+      if (state.selectedDusunName) closeDetail();
     });
 
     const syncZoomClass = () => {
@@ -388,13 +394,134 @@
     }
 
     if (state.dusunPolygonLayer) {
-      state.dusunPolygonLayer.setStyle({
-        color: isSat ? "#F2AF4A" : "#142B44",
-        opacity: isSat ? 0.55 : 0.45
-      });
+      refreshDusunStyles();
     }
 
     dom.toggleCutoutCheckbox.checked = isCutout;
+  }
+
+  function pointInPolygonRing(lng, lat, ring) {
+    let inside = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const xi = ring[i][0], yi = ring[i][1];
+      const xj = ring[j][0], yj = ring[j][1];
+      if (((yi > lat) !== (yj > lat)) && (lng < ((xj - xi) * (lat - yi)) / (yj - yi) + xi)) {
+        inside = !inside;
+      }
+    }
+    return inside;
+  }
+
+  function isLocationInDusunFeature(loc, feature) {
+    if (!feature || !feature.geometry) return false;
+    const g = feature.geometry;
+    if (g.type === "Polygon" && Array.isArray(g.coordinates[0])) {
+      return pointInPolygonRing(loc.lng, loc.lat, g.coordinates[0]);
+    }
+    if (g.type === "MultiPolygon") {
+      return g.coordinates.some((poly) => Array.isArray(poly[0]) && pointInPolygonRing(loc.lng, loc.lat, poly[0]));
+    }
+    return false;
+  }
+
+  function buildDusunSilhouetteSvg(feature) {
+    const geom = feature && feature.geometry;
+    if (!geom) return "";
+    const ring = geom.type === "Polygon"
+      ? geom.coordinates[0]
+      : (geom.type === "MultiPolygon" ? geom.coordinates[0][0] : null);
+    if (!ring || ring.length < 3) return "";
+
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    ring.forEach(([x, y]) => {
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+    });
+    const span = Math.max(maxX - minX, maxY - minY, 1e-6);
+    const pad = 6;
+    const size = 60 - pad * 2;
+    const offX = pad + (size - ((maxX - minX) / span) * size) / 2;
+    const offY = pad + (size - ((maxY - minY) / span) * size) / 2;
+
+    const pts = ring
+      .map(([x, y]) => {
+        const px = offX + ((x - minX) / span) * size;
+        const py = offY + ((maxY - y) / span) * size;
+        return `${px.toFixed(1)},${py.toFixed(1)}`;
+      })
+      .join(" ");
+
+    return `<svg width="52" height="52" viewBox="0 0 60 60" fill="none" aria-hidden="true"><polygon points="${pts}" fill="rgba(242,175,74,0.28)" stroke="#F2AF4A" stroke-width="2.4" stroke-linejoin="round"/></svg>`;
+  }
+
+  function getDusunStyle(name) {
+    const isSat = state.activeBasemap === "satellite";
+    const isSelected = state.selectedDusunName === name;
+    const isHovered = state.hoveredDusunName === name;
+    const hasSelection = Boolean(state.selectedDusunName);
+
+    if (isSelected) {
+      return {
+        color: isSat ? "#F2AF4A" : "#C86D14",
+        weight: 2.8,
+        dashArray: null,
+        opacity: 1,
+        fillColor: isSat ? "#F2AF4A" : "#C86D14",
+        fillOpacity: isSat ? 0.24 : 0.2
+      };
+    }
+
+    if (isHovered) {
+      return {
+        color: isSat ? "#F2AF4A" : "#C86D14",
+        weight: 2,
+        dashArray: null,
+        opacity: 0.9,
+        fillColor: isSat ? "#F2AF4A" : "#C86D14",
+        fillOpacity: isSat ? 0.16 : 0.13
+      };
+    }
+
+    if (hasSelection) {
+      return {
+        color: isSat ? "#F2AF4A" : "#142B44",
+        weight: 1.1,
+        dashArray: "4 4",
+        opacity: 0.28,
+        fillColor: isSat ? "#0B1117" : "#142B44",
+        fillOpacity: isSat ? 0.3 : 0.14
+      };
+    }
+
+    return {
+      color: isSat ? "#F2AF4A" : "#142B44",
+      weight: 1.35,
+      dashArray: "4 4",
+      opacity: isSat ? 0.55 : 0.48,
+      fillColor: isSat ? "#F2AF4A" : "#142B44",
+      fillOpacity: 0.001
+    };
+  }
+
+  function refreshDusunStyles() {
+    state.dusunLayersByName.forEach((layer, name) => {
+      layer.setStyle(getDusunStyle(name));
+      if (state.selectedDusunName === name && typeof layer.bringToFront === "function") {
+        layer.bringToFront();
+      }
+    });
+
+    state.dusunLabelsByName.forEach((marker, name) => {
+      const el = marker.getElement();
+      const textEl = el ? el.querySelector(".dusun-label-text") : null;
+      if (!textEl) return;
+      const isSelected = state.selectedDusunName === name;
+      const isDimmed = Boolean(state.selectedDusunName) && !isSelected;
+      textEl.classList.toggle("is-selected", isSelected);
+      textEl.classList.toggle("is-dimmed", isDimmed);
+    });
   }
 
   function renderDusunBoundaries(geojson) {
@@ -403,19 +530,52 @@
       state.dusunGroup = null;
       state.dusunPolygonLayer = null;
     }
+    state.dusunLayersByName.clear();
+    state.dusunLabelsByName.clear();
+    state.dusunFeaturesByName.clear();
+
     if (!geojson || !Array.isArray(geojson.features)) return;
 
-    const isSat = state.activeBasemap === "satellite";
     const polyLayer = L.geoJSON(geojson, {
       pane: "dusunPane",
-      interactive: false,
-      style: {
-        color: isSat ? "#F2AF4A" : "#142B44",
-        weight: 1.35,
-        dashArray: "4 4",
-        opacity: isSat ? 0.55 : 0.45,
-        fill: false,
-        smoothFactor: 1.2
+      interactive: true,
+      style: (feature) => ({
+        ...getDusunStyle(feature?.properties?.nama_dusun),
+        smoothFactor: 1.2,
+        className: "dusun-block-path"
+      }),
+      onEachFeature: (feature, layer) => {
+        const name = feature?.properties?.nama_dusun;
+        if (!name) return;
+
+        state.dusunLayersByName.set(name, layer);
+        state.dusunFeaturesByName.set(name, feature);
+
+        layer.on("mouseover", () => {
+          if (state.measureMode) return;
+          state.hoveredDusunName = name;
+          refreshDusunStyles();
+        });
+
+        layer.on("mouseout", () => {
+          if (state.hoveredDusunName === name) {
+            state.hoveredDusunName = null;
+            refreshDusunStyles();
+          }
+        });
+
+        layer.on("click", (evt) => {
+          L.DomEvent.stopPropagation(evt);
+          if (state.measureMode) {
+            addMeasurePoint(evt.latlng);
+            return;
+          }
+          if (state.selectedDusunName === name) {
+            closeDetail();
+          } else {
+            selectDusun(name);
+          }
+        });
       }
     });
 
@@ -428,24 +588,157 @@
         ? [props.label_lat, props.label_lng]
         : layer.getBounds().getCenter();
       const shortName = name.replace(/^Dusun\s+/i, "");
-      labels.push(
-        L.marker(center, {
-          interactive: false,
-          keyboard: false,
-          zIndexOffset: -200,
-          icon: L.divIcon({
-            className: "dusun-label-wrap",
-            iconSize: [0, 0],
-            html: `<span class="dusun-label-text">${escapeHtml(shortName)}</span>`
-          })
+      const labelMarker = L.marker(center, {
+        interactive: false,
+        keyboard: false,
+        zIndexOffset: -200,
+        icon: L.divIcon({
+          className: "dusun-label-wrap",
+          iconSize: [0, 0],
+          html: `<span class="dusun-label-text">${escapeHtml(shortName)}</span>`
         })
-      );
+      });
+      state.dusunLabelsByName.set(name, labelMarker);
+      labels.push(labelMarker);
     });
 
     state.dusunPolygonLayer = polyLayer;
     state.dusunGroup = L.layerGroup([polyLayer, ...labels]);
     if (state.showDusun) {
       state.dusunGroup.addTo(state.map);
+    }
+  }
+
+  function renderDusunCard(name) {
+    const feature = state.dusunFeaturesByName.get(name);
+    const layer = state.dusunLayersByName.get(name);
+    if (!feature || !layer) return;
+
+    const props = feature.properties || {};
+    const dusunLocations = state.locations.filter((loc) => isLocationInDusunFeature(loc, feature));
+
+    const catCounts = new Map();
+    dusunLocations.forEach((loc) => {
+      catCounts.set(loc.kategori, (catCounts.get(loc.kategori) || 0) + 1);
+    });
+
+    const catSummaryHtml = CFG.categories
+      .filter((c) => (catCounts.get(c.id) || 0) > 0)
+      .map((c) => `
+        <span class="dusun-cat-chip">
+          <span class="dusun-cat-dot" style="background:${c.color};" aria-hidden="true"></span>
+          <span>${escapeHtml(c.shortLabel)} ${catCounts.get(c.id)}</span>
+        </span>
+      `)
+      .join("");
+
+    const listHtml = dusunLocations.length > 0
+      ? `<ul class="dusun-loc-list">
+          ${dusunLocations.map((loc) => `
+            <li class="dusun-loc-item">
+              <button type="button" class="dusun-loc-btn" data-dusun-loc-id="${escapeHtml(loc.id)}">
+                <span class="dusun-loc-icon" style="background:${loc.categoryObj.color};" aria-hidden="true">${loc.categoryObj.icon}</span>
+                <span class="dusun-loc-text">
+                  <span class="dusun-loc-name">${escapeHtml(loc.nama)}</span>
+                  <span class="dusun-loc-sub">${escapeHtml(loc.subkategori || loc.categoryObj.label)}</span>
+                </span>
+              </button>
+            </li>
+          `).join("")}
+        </ul>`
+      : `<p class="dusun-empty-note">Belum ada lokasi terpetakan di dusun ini. Data lapangan KKN dapat ditambahkan lewat halaman Pengelola Data.</p>`;
+
+    const luasStr = Number.isFinite(props.luas_km2)
+      ? `± ${Number(props.luas_km2).toFixed(2).replace(".", ",")} km²`
+      : "Indikatif";
+    const pctStr = Number.isFinite(props.persen_desa)
+      ? `${Number(props.persen_desa).toFixed(1).replace(".", ",")}% dari wilayah desa`
+      : "Bagian Desa Muncang";
+
+    dom.detailContent.innerHTML = `
+      <div class="dusun-hero">
+        <div class="dusun-silhouette-box">${buildDusunSilhouetteSvg(feature)}</div>
+        <div class="dusun-hero-text">
+          <span class="dusun-hero-kicker">Wilayah Kedusunan</span>
+          <h2 class="dusun-hero-title">${escapeHtml(name)}</h2>
+          <p class="dusun-hero-sub">Desa Muncang, Kec. Sodonghilir</p>
+        </div>
+        <button type="button" class="detail-close-fab" id="closeDetailBtn" aria-label="Tutup profil dusun">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <dl class="dusun-metrics-grid">
+        <div class="dusun-metric-cell">
+          <dt>Luas Indikatif</dt>
+          <dd>${escapeHtml(luasStr)}<span class="dusun-metric-note">${escapeHtml(pctStr)}</span></dd>
+        </div>
+        <div class="dusun-metric-cell">
+          <dt>Lokasi Terpetakan</dt>
+          <dd>${dusunLocations.length} titik<span class="dusun-metric-note">dari ${state.locations.length} total desa</span></dd>
+        </div>
+      </dl>
+
+      <div class="detail-body">
+        ${catSummaryHtml ? `<div class="dusun-cat-summary">${catSummaryHtml}</div>` : ""}
+        <h3 class="dusun-loc-heading">Fasilitas &amp; Titik di ${escapeHtml(name)}</h3>
+        ${listHtml}
+        <p class="dusun-disclaimer">
+          Luas &amp; batas dihitung dari data OpenStreetMap (2018) yang diselaraskan ke batas BIG (2023). Data RT/RW dan profil warga akan dilengkapi saat survei KKN.
+        </p>
+      </div>
+    `;
+
+    document.getElementById("closeDetailBtn")?.addEventListener("click", closeDetail);
+    dom.detailContent.querySelectorAll("button[data-dusun-loc-id]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const locId = btn.getAttribute("data-dusun-loc-id");
+        if (!state.showPins) {
+          state.showPins = true;
+          syncAll();
+        }
+        selectLocation(locId, { panToMarker: true });
+      });
+    });
+  }
+
+  function selectDusun(name) {
+    const layer = state.dusunLayersByName.get(name);
+    if (!layer) return;
+
+    if (state.zenMode) setZenMode(false);
+    if (state.measureMode) stopMeasurement();
+    state.selectedId = null;
+    state.selectedDusunName = name;
+    syncUrlLocationParam(null);
+    setOpenPanel(null);
+
+    refreshDusunStyles();
+    refreshMarkerStyles();
+    renderDusunCard(name);
+
+    dom.detailSheet.hidden = false;
+    dom.atlasStamp.hidden = true;
+
+    const bounds = layer.getBounds();
+    if (bounds && bounds.isValid()) {
+      const fitOpts = isMobile()
+        ? {
+            paddingTopLeft: [24, 76],
+            paddingBottomRight: [24, Math.min(Math.round(window.innerHeight * 0.56), 460)],
+            maxZoom: 15,
+            animate: !prefersReducedMotion()
+          }
+        : {
+            paddingTopLeft: [400, 76],
+            paddingBottomRight: [64, 64],
+            maxZoom: 16,
+            animate: !prefersReducedMotion()
+          };
+      state.map.fitBounds(bounds, fitOpts);
     }
   }
 
@@ -493,6 +786,13 @@
   function createPinIcon(loc, isSelected) {
     const category = loc.categoryObj;
     const selectedClass = isSelected ? " is-selected" : "";
+    let dimClass = "";
+    if (state.selectedDusunName) {
+      const dusunFeat = state.dusunFeaturesByName.get(state.selectedDusunName);
+      if (dusunFeat && !isLocationInDusunFeature(loc, dusunFeat)) {
+        dimClass = " is-outside-dusun";
+      }
+    }
     const strokeCol = isSelected ? "#F2AF4A" : "#FFFFFF";
 
     return L.divIcon({
@@ -501,7 +801,7 @@
       iconAnchor: [17, 40],
       tooltipAnchor: [0, -40],
       html: `
-        <div class="pin-anchor${selectedClass}" style="--pin-color:${category.color};">
+        <div class="pin-anchor${selectedClass}${dimClass}" style="--pin-color:${category.color};">
           <span class="pin-sonar" aria-hidden="true"></span>
           <svg class="pin-shape" width="34" height="42" viewBox="0 0 34 42" fill="none" aria-hidden="true">
             <ellipse cx="17" cy="40" rx="6.5" ry="2" fill="rgba(20,43,68,0.25)"/>
@@ -1106,8 +1406,10 @@
 
     if (state.zenMode) setZenMode(false);
     if (state.measureMode) stopMeasurement();
+    state.selectedDusunName = null;
     state.selectedId = id;
     setOpenPanel(null);
+    refreshDusunStyles();
     refreshMarkerStyles();
     renderDetailCard(loc);
     syncUrlLocationParam(id);
@@ -1125,9 +1427,11 @@
 
   function closeDetail() {
     state.selectedId = null;
+    state.selectedDusunName = null;
     dom.detailSheet.hidden = true;
     dom.atlasStamp.hidden = false;
     syncUrlLocationParam(null);
+    refreshDusunStyles();
     refreshMarkerStyles();
     renderDirectory(getFilteredLocations());
   }
@@ -1303,6 +1607,9 @@
 
     dom.toggleDusunCheckbox.addEventListener("change", (e) => {
       state.showDusun = e.target.checked;
+      if (!state.showDusun && state.selectedDusunName) {
+        closeDetail();
+      }
       if (state.dusunGroup) {
         if (state.showDusun) state.dusunGroup.addTo(state.map);
         else state.map.removeLayer(state.dusunGroup);

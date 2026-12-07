@@ -1278,6 +1278,245 @@ a:focus-visible,
   opacity: 0;
 }
 
+.dusun-label-text.is-selected {
+  opacity: 1 !important;
+  color: var(--accent-ink);
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.atlas-stage.is-satellite .dusun-label-text.is-selected {
+  color: #f2af4a;
+}
+
+.dusun-label-text.is-dimmed {
+  opacity: 0.32;
+}
+
+/* Interactive Dusun Polygon Cursor & Dimmed Non-Dusun Pins */
+.leaflet-interactive.dusun-block-path {
+  cursor: pointer;
+  transition: fill-opacity 160ms var(--ease-out), stroke-opacity 160ms var(--ease-out);
+}
+
+.atlas-stage.is-measuring .leaflet-interactive.dusun-block-path {
+  cursor: crosshair;
+}
+
+.pin-anchor.is-outside-dusun {
+  opacity: 0.34;
+}
+
+.pin-anchor.is-outside-dusun:hover {
+  opacity: 0.92;
+}
+
+/* Dusun Profile Card inside Detail Sheet */
+.dusun-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 54px 16px 16px;
+  background: var(--brand);
+  color: #ffffff;
+}
+
+.dusun-silhouette-box {
+  flex: 0 0 64px;
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  display: grid;
+  place-items: center;
+  padding: 6px;
+}
+
+.dusun-hero-text {
+  min-width: 0;
+}
+
+.dusun-hero-kicker {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  color: #f2af4a;
+  margin-bottom: 2px;
+}
+
+.dusun-hero-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #ffffff;
+}
+
+.dusun-hero-sub {
+  margin: 3px 0 0;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.dusun-metrics-grid {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-muted);
+}
+
+.dusun-metric-cell {
+  padding: 10px 14px;
+  min-width: 0;
+}
+
+.dusun-metric-cell + .dusun-metric-cell {
+  border-left: 1px solid var(--border);
+}
+
+.dusun-metric-cell dt {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.dusun-metric-cell dd {
+  margin: 2px 0 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.dusun-metric-note {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+}
+
+.dusun-cat-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.dusun-cat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.dusun-cat-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.dusun-loc-heading {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.dusun-loc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--border);
+  max-height: 210px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.dusun-loc-item {
+  border-bottom: 1px solid var(--border);
+}
+
+.dusun-loc-btn {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 6px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border-radius: 6px;
+}
+
+.dusun-loc-btn:hover {
+  background: var(--surface-muted);
+}
+
+.dusun-loc-icon {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+}
+
+.dusun-loc-icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+.dusun-loc-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.dusun-loc-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dusun-loc-sub {
+  font-size: 11px;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dusun-empty-note {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+}
+
+.dusun-disclaimer {
+  margin: 12px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+
 .pin-sonar {
   position: absolute;
   bottom: 0;

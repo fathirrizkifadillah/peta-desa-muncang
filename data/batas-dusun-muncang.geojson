@@ -12,7 +12,9 @@
         "nama_dusun": "Dusun Cipicung",
         "label_lat": -7.442012,
         "label_lng": 108.091836,
-        "sumber": "OpenStreetMap (2018) diselaraskan ke batas Desa Muncang BIG (2023) — Indikatif"
+        "sumber": "OpenStreetMap (2018) diselaraskan ke batas Desa Muncang BIG (2023) — Indikatif",
+        "luas_km2": 0.76,
+        "persen_desa": 8.4
       },
       "geometry": {
         "type": "Polygon",
@@ -493,7 +495,9 @@
         "nama_dusun": "Dusun Cininda",
         "label_lat": -7.444783,
         "label_lng": 108.085283,
-        "sumber": "OpenStreetMap (2018) diselaraskan ke batas Desa Muncang BIG (2023) — Indikatif"
+        "sumber": "OpenStreetMap (2018) diselaraskan ke batas Desa Muncang BIG (2023) — Indikatif",
+        "luas_km2": 0.75,
+        "persen_desa": 8.3
       },
       "geometry": {
         "type": "Polygon",
@@ -894,7 +898,9 @@
         "nama_dusun": "Dusun Nagrog",
         "label_lat": -7.444945,
         "label_lng": 108.096564,
-        "sumber": "OpenStreetMap (2018) diselaraskan ke batas Desa Muncang BIG (2023) — Indikatif"
+        "sumber": "OpenStreetMap (2018) diselaraskan ke batas Desa Muncang BIG (2023) — Indikatif",
+        "luas_km2": 0.41,
+        "persen_desa": 4.6
       },
       "geometry": {
         "type": "Polygon",
@@ -1300,7 +1306,9 @@
         "nama_dusun": "Dusun Cihaseum",
         "label_lat": -7.451111,
         "label_lng": 108.092504,
-        "sumber": "OpenStreetMap (2018) diselaraskan ke batas Desa Muncang BIG (2023) — Indikatif"
+        "sumber": "OpenStreetMap (2018) diselaraskan ke batas Desa Muncang BIG (2023) — Indikatif",
+        "luas_km2": 0.75,
+        "persen_desa": 8.3
       },
       "geometry": {
         "type": "Polygon",
@@ -1736,7 +1744,9 @@
         "nama_dusun": "Dusun Parakantilu",
         "label_lat": -7.454308,
         "label_lng": 108.085601,
-        "sumber": "OpenStreetMap (2018) diselaraskan ke batas Desa Muncang BIG (2023) — Indikatif"
+        "sumber": "OpenStreetMap (2018) diselaraskan ke batas Desa Muncang BIG (2023) — Indikatif",
+        "luas_km2": 0.79,
+        "persen_desa": 8.8
       },
       "geometry": {
         "type": "Polygon",
@@ -2012,7 +2022,9 @@
         "nama_dusun": "Dusun Ciroyom",
         "label_lat": -7.456725,
         "label_lng": 108.074279,
-        "sumber": "OpenStreetMap (2018) diselaraskan ke batas Desa Muncang BIG (2023) — Indikatif"
+        "sumber": "OpenStreetMap (2018) diselaraskan ke batas Desa Muncang BIG (2023) — Indikatif",
+        "luas_km2": 1.93,
+        "persen_desa": 21.5
       },
       "geometry": {
         "type": "Polygon",
@@ -2763,7 +2775,9 @@
         "nama_dusun": "Dusun Sindangjaya",
         "label_lat": -7.463936,
         "label_lng": 108.080064,
-        "sumber": "OpenStreetMap (2018) diselaraskan ke batas Desa Muncang BIG (2023) — Indikatif"
+        "sumber": "OpenStreetMap (2018) diselaraskan ke batas Desa Muncang BIG (2023) — Indikatif",
+        "luas_km2": 0.75,
+        "persen_desa": 8.4
       },
       "geometry": {
         "type": "Polygon",
@@ -2884,7 +2898,9 @@
         "nama_dusun": "Dusun Muncang",
         "label_lat": -7.464437,
         "label_lng": 108.088484,
-        "sumber": "OpenStreetMap (2018) diselaraskan ke batas Desa Muncang BIG (2023) — Indikatif"
+        "sumber": "OpenStreetMap (2018) diselaraskan ke batas Desa Muncang BIG (2023) — Indikatif",
+        "luas_km2": 1.5,
+        "persen_desa": 16.8
       },
       "geometry": {
         "type": "Polygon",
@@ -3805,7 +3821,9 @@
         "nama_dusun": "Dusun Cipende",
         "label_lat": -7.471535,
         "label_lng": 108.077362,
-        "sumber": "OpenStreetMap (2018) diselaraskan ke batas Desa Muncang BIG (2023) — Indikatif"
+        "sumber": "OpenStreetMap (2018) diselaraskan ke batas Desa Muncang BIG (2023) — Indikatif",
+        "luas_km2": 1.33,
+        "persen_desa": 14.8
       },
       "geometry": {
         "type": "Polygon",
