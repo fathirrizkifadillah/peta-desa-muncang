@@ -6,19 +6,27 @@ Sistem Informasi Geografis (Web GIS) berbasis web untuk **Desa Muncang, Kecamata
 
 ```text
 peta-desa-muncang/
-├── index.html                        # Halaman utama aplikasi Web GIS
+├── index.html                        # Halaman utama Web GIS publik
+├── kelola.html                       # Pengelola data GeoJSON (dilindungi sandi, tidak ditautkan di publik)
 ├── css/
-│   └── styles.css                    # Gaya responsif desktop & smartphone
+│   ├── styles.css                    # Gaya responsif desktop, mobile & cetak A4/A3 kartografi
+│   └── kelola.css                    # Gaya halaman pengelola data
 ├── js/
-│   ├── config.js                     # Konfigurasi basemap, 7 kategori & ikon
-│   └── app.js                        # Logika peta interaktif Leaflet
+│   ├── config.js                     # Konfigurasi basemap (OSM/Topo/Satelit), kategori, tematik & WA admin
+│   ├── app.js                        # Logika peta interaktif Leaflet, tematik, terdekat, usulan & cetak PDF
+│   └── kelola.js                     # Editor GeoJSON statis (auto-dusun, pratinjau foto, gabung usulan)
 ├── vendor/
 │   └── leaflet/                      # Salinan aset Leaflet 1.9.4 (lokal, tanpa CDN)
 ├── data/
-│   ├── batas-desa-muncang.geojson    # Poligon batas administrasi desa (BIG, indikatif)
-│   └── lokasi-desa.geojson           # Titik lokasi fasilitas, UMKM, wisata, dll.
+│   ├── batas-desa-muncang.geojson    # Poligon batas administrasi desa (BIG Verifikasi Teknis 2023)
+│   ├── batas-dusun-muncang.geojson   # 9 dusun (OSM 2018 diselaraskan ke BIG 2023) + elevasi DEM & jalan
+│   ├── jalan-muncang.geojson         # Jaringan jalan desa 21,42 km (OSM v0.6 dipotong batas BIG 2023)
+│   ├── sungai-muncang.geojson        # Aliran Sungai Ci Longgan 3,50 km (OSM v0.6 dipotong batas BIG 2023)
+│   └── lokasi-desa.geojson           # 33+ titik fasilitas, sekolah, masjid, UMKM, wisata & infrastruktur
 ├── assets/
-│   └── foto/                         # Foto lapangan terkompresi (.jpg / .webp)
+│   ├── icon-muncang.svg              # Ikon & emblem peta
+│   ├── qr-peta-muncang.svg           # QR Code statis vektor menuju peta-muncang.vedora.my.id
+│   └── foto/                         # Foto lapangan terkompresi (.webp / .jpg)
 └── README.md
 ```
 
@@ -40,7 +48,11 @@ Lalu buka alamat lokal yang ditampilkan di browser (misalnya `http://localhost:8
 
 Semua titik lokasi disimpan di `data/lokasi-desa.geojson` dalam format GeoJSON standar (`EPSG:4326` / WGS 84). Kode website tidak perlu diubah saat menambah atau mengedit lokasi.
 
-Untuk pengelola data (tim KKN / perangkat desa), tersedia alat bantu visual terpisah pada halaman `kelola.html` (tidak ditautkan di tampilan publik). Perubahan baru akan tampil di website setelah file `data/lokasi-desa.geojson` hasil ekspor diunggah ke repository GitHub oleh pemegang akses.
+Untuk pengelola data (tim KKN / perangkat desa), tersedia alat bantu visual terpisah pada halaman `kelola.html` (dilindungi kata sandi dan tidak ditautkan di tampilan publik). File usulan lokasi `.geojson` yang dikirim warga lewat fitur **Usulkan Lokasi** dapat langsung dimuat lewat tombol **Impor** di `kelola.html` untuk digabungkan ke daftar lokasi tanpa menimpa data lama. Perubahan baru akan tampil di website setelah file `data/lokasi-desa.geojson` hasil ekspor diunggah ke repository GitHub oleh pemegang akses.
+
+### Mengaktifkan Peta Tematik Kependudukan & Nomor WA Admin
+- **Data Penduduk per Dusun:** Isi angka resmi dari Pemerintah Desa pada properti `penduduk` (dan `kk`) untuk masing-masing dusun di `data/batas-dusun-muncang.geojson`. Begitu terisi, opsi peta tematik **Penduduk** akan otomatis muncul di menu Filter.
+- **Nomor WhatsApp Pengelola:** Isi `adminWhatsapp` di `js/config.js` (format `628xxx`) agar tombol **Kirim via WhatsApp** pada fitur **Usulkan Lokasi** langsung menuju chat admin desa/tim KKN.
 
 ### Skema Atribut Setiap Titik (`properties`)
 

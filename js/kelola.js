@@ -19,6 +19,8 @@
     boundaryRing: null,
     boundaryBounds: null,
     boundaryLayer: null,
+    dusunFeatures: [],
+    dusunLayer: null,
     features: [],
     markersLayer: null,
     draftMarker: null,
@@ -68,6 +70,10 @@
     fieldKontak: document.getElementById("fieldKontak"),
     fieldJam: document.getElementById("fieldJam"),
     fieldFoto: document.getElementById("fieldFoto"),
+    photoPreviewWrap: document.getElementById("photoPreviewWrap"),
+    photoPreviewImg: document.getElementById("photoPreviewImg"),
+    photoPreviewStatus: document.getElementById("photoPreviewStatus"),
+    detectedDusunHint: document.getElementById("detectedDusunHint"),
     fieldSumber: document.getElementById("fieldSumber"),
     fieldTanggal: document.getElementById("fieldTanggal"),
     useMyGpsBtn: document.getElementById("useMyGpsBtn"),
@@ -77,6 +83,7 @@
     deletePointBtn: document.getElementById("deletePointBtn"),
 
     edOsmBtn: document.getElementById("edOsmBtn"),
+    edTopoBtn: document.getElementById("edTopoBtn"),
     edSatBtn: document.getElementById("edSatBtn"),
     edFitBtn: document.getElementById("edFitBtn"),
     editorToast: document.getElementById("editorToast")
@@ -105,9 +112,8 @@
     dom.dirtyBadge.hidden = !flag;
   }
 
-  function isPointInBoundary(lng, lat) {
-    const ring = state.boundaryRing;
-    if (!ring) return true;
+  function pointInRing(lng, lat, ring) {
+    if (!ring) return false;
     let inside = false;
     for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
       const xi = ring[i][0], yi = ring[i][1];
@@ -119,14 +125,67 @@
     return inside;
   }
 
+  function isPointInBoundary(lng, lat) {
+    if (!state.boundaryRing) return true;
+    return pointInRing(lng, lat, state.boundaryRing);
+  }
+
+  function detectDusunName(lng, lat) {
+    for (const ft of state.dusunFeatures) {
+      const g = ft.geometry;
+      if (!g) continue;
+      if (g.type === "Polygon" && Array.isArray(g.coordinates[0]) && pointInRing(lng, lat, g.coordinates[0])) {
+        return ft.properties?.nama_dusun || null;
+      }
+      if (g.type === "MultiPolygon" && g.coordinates.some((p) => Array.isArray(p[0]) && pointInRing(lng, lat, p[0]))) {
+        return ft.properties?.nama_dusun || null;
+      }
+    }
+    return null;
+  }
+
+  function updatePhotoPreview() {
+    const val = dom.fieldFoto.value.trim();
+    if (!val) {
+      dom.photoPreviewWrap.hidden = true;
+      dom.photoPreviewImg.hidden = true;
+      return;
+    }
+    dom.photoPreviewWrap.hidden = false;
+    dom.photoPreviewImg.hidden = false;
+    dom.photoPreviewStatus.textContent = "Memuat pratinjau foto...";
+    dom.photoPreviewImg.onload = () => {
+      dom.photoPreviewImg.hidden = false;
+      dom.photoPreviewStatus.textContent = "Foto ditemukan dan siap tampil di peta.";
+    };
+    dom.photoPreviewImg.onerror = () => {
+      dom.photoPreviewImg.hidden = true;
+      dom.photoPreviewStatus.textContent = "File foto belum ditemukan pada path tersebut (pastikan file sudah disimpan ke assets/foto/).";
+    };
+    dom.photoPreviewImg.src = val;
+  }
+
   function checkBoundaryWarning() {
     const lat = Number(dom.fieldLat.value);
     const lng = Number(dom.fieldLng.value);
     if (!Number.isFinite(lat) || !Number.isFinite(lng) || !dom.fieldLat.value || !dom.fieldLng.value) {
       dom.outsideWarning.hidden = true;
+      dom.detectedDusunHint.hidden = true;
       return;
     }
-    dom.outsideWarning.hidden = isPointInBoundary(lng, lat);
+    const inside = isPointInBoundary(lng, lat);
+    dom.outsideWarning.hidden = inside;
+
+    const detected = detectDusunName(lng, lat);
+    if (detected) {
+      dom.detectedDusunHint.textContent = `Terdeteksi di: ${detected}`;
+      dom.detectedDusunHint.hidden = false;
+      if (!dom.fieldDusun.value.trim()) {
+        dom.fieldDusun.value = detected;
+      }
+    } else {
+      dom.detectedDusunHint.hidden = true;
+    }
   }
 
   function slugifyId(catId, name) {
@@ -160,6 +219,7 @@
     });
 
     state.basemaps.osm = L.tileLayer(CFG.basemaps.osm.url, CFG.basemaps.osm.options);
+    state.basemaps.topo = L.tileLayer(CFG.basemaps.topo.url, CFG.basemaps.topo.options);
     state.basemaps.satellite = L.tileLayer(CFG.basemaps.satellite.url, CFG.basemaps.satellite.options);
     state.basemaps.osm.addTo(map);
 
@@ -179,16 +239,20 @@
     state.basemaps[key].addTo(state.map);
     state.activeBasemap = key;
 
-    const isOsm = key === "osm";
-    dom.edOsmBtn.classList.toggle("is-active", isOsm);
-    dom.edOsmBtn.setAttribute("aria-pressed", String(isOsm));
-    dom.edSatBtn.classList.toggle("is-active", !isOsm);
-    dom.edSatBtn.setAttribute("aria-pressed", String(!isOsm));
+    const btnMap = { osm: dom.edOsmBtn, topo: dom.edTopoBtn, satellite: dom.edSatBtn };
+    Object.entries(btnMap).forEach(([k, btn]) => {
+      if (!btn) return;
+      const active = k === key;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    });
 
+    const strokeCol = key === "satellite" ? "#F2AF4A" : "#142B44";
     if (state.boundaryLayer) {
-      state.boundaryLayer.setStyle({
-        color: isOsm ? "#142B44" : "#F2AF4A"
-      });
+      state.boundaryLayer.setStyle({ color: strokeCol });
+    }
+    if (state.dusunLayer) {
+      state.dusunLayer.setStyle({ color: strokeCol });
     }
   }
 
@@ -311,6 +375,8 @@
     dom.deletePointBtn.hidden = true;
     dom.formErrorMsg.hidden = true;
     dom.outsideWarning.hidden = true;
+    dom.detectedDusunHint.hidden = true;
+    updatePhotoPreview();
     clearDraftMarker();
     setActiveTab("form");
     renderList();
@@ -339,6 +405,7 @@
     dom.fieldSumber.value = p.sumber || "";
     dom.fieldTanggal.value = p.tanggal_survei || "";
     dom.formErrorMsg.hidden = true;
+    updatePhotoPreview();
 
     dom.formTabLabel.textContent = "Edit Titik";
     dom.savePointBtn.textContent = "Simpan Perubahan";
@@ -460,14 +527,48 @@
         if (!parsed || parsed.type !== "FeatureCollection" || !Array.isArray(parsed.features)) {
           throw new Error("Format bukan GeoJSON FeatureCollection.");
         }
-        state.features = parsed.features.filter((f) => f && f.geometry && f.geometry.type === "Point");
-        state.editingIndex = -1;
-        clearDraftMarker();
-        setDirty(true);
-        renderList();
-        renderMapPoints();
-        setActiveTab("list");
-        showToast(`Berhasil memuat ${state.features.length} titik dari ${file.name}.`);
+        const incoming = parsed.features.filter((f) => f && f.geometry && f.geometry.type === "Point");
+        const isSuggestionFile =
+          parsed.metadata &&
+          (parsed.metadata.tipe === "usulan_warga" || parsed.metadata.tipe === "koreksi_warga");
+
+        if (isSuggestionFile || (incoming.length <= 3 && state.features.length > 5)) {
+          let mergedCount = 0;
+          let lastIdx = state.features.length - 1;
+          incoming.forEach((ft) => {
+            const incomingId = ft.properties && ft.properties.id;
+            const existingIdx = incomingId
+              ? state.features.findIndex((item) => item.properties && item.properties.id === incomingId)
+              : -1;
+            if (existingIdx >= 0) {
+              state.features[existingIdx] = ft;
+              lastIdx = existingIdx;
+            } else {
+              state.features.push(ft);
+              lastIdx = state.features.length - 1;
+            }
+            mergedCount++;
+          });
+          setDirty(true);
+          renderList();
+          renderMapPoints();
+          if (mergedCount === 1 && lastIdx >= 0) {
+            openEditForm(lastIdx);
+            showToast(`Usulan dari ${file.name} ditambahkan — periksa lalu klik Simpan/Unduh.`);
+          } else {
+            setActiveTab("list");
+            showToast(`${mergedCount} titik dari ${file.name} digabungkan ke daftar.`);
+          }
+        } else {
+          state.features = incoming;
+          state.editingIndex = -1;
+          clearDraftMarker();
+          setDirty(true);
+          renderList();
+          renderMapPoints();
+          setActiveTab("list");
+          showToast(`Berhasil memuat ${state.features.length} titik dari ${file.name}.`);
+        }
       } catch (err) {
         showToast(`Gagal membaca file: ${err.message}`);
       } finally {
@@ -479,15 +580,31 @@
 
   async function loadInitialData() {
     try {
-      const [boundaryRes, locRes] = await Promise.all([
+      const [boundaryRes, locRes, dusunRes] = await Promise.all([
         fetch(CFG.dataPaths.boundary, { cache: "no-cache" }),
-        fetch(CFG.dataPaths.locations, { cache: "no-cache" })
+        fetch(CFG.dataPaths.locations, { cache: "no-cache" }),
+        fetch(CFG.dataPaths.dusunBoundary, { cache: "no-cache" }).catch(() => null)
       ]);
       const boundaryGj = await boundaryRes.json();
       const locGj = await locRes.json();
+      const dusunGj = dusunRes && dusunRes.ok ? await dusunRes.json() : null;
 
       if (boundaryGj.features && boundaryGj.features[0]?.geometry?.type === "Polygon") {
         state.boundaryRing = boundaryGj.features[0].geometry.coordinates[0];
+      }
+
+      if (dusunGj && Array.isArray(dusunGj.features)) {
+        state.dusunFeatures = dusunGj.features;
+        state.dusunLayer = L.geoJSON(dusunGj, {
+          interactive: false,
+          style: {
+            color: "#142B44",
+            weight: 1.2,
+            dashArray: "4 4",
+            opacity: 0.45,
+            fill: false
+          }
+        }).addTo(state.map);
       }
 
       state.boundaryLayer = L.geoJSON(boundaryGj, {
@@ -587,11 +704,13 @@
       );
     });
 
+    dom.fieldFoto.addEventListener("input", updatePhotoPreview);
     dom.downloadGeojsonBtn.addEventListener("click", downloadGeojson);
     dom.copyGeojsonBtn.addEventListener("click", copyGeojson);
     dom.importFileInput.addEventListener("change", handleImportFile);
 
     dom.edOsmBtn.addEventListener("click", () => setBasemap("osm"));
+    dom.edTopoBtn.addEventListener("click", () => setBasemap("topo"));
     dom.edSatBtn.addEventListener("click", () => setBasemap("satellite"));
     dom.edFitBtn.addEventListener("click", () => {
       if (state.boundaryBounds) state.map.fitBounds(state.boundaryBounds, { padding: [32, 32] });

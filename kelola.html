@@ -193,6 +193,7 @@
                 <input type="number" step="any" id="fieldLat" class="field-input is-tabular" required placeholder="Lintang (-7.4580)">
                 <input type="number" step="any" id="fieldLng" class="field-input is-tabular" required placeholder="Bujur (108.0828)">
               </div>
+              <span class="detected-dusun-hint" id="detectedDusunHint" hidden></span>
             </div>
 
             <div class="form-group">
@@ -218,8 +219,12 @@
 
             <div class="form-group">
               <label for="fieldFoto">Path File Foto (opsional)</label>
-              <input type="text" id="fieldFoto" class="field-input" placeholder="assets/foto/nama-file.jpg">
-              <span class="field-helper">Simpan foto terkompresi (.jpg/.webp) ke folder <code>assets/foto/</code> di repository.</span>
+              <input type="text" id="fieldFoto" class="field-input" placeholder="assets/foto/nama-file.webp">
+              <span class="field-helper">Simpan foto terkompresi (.webp/.jpg ~70 KB) ke folder <code>assets/foto/</code> di repository.</span>
+              <div class="photo-preview-wrap" id="photoPreviewWrap" hidden>
+                <img src="" alt="Pratinjau foto lokasi" id="photoPreviewImg" class="photo-preview-img">
+                <span class="photo-preview-status" id="photoPreviewStatus"></span>
+              </div>
             </div>
 
             <div class="form-row-2">
@@ -252,6 +257,7 @@
       <div class="editor-map-controls">
         <div class="basemap-pill" role="group" aria-label="Peta dasar">
           <button type="button" class="basemap-seg is-active" id="edOsmBtn" aria-pressed="true">Peta</button>
+          <button type="button" class="basemap-seg" id="edTopoBtn" aria-pressed="false">Topo</button>
           <button type="button" class="basemap-seg" id="edSatBtn" aria-pressed="false">Satelit</button>
         </div>
         <button type="button" class="map-pill-btn" id="edFitBtn">Fokus Muncang</button>

@@ -1,13 +1,21 @@
 /* ==========================================================================
-   Konfigurasi Peta Digital Desa Muncang (v2)
+   Konfigurasi Peta Digital Desa Muncang (v5)
    Palet: Priangan Indigo, Warm Ochre, River Cerulean, Kiln Sienna (tanpa klise hijau).
    ========================================================================== */
 
 window.MUNCANG_CONFIG = {
+  publicUrl: "https://peta-muncang.vedora.my.id/",
+  villageCenterRefId: "gov-kantor-desa-muncang",
+  // Opsional: isi nomor WhatsApp admin desa / KKN (format 628xxx) agar Usulkan Lokasi
+  // langsung mengarah ke chat admin. Jika kosong, pengguna bebas memilih kontak tujuan di WhatsApp.
+  adminWhatsapp: "",
+
   dataPaths: {
     boundary: "data/batas-desa-muncang.geojson",
     dusunBoundary: "data/batas-dusun-muncang.geojson",
-    locations: "data/lokasi-desa.geojson"
+    locations: "data/lokasi-desa.geojson",
+    roads: "data/jalan-muncang.geojson",
+    rivers: "data/sungai-muncang.geojson"
   },
 
   map: {
@@ -29,6 +37,15 @@ window.MUNCANG_CONFIG = {
         attribution: "&copy; <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener noreferrer\">OpenStreetMap</a>"
       }
     },
+    topo: {
+      label: "Topo",
+      url: "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
+      options: {
+        maxNativeZoom: 17,
+        maxZoom: 19,
+        attribution: "Kartografi &copy; <a href=\"https://opentopomap.org\" target=\"_blank\" rel=\"noopener noreferrer\">OpenTopoMap</a> (SRTM)"
+      }
+    },
     satellite: {
       label: "Satelit",
       url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
@@ -39,6 +56,62 @@ window.MUNCANG_CONFIG = {
       }
     }
   },
+
+  thematicModes: [
+    {
+      id: "none",
+      label: "Standar",
+      title: "Batas Standar",
+      unit: "",
+      source: ""
+    },
+    {
+      id: "elevasi",
+      label: "Elevasi",
+      title: "Ketinggian Rata-rata Dusun (mdpl)",
+      unit: "mdpl",
+      decimals: 0,
+      ramp: ["#ECE6D7", "#DEC89F", "#CE9B60", "#B56A2B", "#7C3B17"],
+      source: "Copernicus DEM GLO-90 (136 titik sampel)"
+    },
+    {
+      id: "luas",
+      label: "Luas",
+      title: "Luas Wilayah per Dusun (km²)",
+      unit: "km²",
+      decimals: 2,
+      ramp: ["#E5EDF4", "#B8CEE1", "#7BA1C5", "#3E6E9D", "#142B44"],
+      source: "Poligon dusun diselaraskan ke BIG 2023"
+    },
+    {
+      id: "jalan",
+      label: "Jalan",
+      title: "Panjang Jalan Tercatat (km)",
+      unit: "km",
+      decimals: 2,
+      ramp: ["#E5EDF4", "#B8CEE1", "#7BA1C5", "#3E6E9D", "#142B44"],
+      source: "Jaringan jalan OpenStreetMap v0.6"
+    },
+    {
+      id: "titik",
+      label: "Titik",
+      title: "Sebaran Lokasi Terpetakan",
+      unit: "titik",
+      decimals: 0,
+      ramp: ["#E5EDF4", "#B8CEE1", "#7BA1C5", "#3E6E9D", "#142B44"],
+      source: "Data lokasi terverifikasi (live)"
+    },
+    {
+      id: "penduduk",
+      label: "Penduduk",
+      title: "Jumlah Penduduk per Dusun (jiwa)",
+      unit: "jiwa",
+      decimals: 0,
+      optional: true,
+      ramp: ["#E5EDF4", "#B8CEE1", "#7BA1C5", "#3E6E9D", "#142B44"],
+      source: "Data kependudukan Pemerintah Desa Muncang"
+    }
+  ],
 
   categories: [
     {

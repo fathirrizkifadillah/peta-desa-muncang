@@ -2054,6 +2054,882 @@ a:focus-visible,
   }
 }
 
+/* ==========================================================================
+   v5 Additions: Thematic Choropleth, Nearest Finder, Suggest Flow,
+   Photo Lightbox, Enhanced Dusun Metrics, and Cartographic Print Sheet
+   ========================================================================== */
+
+/* Scrollable Filter Popover so it never clips off shorter viewports */
+.filter-popover-scroll {
+  max-height: min(74dvh, 590px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.popover-section {
+  border-top: 1px solid var(--border);
+  padding: 10px 12px 11px;
+  background: var(--surface);
+}
+
+.popover-section-label {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.thematic-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.thematic-opt {
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out;
+}
+
+.thematic-opt:hover {
+  background: var(--surface-muted);
+}
+
+.thematic-opt.is-active {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #ffffff;
+}
+
+/* Thematic Metric Sub-label on Dusun Polygons */
+.dusun-label-text {
+  text-align: center;
+  line-height: 1.15;
+}
+
+.dusun-label-metric {
+  display: block;
+  margin-top: 1px;
+  font-size: 9.5px;
+  font-weight: 800;
+  color: var(--brand);
+  font-variant-numeric: tabular-nums;
+}
+
+.atlas-stage.is-satellite .dusun-label-metric {
+  color: #ffffff;
+}
+
+.atlas-stage.is-thematic .dusun-label-text {
+  opacity: 1 !important;
+  color: var(--brand);
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(20, 43, 68, 0.16);
+  text-shadow: none;
+}
+
+.atlas-stage.is-thematic.is-satellite .dusun-label-text {
+  color: #ffffff;
+  background: rgba(13, 22, 33, 0.84);
+  border-color: rgba(242, 175, 74, 0.45);
+}
+
+.atlas-stage.is-thematic .pin-anchor:not(.is-selected) {
+  opacity: 0.78;
+}
+
+/* Dynamic Cartographic Thematic Legend (Bottom-Left above Stamp) */
+.thematic-legend {
+  position: absolute;
+  left: 14px;
+  bottom: 62px;
+  z-index: var(--z-hud);
+  width: 248px;
+  max-width: calc(100% - 28px);
+  padding: 10px 12px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-float);
+}
+
+.thematic-legend[hidden] {
+  display: none;
+}
+
+.thematic-legend-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.thematic-legend-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.thematic-legend-close {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  margin: -10px -10px -10px 0;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--ink-secondary);
+  display: grid;
+  place-items: center;
+}
+
+.thematic-legend-close:hover {
+  background: var(--surface-muted);
+  color: var(--ink);
+}
+
+.thematic-ramp-bar {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  height: 10px;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid rgba(20, 43, 68, 0.16);
+}
+
+.thematic-ramp-ticks {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.thematic-legend-source {
+  display: block;
+  margin-top: 5px;
+  font-size: 10.5px;
+  color: var(--ink-muted);
+  line-height: 1.35;
+}
+
+/* Directory 1-Click Nearest Facility Quick Strip */
+.nearest-strip {
+  padding: 8px 12px 9px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nearest-strip-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.nearest-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.nearest-chip {
+  min-height: 34px;
+  padding: 5px 9px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 700;
+  transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out;
+}
+
+.nearest-chip:hover {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #ffffff;
+}
+
+/* Enhanced 2x2 Hairline Metrics Grid in Dusun Profile Card */
+.dusun-metrics-grid.is-quad {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.dusun-metrics-grid.is-quad .dusun-metric-cell:nth-child(odd) {
+  border-left: 0;
+}
+
+.dusun-metrics-grid.is-quad .dusun-metric-cell:nth-child(n+3) {
+  border-top: 1px solid var(--border);
+}
+
+.dusun-action-row {
+  margin-top: 12px;
+  display: flex;
+  gap: 8px;
+}
+
+.dusun-action-row .btn-outline {
+  width: 100%;
+}
+
+/* Detail Card Photo Zoom Affordance & Correction Action */
+.detail-hero.has-photo {
+  cursor: zoom-in;
+}
+
+.detail-photo-zoom-hint {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 3;
+  padding: 4px 9px;
+  border-radius: var(--r-pill);
+  background: rgba(20, 43, 68, 0.78);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.detail-correct-row {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: center;
+}
+
+.detail-correct-btn {
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.detail-correct-btn:hover {
+  background: var(--surface-muted);
+  color: var(--ink);
+}
+
+/* Suggest Location Picker Cursor & Modal Form */
+.atlas-stage.is-suggesting .map-canvas,
+.atlas-stage.is-suggesting .leaflet-interactive.dusun-block-path {
+  cursor: crosshair;
+}
+
+.suggest-bar {
+  border-color: var(--accent);
+}
+
+.info-modal-actions {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.suggest-modal {
+  max-width: 470px;
+}
+
+.suggest-coord-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+}
+
+.suggest-coord-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.suggest-coord-val {
+  display: block;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.suggest-dusun-badge {
+  display: inline-block;
+  margin-top: 3px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: var(--verified-bg);
+  color: var(--verified-ink);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.suggest-outside-note {
+  margin: 0 0 12px;
+  padding: 9px 11px;
+  border-radius: var(--r-sm);
+  background: var(--danger-bg);
+  border: 1px solid rgba(184, 37, 52, 0.28);
+  color: var(--danger);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.suggest-outside-note[hidden] {
+  display: none;
+}
+
+.suggest-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.s-row-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.s-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.s-field label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.req-mark {
+  color: var(--danger);
+}
+
+.s-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 9px 11px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.s-input:focus {
+  border-color: var(--brand);
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.s-input.is-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.s-textarea {
+  min-height: 78px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.suggest-error {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--r-sm);
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.suggest-error[hidden] {
+  display: none;
+}
+
+.suggest-actions-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+/* Field Photo Lightbox */
+.photo-lightbox-backdrop {
+  background: rgba(13, 22, 33, 0.86);
+}
+
+.photo-lightbox {
+  position: relative;
+  max-width: min(92vw, 860px);
+  max-height: 88dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.photo-lightbox-img {
+  max-width: 100%;
+  max-height: calc(88dvh - 64px);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-modal);
+  object-fit: contain;
+  background: #0d1621;
+}
+
+.photo-lightbox-caption {
+  margin: 0;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.lightbox-close-btn {
+  position: absolute;
+  top: -14px;
+  right: -14px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: var(--r-pill);
+  background: var(--brand);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+}
+
+/* ==========================================================================
+   Cartographic Print Preview & @media print Layout (A4/A3 Landscape Ready)
+   ========================================================================== */
+
+.print-controls-bar,
+.print-header-band,
+.print-footer-band {
+  display: none;
+}
+
+.atlas-stage.is-print-mode {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100dvh;
+  overflow-y: auto;
+  padding: 12px 16px 14px;
+  background: #ffffff;
+}
+
+.atlas-stage.is-print-mode .hud-chrome,
+.atlas-stage.is-print-mode .top-right-zen,
+.atlas-stage.is-print-mode .detail-sheet,
+.atlas-stage.is-print-mode .measure-bar,
+.atlas-stage.is-print-mode .suggest-bar,
+.atlas-stage.is-print-mode .thematic-legend {
+  display: none !important;
+}
+
+.atlas-stage.is-print-mode .print-controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+}
+
+.print-controls-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 320px;
+}
+
+.print-controls-badge {
+  padding: 4px 9px;
+  border-radius: var(--r-pill);
+  background: var(--brand);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.print-title-input {
+  min-width: 200px;
+  flex: 0 1 260px;
+  min-height: 38px;
+  padding: 6px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.print-controls-hint {
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+
+.print-controls-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.print-ctrl-btn {
+  min-height: 40px;
+  padding: 7px 12px;
+  font-size: 12.5px;
+}
+
+.atlas-stage.is-print-mode .print-header-band {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--brand);
+}
+
+.print-title-block {
+  min-width: 0;
+}
+
+.print-sheet-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--brand);
+  line-height: 1.15;
+}
+
+.print-sheet-sub {
+  margin: 3px 0 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.print-orient-block {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.print-scale-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.print-scale-caption {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.print-scale-bar-row {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.print-scale-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 96px;
+  height: 7px;
+  border: 1.3px solid var(--brand);
+}
+
+.scale-seg.is-dark {
+  background: var(--brand);
+}
+
+.scale-seg.is-light {
+  background: #ffffff;
+}
+
+.print-scale-ticks {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 2px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.print-north-arrow {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.atlas-stage.is-print-mode .map-canvas {
+  flex: 1 1 auto;
+  min-height: clamp(320px, 56dvh, 560px);
+  border: 2px solid var(--brand);
+  outline: 1px solid rgba(20, 43, 68, 0.35);
+  outline-offset: 2px;
+}
+
+.atlas-stage.is-print-mode .print-footer-band {
+  display: grid;
+  grid-template-columns: 1.55fr 1.15fr auto;
+  gap: 14px;
+  align-items: start;
+  padding-top: 8px;
+  border-top: 1.5px solid var(--brand);
+}
+
+.print-col-heading {
+  margin: 0 0 5px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--brand);
+}
+
+.print-legend-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.print-leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.print-leg-swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.print-leg-line {
+  width: 16px;
+  height: 0;
+  border-top: 2.5px solid var(--brand);
+  flex-shrink: 0;
+}
+
+.print-meta-body {
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: var(--ink-secondary);
+}
+
+.print-qr-col {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-left: 12px;
+  border-left: 1px solid var(--border);
+}
+
+.print-qr-img {
+  width: 60px;
+  height: 60px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  display: block;
+}
+
+.print-qr-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 10.5px;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.print-qr-text span {
+  font-size: 10px;
+  color: var(--ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Desktop Toast Anchoring — never overlaps Detail Card, Search Bar, Legend, or Measure Bar */
+@media (min-width: 681px) {
+  .toast-pill {
+    top: 16px;
+    bottom: auto;
+    max-width: min(460px, calc(100% - 720px));
+  }
+}
+
+/* Mobile Responsive Overrides for v5 Features */
+@media (max-width: 680px) {
+  .basemap-seg {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 8px;
+    font-size: 12px;
+  }
+
+  .thematic-legend {
+    left: 12px;
+    right: 12px;
+    bottom: calc(88px + env(safe-area-inset-bottom));
+    width: auto;
+    max-width: none;
+  }
+
+  .s-row-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .info-modal-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .atlas-stage.is-print-mode {
+    padding: 8px 10px 10px;
+  }
+
+  .atlas-stage.is-print-mode .print-header-band {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .atlas-stage.is-print-mode .print-footer-band {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .print-qr-col {
+    padding-left: 0;
+    padding-top: 6px;
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+}
+
+/* Print Media Stylesheet — Clean A4 Landscape Cartographic Sheet */
+@page {
+  size: A4 landscape;
+  margin: 8mm;
+}
+
+@media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  html,
+  body {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    background: #ffffff !important;
+    overflow: visible !important;
+  }
+
+  .hud-chrome,
+  .top-right-zen,
+  .detail-sheet,
+  .measure-bar,
+  .suggest-bar,
+  .thematic-legend,
+  .toast-pill,
+  .modal-backdrop,
+  .loading-veil,
+  .print-controls-bar,
+  .skip-link {
+    display: none !important;
+  }
+
+  .atlas-stage {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+    width: 100% !important;
+    height: 186mm !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
+  .print-header-band {
+    display: flex !important;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding-bottom: 5px;
+    border-bottom: 2px solid #142b44;
+  }
+
+  .map-canvas {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    border: 2px solid #142b44 !important;
+    outline: 1px solid rgba(20, 43, 68, 0.45) !important;
+    outline-offset: 2px !important;
+  }
+
+  .print-footer-band {
+    display: grid !important;
+    grid-template-columns: 1.55fr 1.15fr auto !important;
+    gap: 12px !important;
+    padding-top: 6px;
+    border-top: 1.5px solid #142b44;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -1,7 +1,12 @@
 /* ==========================================================================
-   Peta Digital Desa Muncang — Ultra-Light Zen Atlas (v3)
-   Ringan (zero blur/filter lag, zero mousemove DOM churn), bersih,
-   dengan Mode Peta Bersih untuk melihat Desa Muncang tanpa gangguan tombol.
+   Peta Digital Desa Muncang — Kartografi Priangan Atlas (v5)
+   100% statis, ringan (zero blur/filter lag), data spasial terverifikasi:
+   - Batas Desa BIG 2023 + 9 Dusun interaktif & Peta Tematik (Choropleth)
+   - Basemap Peta (OSM), Topografi (OpenTopoMap), Satelit (Esri)
+   - Overlay Aliran Sungai Ci Longgan & Jaringan Jalan Desa (OSM v0.6)
+   - Cari Terdekat + Jarak ke Kantor Desa + Photo Lightbox
+   - Usulkan Lokasi / Koreksi Data (Auto-Koordinat + Auto-Dusun + WA/GeoJSON)
+   - Mode Cetak Peta Kartografi (Skala Dinamis, Arah Utara, Legenda, QR Statis)
    ========================================================================== */
 
 (function () {
@@ -9,6 +14,7 @@
 
   const CFG = window.MUNCANG_CONFIG;
   const CATEGORY_MAP = new Map(CFG.categories.map((cat) => [cat.id, cat]));
+  const THEMATIC_MAP = new Map(CFG.thematicModes.map((m) => [m.id, m]));
 
   const state = {
     map: null,
@@ -17,7 +23,13 @@
     cutoutMode: false,
     showPins: true,
     showDusun: true,
+    showRivers: true,
+    showRoads: false,
+    thematicMode: "none",
     zenMode: false,
+    printMode: false,
+
+    boundaryRings: [],
     maskLayer: null,
     dusunGroup: null,
     dusunPolygonLayer: null,
@@ -26,9 +38,12 @@
     dusunFeaturesByName: new Map(),
     selectedDusunName: null,
     hoveredDusunName: null,
+    riversLayer: null,
+    roadsLayer: null,
     boundaryHaloLayer: null,
     boundaryStrokeLayer: null,
     boundaryBounds: null,
+
     selectedCategory: "all",
     searchQuery: "",
     openPanel: null, // null | 'filter' | 'directory'
@@ -36,11 +51,20 @@
     markersById: new Map(),
     markerLayerGroup: null,
     selectedId: null,
+
     userCoords: null,
     userLocationLayer: null,
+    nearestLineLayer: null,
+
     measureMode: null, // null | 'distance' | 'area'
     measurePoints: [],
     measureLayerGroup: null,
+
+    suggestMode: false,
+    suggestLatLng: null,
+    suggestMarker: null,
+    suggestCorrectionTarget: null, // null = new location, or loc object = correction
+
     toastTimer: null
   };
 
@@ -64,11 +88,23 @@
     filterPopover: document.getElementById("filterPopover"),
     resetFilterPopoverBtn: document.getElementById("resetFilterPopoverBtn"),
     categoryGrid: document.getElementById("categoryGrid"),
+    thematicModeGrid: document.getElementById("thematicModeGrid"),
     togglePinsCheckbox: document.getElementById("togglePinsCheckbox"),
     toggleDusunCheckbox: document.getElementById("toggleDusunCheckbox"),
+    toggleRiversCheckbox: document.getElementById("toggleRiversCheckbox"),
+    toggleRoadsCheckbox: document.getElementById("toggleRoadsCheckbox"),
     toggleCutoutCheckbox: document.getElementById("toggleCutoutCheckbox"),
     startMeasureDistBtn: document.getElementById("startMeasureDistBtn"),
     startMeasureAreaBtn: document.getElementById("startMeasureAreaBtn"),
+    startSuggestBtn: document.getElementById("startSuggestBtn"),
+    openPrintModeBtn: document.getElementById("openPrintModeBtn"),
+
+    thematicLegend: document.getElementById("thematicLegend"),
+    thematicLegendTitle: document.getElementById("thematicLegendTitle"),
+    closeThematicBtn: document.getElementById("closeThematicBtn"),
+    thematicRampBar: document.getElementById("thematicRampBar"),
+    thematicRampTicks: document.getElementById("thematicRampTicks"),
+    thematicLegendSource: document.getElementById("thematicLegendSource"),
 
     measureBar: document.getElementById("measureBar"),
     measureModeLabel: document.getElementById("measureModeLabel"),
@@ -76,13 +112,62 @@
     measureUndoBtn: document.getElementById("measureUndoBtn"),
     measureDoneBtn: document.getElementById("measureDoneBtn"),
 
+    suggestBar: document.getElementById("suggestBar"),
+    suggestBarMode: document.getElementById("suggestBarMode"),
+    suggestBarValue: document.getElementById("suggestBarValue"),
+    suggestUseGpsBtn: document.getElementById("suggestUseGpsBtn"),
+    suggestContinueBtn: document.getElementById("suggestContinueBtn"),
+    suggestCancelBtn: document.getElementById("suggestCancelBtn"),
+
+    suggestModalBackdrop: document.getElementById("suggestModalBackdrop"),
+    suggestModalTitle: document.getElementById("suggestModalTitle"),
+    suggestModalSub: document.getElementById("suggestModalSub"),
+    closeSuggestModalBtn: document.getElementById("closeSuggestModalBtn"),
+    suggestCoordDisplay: document.getElementById("suggestCoordDisplay"),
+    suggestDusunDisplay: document.getElementById("suggestDusunDisplay"),
+    suggestRepickBtn: document.getElementById("suggestRepickBtn"),
+    suggestOutsideNote: document.getElementById("suggestOutsideNote"),
+    suggestForm: document.getElementById("suggestForm"),
+    suggestNamaInput: document.getElementById("suggestNamaInput"),
+    suggestKategoriSelect: document.getElementById("suggestKategoriSelect"),
+    suggestDusunInput: document.getElementById("suggestDusunInput"),
+    suggestCatatanInput: document.getElementById("suggestCatatanInput"),
+    suggestKontakInput: document.getElementById("suggestKontakInput"),
+    suggestFormError: document.getElementById("suggestFormError"),
+    suggestCopyBtn: document.getElementById("suggestCopyBtn"),
+    suggestDownloadBtn: document.getElementById("suggestDownloadBtn"),
+
+    photoLightboxBackdrop: document.getElementById("photoLightboxBackdrop"),
+    closePhotoLightboxBtn: document.getElementById("closePhotoLightboxBtn"),
+    photoLightboxImg: document.getElementById("photoLightboxImg"),
+    photoLightboxCaption: document.getElementById("photoLightboxCaption"),
+
+    printControlsBar: document.getElementById("printControlsBar"),
+    printTitleInput: document.getElementById("printTitleInput"),
+    printResetFrameBtn: document.getElementById("printResetFrameBtn"),
+    triggerWindowPrintBtn: document.getElementById("triggerWindowPrintBtn"),
+    exitPrintModeBtn: document.getElementById("exitPrintModeBtn"),
+    printHeaderBand: document.getElementById("printHeaderBand"),
+    printSheetTitle: document.getElementById("printSheetTitle"),
+    printSheetSub: document.getElementById("printSheetSub"),
+    printScaleCaption: document.getElementById("printScaleCaption"),
+    printScaleBar: document.getElementById("printScaleBar"),
+    printScaleMid: document.getElementById("printScaleMid"),
+    printScaleMax: document.getElementById("printScaleMax"),
+    printFooterBand: document.getElementById("printFooterBand"),
+    printLegendContent: document.getElementById("printLegendContent"),
+    printMetaContent: document.getElementById("printMetaContent"),
+
     infoStatsBars: document.getElementById("infoStatsBars"),
     infoDataStatusText: document.getElementById("infoDataStatusText"),
+    infoSuggestBtn: document.getElementById("infoSuggestBtn"),
+    infoPrintBtn: document.getElementById("infoPrintBtn"),
 
     directoryDrawer: document.getElementById("directoryDrawer"),
     drawerHeading: document.getElementById("drawerHeading"),
     drawerSubtext: document.getElementById("drawerSubtext"),
     closeDirectoryBtn: document.getElementById("closeDirectoryBtn"),
+    nearestStrip: document.getElementById("nearestStrip"),
     directoryList: document.getElementById("directoryList"),
     directoryEmptyState: document.getElementById("directoryEmptyState"),
     resetFiltersBtn: document.getElementById("resetFiltersBtn"),
@@ -98,6 +183,7 @@
     stampArea: document.getElementById("stampArea"),
 
     basemapOsmBtn: document.getElementById("basemapOsmBtn"),
+    basemapTopoBtn: document.getElementById("basemapTopoBtn"),
     basemapSatBtn: document.getElementById("basemapSatBtn"),
     zoomInBtn: document.getElementById("zoomInBtn"),
     zoomOutBtn: document.getElementById("zoomOutBtn"),
@@ -135,6 +221,13 @@
     return `${Number(lat).toFixed(5)}, ${Number(lng).toFixed(5)}`;
   }
 
+  function formatNumberId(val, decimals = 0) {
+    const num = Number(val);
+    if (!Number.isFinite(num)) return "-";
+    if (decimals === 0) return Math.round(num).toLocaleString("id-ID");
+    return num.toFixed(decimals).replace(".", ",");
+  }
+
   function formatAreaId(val) {
     const num = Number(val);
     if (!Number.isFinite(num)) return "8,97 km²";
@@ -147,7 +240,7 @@
     window.clearTimeout(state.toastTimer);
     state.toastTimer = window.setTimeout(() => {
       dom.mapToast.hidden = true;
-    }, 2400);
+    }, 2600);
   }
 
   function revealFontsCleanly() {
@@ -163,6 +256,10 @@
     } else {
       done();
     }
+  }
+
+  function getVillageCenterLocation() {
+    return state.locations.find((loc) => loc.id === CFG.villageCenterRefId) || null;
   }
 
   /* ========================================================================
@@ -189,12 +286,27 @@
     map.getPane("dusunPane").style.zIndex = 370;
     map.getPane("dusunPane").style.pointerEvents = "auto";
 
+    map.createPane("hydroPane");
+    map.getPane("hydroPane").style.zIndex = 374;
+
+    map.createPane("roadPane");
+    map.getPane("roadPane").style.zIndex = 376;
+
     map.createPane("boundaryPane");
     map.getPane("boundaryPane").style.zIndex = 380;
     map.getPane("boundaryPane").style.pointerEvents = "none";
 
+    map.createPane("vectorPane");
+    map.getPane("vectorPane").style.zIndex = 385;
+    map.getPane("vectorPane").style.pointerEvents = "none";
+
     state.basemapLayers.osm = L.tileLayer(CFG.basemaps.osm.url, {
       ...CFG.basemaps.osm.options,
+      updateWhenIdle: true,
+      keepBuffer: 2
+    });
+    state.basemapLayers.topo = L.tileLayer(CFG.basemaps.topo.url, {
+      ...CFG.basemaps.topo.options,
       updateWhenIdle: true,
       keepBuffer: 2
     });
@@ -207,9 +319,14 @@
 
     state.markerLayerGroup = L.layerGroup().addTo(map);
     state.measureLayerGroup = L.layerGroup().addTo(map);
+    state.nearestLineLayer = L.layerGroup().addTo(map);
     state.map = map;
 
     map.on("click", (evt) => {
+      if (state.suggestMode) {
+        setSuggestPoint(evt.latlng.lat, evt.latlng.lng);
+        return;
+      }
       if (state.measureMode) {
         addMeasurePoint(evt.latlng);
         return;
@@ -222,8 +339,12 @@
       const z = map.getZoom();
       dom.atlasStage.classList.toggle("is-zoomed-out", z <= 14);
       updateLabelVisibility();
+      if (state.printMode) updatePrintScaleBar();
     };
     map.on("zoomend", syncZoomClass);
+    map.on("moveend", () => {
+      if (state.printMode) updatePrintScaleBar();
+    });
     syncZoomClass();
   }
 
@@ -241,18 +362,27 @@
     state.basemapLayers[key].addTo(state.map);
     state.activeBasemap = key;
 
-    const isOsm = key === "osm";
-    dom.basemapOsmBtn.classList.toggle("is-active", isOsm);
-    dom.basemapOsmBtn.setAttribute("aria-pressed", String(isOsm));
-    dom.basemapSatBtn.classList.toggle("is-active", !isOsm);
-    dom.basemapSatBtn.setAttribute("aria-pressed", String(!isOsm));
-    dom.atlasStage.classList.toggle("is-satellite", !isOsm);
+    const btnMap = {
+      osm: dom.basemapOsmBtn,
+      topo: dom.basemapTopoBtn,
+      satellite: dom.basemapSatBtn
+    };
+    Object.entries(btnMap).forEach(([k, btn]) => {
+      if (!btn) return;
+      const active = k === key;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    });
+
+    dom.atlasStage.classList.toggle("is-satellite", key === "satellite");
+    dom.atlasStage.classList.toggle("is-topo", key === "topo");
 
     updateCutoutVisuals();
+    refreshOverlayStyles();
   }
 
   /* ========================================================================
-     Desa Muncang Cutout Mask & Lightweight Boundary Contour
+     Desa Muncang Cutout Mask, Boundary, Hydrology & Roads
      ======================================================================== */
 
   function extractOuterRings(geojson) {
@@ -275,10 +405,43 @@
     return rings;
   }
 
+  function extractGeoJsonLngLatRings(geojson) {
+    const rings = [];
+    if (!geojson || !Array.isArray(geojson.features)) return rings;
+    geojson.features.forEach((feature) => {
+      const geom = feature.geometry;
+      if (!geom) return;
+      if (geom.type === "Polygon" && Array.isArray(geom.coordinates[0])) {
+        rings.push(geom.coordinates[0]);
+      } else if (geom.type === "MultiPolygon") {
+        geom.coordinates.forEach((poly) => {
+          if (Array.isArray(poly[0])) rings.push(poly[0]);
+        });
+      }
+    });
+    return rings;
+  }
+
+  function isPointInVillageBoundary(lat, lng) {
+    if (!state.boundaryRings.length) return true;
+    return state.boundaryRings.some((ring) => pointInPolygonRing(lng, lat, ring));
+  }
+
+  function detectDusunAtLatLng(lat, lng) {
+    for (const [name, feature] of state.dusunFeaturesByName.entries()) {
+      if (isLocationInDusunFeature({ lat, lng }, feature)) {
+        return name;
+      }
+    }
+    return null;
+  }
+
   function renderBoundaryAndCutout(geojson) {
     if (state.maskLayer) state.map.removeLayer(state.maskLayer);
     if (state.boundaryHaloLayer) state.map.removeLayer(state.boundaryHaloLayer);
     if (state.boundaryStrokeLayer) state.map.removeLayer(state.boundaryStrokeLayer);
+
+    state.boundaryRings = extractGeoJsonLngLatRings(geojson);
 
     const firstProps = geojson.features && geojson.features[0] ? geojson.features[0].properties || {} : {};
     if (firstProps.LUASWH) {
@@ -303,7 +466,6 @@
       }).addTo(state.map);
     }
 
-    // Flat crisp halo stroke (zero CSS filter lag)
     state.boundaryHaloLayer = L.geoJSON(geojson, {
       pane: "boundaryPane",
       interactive: false,
@@ -350,7 +512,6 @@
         path.getBoundingClientRect();
         path.classList.add("animate-draw");
 
-        // Clear dasharray once intro draw ends so zooming in NEVER creates missing border gaps
         const clearDash = () => {
           path.classList.remove("animate-draw");
           path.style.strokeDasharray = "";
@@ -362,20 +523,111 @@
     });
   }
 
+  function getRiverStyle() {
+    const isSat = state.activeBasemap === "satellite";
+    return {
+      color: isSat ? "#58B4E8" : "#1D6FA5",
+      weight: isSat ? 3.2 : 2.8,
+      opacity: isSat ? 0.92 : 0.85,
+      lineCap: "round",
+      lineJoin: "round"
+    };
+  }
+
+  function getRoadStyle(feature) {
+    const isSat = state.activeBasemap === "satellite";
+    const kelas = feature?.properties?.kelas || "residential";
+    if (kelas === "tertiary") {
+      return {
+        color: isSat ? "#F2AF4A" : "#C86D14",
+        weight: 2.8,
+        opacity: 0.92,
+        lineCap: "round"
+      };
+    }
+    if (kelas === "unclassified") {
+      return {
+        color: isSat ? "#F7D38C" : "#8F4A07",
+        weight: 2.1,
+        opacity: 0.84,
+        lineCap: "round"
+      };
+    }
+    return {
+      color: isSat ? "#E2E8F0" : "#3E5369",
+      weight: kelas === "service" ? 1.2 : 1.55,
+      opacity: isSat ? 0.72 : 0.68,
+      dashArray: kelas === "service" ? "3 3" : null,
+      lineCap: "round"
+    };
+  }
+
+  function renderRivers(geojson) {
+    if (state.riversLayer) {
+      state.map.removeLayer(state.riversLayer);
+      state.riversLayer = null;
+    }
+    if (!geojson || !Array.isArray(geojson.features)) return;
+
+    state.riversLayer = L.geoJSON(geojson, {
+      pane: "hydroPane",
+      style: getRiverStyle,
+      onEachFeature: (feature, layer) => {
+        const p = feature.properties || {};
+        const label = p.nama ? `Sungai ${p.nama}` : "Aliran Sungai";
+        const km = Number.isFinite(p.panjang_km) ? ` (${formatNumberId(p.panjang_km, 2)} km di Desa Muncang)` : "";
+        layer.bindTooltip(`${escapeHtml(label)}${km}`, {
+          sticky: true,
+          className: "muncang-tooltip"
+        });
+      }
+    });
+
+    if (state.showRivers) {
+      state.riversLayer.addTo(state.map);
+    }
+  }
+
+  function renderRoads(geojson) {
+    if (state.roadsLayer) {
+      state.map.removeLayer(state.roadsLayer);
+      state.roadsLayer = null;
+    }
+    if (!geojson || !Array.isArray(geojson.features)) return;
+
+    state.roadsLayer = L.geoJSON(geojson, {
+      pane: "roadPane",
+      style: getRoadStyle,
+      onEachFeature: (feature, layer) => {
+        const p = feature.properties || {};
+        const label = p.nama || p.label_kelas || "Jalan Desa";
+        const km = Number.isFinite(p.panjang_km) ? ` (${formatNumberId(p.panjang_km, 2)} km)` : "";
+        layer.bindTooltip(`${escapeHtml(label)}${km}`, {
+          sticky: true,
+          className: "muncang-tooltip"
+        });
+      }
+    });
+
+    if (state.showRoads) {
+      state.roadsLayer.addTo(state.map);
+    }
+  }
+
+  function refreshOverlayStyles() {
+    if (state.riversLayer) state.riversLayer.setStyle(getRiverStyle);
+    if (state.roadsLayer) state.roadsLayer.setStyle(getRoadStyle);
+  }
+
   function updateCutoutVisuals() {
     const isSat = state.activeBasemap === "satellite";
     const isCutout = state.cutoutMode;
 
     if (state.maskLayer) {
       state.maskLayer.setStyle({
-        fillColor: isSat ? "#0E151D" : "#142B44",
+        fillColor: isCutout ? (isSat ? "#131A22" : "#EAE7DF") : (isSat ? "#0E151D" : "#142B44"),
         fillOpacity: isCutout ? 1 : (isSat ? 0.44 : 0.24)
       });
-      if (isCutout) {
-        state.maskLayer.setStyle({
-          fillColor: isSat ? "#131A22" : "#EAE7DF"
-        });
-      }
     }
 
     if (state.boundaryHaloLayer) {
@@ -389,7 +641,7 @@
       state.boundaryStrokeLayer.setStyle({
         color: isSat ? "#F2AF4A" : "#142B44",
         fillColor: isSat ? "#F2AF4A" : "#142B44",
-        fillOpacity: isCutout ? 0 : (isSat ? 0.05 : 0.06)
+        fillOpacity: (isCutout || state.thematicMode !== "none") ? 0 : (isSat ? 0.05 : 0.06)
       });
     }
 
@@ -399,6 +651,10 @@
 
     dom.toggleCutoutCheckbox.checked = isCutout;
   }
+
+  /* ========================================================================
+     9 Dusun Polygons & Data-Driven Thematic Choropleth Engine
+     ======================================================================== */
 
   function pointInPolygonRing(lng, lat, ring) {
     let inside = false;
@@ -422,6 +678,119 @@
       return g.coordinates.some((poly) => Array.isArray(poly[0]) && pointInPolygonRing(loc.lng, loc.lat, poly[0]));
     }
     return false;
+  }
+
+  function getDusunThematicValue(name, modeId) {
+    const feature = state.dusunFeaturesByName.get(name);
+    if (!feature) return null;
+    const p = feature.properties || {};
+
+    if (modeId === "elevasi") return Number.isFinite(Number(p.elevasi_rata_mdpl)) ? Number(p.elevasi_rata_mdpl) : null;
+    if (modeId === "luas") return Number.isFinite(Number(p.luas_km2)) ? Number(p.luas_km2) : null;
+    if (modeId === "jalan") return Number.isFinite(Number(p.jalan_km)) ? Number(p.jalan_km) : null;
+    if (modeId === "titik") return state.locations.filter((loc) => isLocationInDusunFeature(loc, feature)).length;
+    if (modeId === "penduduk") return (p.penduduk != null && Number.isFinite(Number(p.penduduk)) && Number(p.penduduk) > 0) ? Number(p.penduduk) : null;
+    return null;
+  }
+
+  function hasPopulationData() {
+    for (const feature of state.dusunFeaturesByName.values()) {
+      const val = feature?.properties?.penduduk;
+      if (val != null && Number.isFinite(Number(val)) && Number(val) > 0) return true;
+    }
+    return false;
+  }
+
+  function getThematicDomain(modeId) {
+    const values = [];
+    for (const name of state.dusunFeaturesByName.keys()) {
+      const v = getDusunThematicValue(name, modeId);
+      if (v != null && Number.isFinite(v)) values.push(v);
+    }
+    if (!values.length) return { min: 0, max: 1 };
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+    return { min, max: max === min ? min + 1 : max };
+  }
+
+  function getChoroplethColor(value, modeObj, domain) {
+    if (value == null || !Number.isFinite(value) || !modeObj || !modeObj.ramp) return "#EAE7DF";
+    const t = Math.max(0, Math.min(1, (value - domain.min) / (domain.max - domain.min)));
+    const idx = Math.min(modeObj.ramp.length - 1, Math.floor(t * modeObj.ramp.length));
+    return modeObj.ramp[idx];
+  }
+
+  function formatThematicCompact(value, modeObj) {
+    if (value == null || !Number.isFinite(value)) return "";
+    return `${formatNumberId(value, modeObj.decimals || 0)} ${modeObj.unit}`.trim();
+  }
+
+  function renderThematicModeGrid() {
+    if (!dom.thematicModeGrid) return;
+    const popAvailable = hasPopulationData();
+    const modes = CFG.thematicModes.filter((m) => !m.optional || popAvailable);
+
+    dom.thematicModeGrid.innerHTML = modes.map((m) => {
+      const active = state.thematicMode === m.id;
+      return `
+        <button
+          type="button"
+          class="thematic-opt${active ? " is-active" : ""}"
+          data-thematic-id="${m.id}"
+          aria-pressed="${active}"
+        >${escapeHtml(m.label)}</button>
+      `;
+    }).join("");
+  }
+
+  function renderThematicLegend() {
+    const active = state.thematicMode !== "none" && state.showDusun;
+    dom.atlasStage.classList.toggle("is-thematic", active);
+
+    if (!active || !dom.detailSheet.hidden) {
+      dom.thematicLegend.hidden = true;
+      return;
+    }
+
+    const modeObj = THEMATIC_MAP.get(state.thematicMode);
+    if (!modeObj || !modeObj.ramp) {
+      dom.thematicLegend.hidden = true;
+      return;
+    }
+
+    const domain = getThematicDomain(state.thematicMode);
+    const mid = (domain.min + domain.max) / 2;
+
+    dom.thematicLegendTitle.textContent = modeObj.title;
+    dom.thematicRampBar.innerHTML = modeObj.ramp
+      .map((hex) => `<span style="background:${hex};"></span>`)
+      .join("");
+    dom.thematicRampTicks.innerHTML = `
+      <span>${escapeHtml(formatThematicCompact(domain.min, modeObj))}</span>
+      <span>${escapeHtml(formatThematicCompact(mid, modeObj))}</span>
+      <span>${escapeHtml(formatThematicCompact(domain.max, modeObj))}</span>
+    `;
+    dom.thematicLegendSource.textContent = modeObj.source;
+    dom.thematicLegend.hidden = false;
+  }
+
+  function setThematicMode(modeId) {
+    if (!THEMATIC_MAP.has(modeId)) return;
+    state.thematicMode = modeId;
+
+    if (modeId !== "none" && !state.showDusun) {
+      state.showDusun = true;
+      dom.toggleDusunCheckbox.checked = true;
+      if (state.dusunGroup && !state.map.hasLayer(state.dusunGroup)) {
+        state.dusunGroup.addTo(state.map);
+      }
+    }
+
+    renderThematicModeGrid();
+    updateCutoutVisuals();
+    refreshDusunStyles();
+    renderThematicLegend();
+    renderCategoryGrid();
   }
 
   function buildDusunSilhouetteSvg(feature) {
@@ -461,6 +830,43 @@
     const isSelected = state.selectedDusunName === name;
     const isHovered = state.hoveredDusunName === name;
     const hasSelection = Boolean(state.selectedDusunName);
+    const isThematic = state.thematicMode !== "none";
+
+    if (isThematic) {
+      const modeObj = THEMATIC_MAP.get(state.thematicMode);
+      const domain = getThematicDomain(state.thematicMode);
+      const val = getDusunThematicValue(name, state.thematicMode);
+      const fillCol = getChoroplethColor(val, modeObj, domain);
+
+      if (isSelected) {
+        return {
+          color: isSat ? "#F2AF4A" : "#C86D14",
+          weight: 3,
+          dashArray: null,
+          opacity: 1,
+          fillColor: fillCol,
+          fillOpacity: isSat ? 0.62 : 0.72
+        };
+      }
+      if (isHovered) {
+        return {
+          color: isSat ? "#FFFFFF" : "#142B44",
+          weight: 2.2,
+          dashArray: null,
+          opacity: 0.95,
+          fillColor: fillCol,
+          fillOpacity: isSat ? 0.58 : 0.68
+        };
+      }
+      return {
+        color: isSat ? "rgba(255,255,255,0.68)" : "rgba(20,43,68,0.65)",
+        weight: 1.3,
+        dashArray: null,
+        opacity: hasSelection ? 0.45 : 0.85,
+        fillColor: fillCol,
+        fillOpacity: hasSelection ? 0.28 : (isSat ? 0.48 : 0.56)
+      };
+    }
 
     if (isSelected) {
       return {
@@ -506,6 +912,9 @@
   }
 
   function refreshDusunStyles() {
+    const isThematic = state.thematicMode !== "none";
+    const modeObj = isThematic ? THEMATIC_MAP.get(state.thematicMode) : null;
+
     state.dusunLayersByName.forEach((layer, name) => {
       layer.setStyle(getDusunStyle(name));
       if (state.selectedDusunName === name && typeof layer.bringToFront === "function") {
@@ -514,9 +923,15 @@
     });
 
     state.dusunLabelsByName.forEach((marker, name) => {
+      marker.setZIndexOffset(isThematic ? 750 : -200);
+      const shortName = name.replace(/^Dusun\s+/i, "");
+      const metricText = isThematic && modeObj
+        ? `<span class="dusun-label-metric">${escapeHtml(formatThematicCompact(getDusunThematicValue(name, state.thematicMode), modeObj))}</span>`
+        : "";
       const el = marker.getElement();
       const textEl = el ? el.querySelector(".dusun-label-text") : null;
       if (!textEl) return;
+      textEl.innerHTML = `${escapeHtml(shortName)}${metricText}`;
       const isSelected = state.selectedDusunName === name;
       const isDimmed = Boolean(state.selectedDusunName) && !isSelected;
       textEl.classList.toggle("is-selected", isSelected);
@@ -552,7 +967,7 @@
         state.dusunFeaturesByName.set(name, feature);
 
         layer.on("mouseover", () => {
-          if (state.measureMode) return;
+          if (state.measureMode || state.suggestMode) return;
           state.hoveredDusunName = name;
           refreshDusunStyles();
         });
@@ -566,6 +981,10 @@
 
         layer.on("click", (evt) => {
           L.DomEvent.stopPropagation(evt);
+          if (state.suggestMode) {
+            setSuggestPoint(evt.latlng.lat, evt.latlng.lng);
+            return;
+          }
           if (state.measureMode) {
             addMeasurePoint(evt.latlng);
             return;
@@ -607,6 +1026,8 @@
     if (state.showDusun) {
       state.dusunGroup.addTo(state.map);
     }
+
+    renderThematicModeGrid();
   }
 
   function renderDusunCard(name) {
@@ -646,14 +1067,28 @@
             </li>
           `).join("")}
         </ul>`
-      : `<p class="dusun-empty-note">Belum ada lokasi terpetakan di dusun ini. Data lapangan KKN dapat ditambahkan lewat halaman Pengelola Data.</p>`;
+      : `<p class="dusun-empty-note">Belum ada lokasi terpetakan di dusun ini. Gunakan tombol di bawah untuk mengusulkan lokasi baru.</p>`;
 
     const luasStr = Number.isFinite(props.luas_km2)
-      ? `± ${Number(props.luas_km2).toFixed(2).replace(".", ",")} km²`
+      ? `${formatNumberId(props.luas_km2, 2)} km²`
       : "Indikatif";
     const pctStr = Number.isFinite(props.persen_desa)
-      ? `${Number(props.persen_desa).toFixed(1).replace(".", ",")}% dari wilayah desa`
+      ? `${formatNumberId(props.persen_desa, 1)}% luas desa`
       : "Bagian Desa Muncang";
+
+    const elevRangeStr = (Number.isFinite(props.elevasi_min_mdpl) && Number.isFinite(props.elevasi_max_mdpl))
+      ? `${props.elevasi_min_mdpl}–${props.elevasi_max_mdpl} mdpl`
+      : "-";
+    const elevAvgStr = Number.isFinite(props.elevasi_rata_mdpl)
+      ? `rata-rata ${props.elevasi_rata_mdpl} mdpl`
+      : "Copernicus DEM";
+
+    const roadStr = Number.isFinite(props.jalan_km)
+      ? `${formatNumberId(props.jalan_km, 2)} km`
+      : "-";
+    const riverNote = Number.isFinite(props.sungai_km) && props.sungai_km > 0
+      ? `Ci Longgan ${formatNumberId(props.sungai_km, 2)} km`
+      : "Jalan tercatat OSM";
 
     dom.detailContent.innerHTML = `
       <div class="dusun-hero">
@@ -671,10 +1106,18 @@
         </button>
       </div>
 
-      <dl class="dusun-metrics-grid">
+      <dl class="dusun-metrics-grid is-quad">
         <div class="dusun-metric-cell">
           <dt>Luas Indikatif</dt>
           <dd>${escapeHtml(luasStr)}<span class="dusun-metric-note">${escapeHtml(pctStr)}</span></dd>
+        </div>
+        <div class="dusun-metric-cell">
+          <dt>Elevasi Wilayah</dt>
+          <dd>${escapeHtml(elevRangeStr)}<span class="dusun-metric-note">${escapeHtml(elevAvgStr)}</span></dd>
+        </div>
+        <div class="dusun-metric-cell">
+          <dt>Jaringan Jalan</dt>
+          <dd>${escapeHtml(roadStr)}<span class="dusun-metric-note">${escapeHtml(riverNote)}</span></dd>
         </div>
         <div class="dusun-metric-cell">
           <dt>Lokasi Terpetakan</dt>
@@ -686,13 +1129,20 @@
         ${catSummaryHtml ? `<div class="dusun-cat-summary">${catSummaryHtml}</div>` : ""}
         <h3 class="dusun-loc-heading">Fasilitas &amp; Titik di ${escapeHtml(name)}</h3>
         ${listHtml}
+        <div class="dusun-action-row">
+          <button type="button" class="btn-outline" id="dusunSuggestBtn">Usulkan titik di ${escapeHtml(name)}</button>
+        </div>
         <p class="dusun-disclaimer">
-          Luas &amp; batas dihitung dari data OpenStreetMap (2018) yang diselaraskan ke batas BIG (2023). Data RT/RW dan profil warga akan dilengkapi saat survei KKN.
+          Batas dusun bersumber dari OSM (2018) yang diselaraskan ke batas BIG (2023); elevasi dari Copernicus DEM GLO-90. Data RT/RW dan kependudukan akan dilengkapi bersama Pemerintah Desa Muncang.
         </p>
       </div>
     `;
 
     document.getElementById("closeDetailBtn")?.addEventListener("click", closeDetail);
+    document.getElementById("dusunSuggestBtn")?.addEventListener("click", () => {
+      const center = layer.getBounds().getCenter();
+      startSuggestMode({ initialLatLng: center, suggestedDusun: name });
+    });
     dom.detailContent.querySelectorAll("button[data-dusun-loc-id]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const locId = btn.getAttribute("data-dusun-loc-id");
@@ -711,6 +1161,7 @@
 
     if (state.zenMode) setZenMode(false);
     if (state.measureMode) stopMeasurement();
+    clearNearestLine();
     state.selectedId = null;
     state.selectedDusunName = name;
     syncUrlLocationParam(null);
@@ -722,6 +1173,7 @@
 
     dom.detailSheet.hidden = false;
     dom.atlasStamp.hidden = true;
+    dom.thematicLegend.hidden = true;
 
     const bounds = layer.getBounds();
     if (bounds && bounds.isValid()) {
@@ -744,7 +1196,9 @@
 
   function fitToBoundary(animate = true) {
     if (!state.boundaryBounds || !state.boundaryBounds.isValid()) return;
-    const pad = isMobile() ? [28, 76] : [56, 56];
+    const pad = state.printMode
+      ? [20, 20]
+      : (isMobile() ? [28, 76] : [56, 56]);
     state.map.fitBounds(state.boundaryBounds, { padding: pad, animate });
   }
 
@@ -860,6 +1314,10 @@
 
       marker.on("click", (evt) => {
         L.DomEvent.stopPropagation(evt);
+        if (state.suggestMode) {
+          setSuggestPoint(evt.latlng.lat, evt.latlng.lng);
+          return;
+        }
         if (state.measureMode) {
           addMeasurePoint(evt.latlng);
           return;
@@ -880,6 +1338,109 @@
       marker.setIcon(createPinIcon(loc, isSelected));
       marker.setZIndexOffset(isSelected ? 600 : 100);
     });
+  }
+
+  /* ========================================================================
+     1-Click Nearest Facility Finder
+     ======================================================================== */
+
+  function clearNearestLine() {
+    if (state.nearestLineLayer) {
+      state.nearestLineLayer.clearLayers();
+    }
+  }
+
+  function findNearestByCategory(catId) {
+    const candidates = state.locations.filter((loc) => loc.kategori === catId);
+    if (!candidates.length) {
+      showToast("Belum ada titik pada kategori tersebut.");
+      return;
+    }
+
+    const kantorDesa = getVillageCenterLocation();
+    let origin = state.userCoords;
+    let originLabel = "posisi GPS Anda";
+
+    if (!origin) {
+      if (catId === "pemerintahan" && kantorDesa) {
+        if (!state.showPins) {
+          state.showPins = true;
+          syncAll();
+        }
+        selectLocation(kantorDesa.id, { panToMarker: true });
+        showToast("Menampilkan Kantor Desa Muncang.");
+        return;
+      }
+      if (kantorDesa) {
+        origin = { lat: kantorDesa.lat, lng: kantorDesa.lng };
+        originLabel = "Kantor Desa";
+      } else {
+        const c = state.map.getCenter();
+        origin = { lat: c.lat, lng: c.lng };
+        originLabel = "pusat tampilan peta";
+      }
+    }
+
+    let nearest = candidates[0];
+    let bestDist = Infinity;
+    candidates.forEach((loc) => {
+      const d = haversineMeters(origin.lat, origin.lng, loc.lat, loc.lng);
+      if (d < bestDist) {
+        bestDist = d;
+        nearest = loc;
+      }
+    });
+
+    if (!state.showPins) {
+      state.showPins = true;
+      syncAll();
+    }
+
+    selectLocation(nearest.id, { panToMarker: false });
+
+    clearNearestLine();
+    if (bestDist > 20) {
+      const lineColor = state.activeBasemap === "satellite" ? "#F2AF4A" : "#C86D14";
+      L.polyline([[origin.lat, origin.lng], [nearest.lat, nearest.lng]], {
+        pane: "vectorPane",
+        color: lineColor,
+        weight: 2.6,
+        dashArray: "7 6",
+        opacity: 0.92,
+        interactive: false
+      }).addTo(state.nearestLineLayer);
+
+      L.circleMarker([origin.lat, origin.lng], {
+        pane: "vectorPane",
+        radius: 5,
+        color: "#FFFFFF",
+        weight: 2,
+        fillColor: "#142B44",
+        fillOpacity: 1,
+        interactive: false
+      }).addTo(state.nearestLineLayer);
+
+      const pairBounds = L.latLngBounds([[origin.lat, origin.lng], [nearest.lat, nearest.lng]]);
+      const fitOpts = isMobile()
+        ? {
+            paddingTopLeft: [36, 84],
+            paddingBottomRight: [36, Math.min(Math.round(window.innerHeight * 0.56), 440)],
+            maxZoom: 16,
+            animate: !prefersReducedMotion()
+          }
+        : {
+            paddingTopLeft: [400, 84],
+            paddingBottomRight: [80, 80],
+            maxZoom: 16,
+            animate: !prefersReducedMotion()
+          };
+      state.map.fitBounds(pairBounds, fitOpts);
+    } else {
+      state.map.flyTo([nearest.lat, nearest.lng], 16, { duration: prefersReducedMotion() ? 0 : 0.4 });
+    }
+
+    const hint = state.userCoords ? "" : " (aktifkan GPS untuk ukur dari lokasi Anda)";
+    showToast(`Terdekat dari ${originLabel}: ${nearest.nama} (${formatDistanceId(bestDist)})${hint}`);
   }
 
   /* ========================================================================
@@ -914,7 +1475,13 @@
 
     dom.categoryGrid.innerHTML = items.join("");
 
-    const hasCustomFilter = state.selectedCategory !== "all" || !state.showPins || state.cutoutMode;
+    const hasCustomFilter =
+      state.selectedCategory !== "all" ||
+      state.thematicMode !== "none" ||
+      !state.showPins ||
+      state.showRoads ||
+      !state.showRivers ||
+      state.cutoutMode;
     dom.filterActiveDot.hidden = !hasCustomFilter;
 
     if (state.selectedCategory !== "all") {
@@ -999,6 +1566,7 @@
      ======================================================================== */
 
   function startMeasurement(mode) {
+    if (state.suggestMode) cancelSuggestMode();
     state.measureMode = mode;
     state.measurePoints = [];
     setOpenPanel(null);
@@ -1048,6 +1616,7 @@
 
     if (state.measureMode === "area" && pts.length >= 3) {
       L.polygon(pts, {
+        pane: "vectorPane",
         color,
         weight: 2.5,
         fillColor: color,
@@ -1057,6 +1626,7 @@
       }).addTo(state.measureLayerGroup);
     } else if (pts.length >= 2) {
       L.polyline(pts, {
+        pane: "vectorPane",
         color,
         weight: 3,
         dashArray: "6 5",
@@ -1066,6 +1636,7 @@
 
     pts.forEach((pt) => {
       L.circleMarker(pt, {
+        pane: "vectorPane",
         radius: 5,
         color: "#FFFFFF",
         weight: 2,
@@ -1094,6 +1665,342 @@
       dom.measureValue.textContent = `${formatAreaSqMetersId(area)} (${pts.length} titik)`;
     }
   }
+
+  /* ========================================================================
+     Usulkan Lokasi / Koreksi Data (Zero-Backend Community Contribution)
+     ======================================================================== */
+
+  function populateSuggestCategories() {
+    if (!dom.suggestKategoriSelect) return;
+    dom.suggestKategoriSelect.innerHTML = CFG.categories
+      .map((cat) => `<option value="${cat.id}">${escapeHtml(cat.label)}</option>`)
+      .join("");
+  }
+
+  function createSuggestPinIcon() {
+    return L.divIcon({
+      className: "muncang-pin-wrap",
+      iconSize: [34, 42],
+      iconAnchor: [17, 40],
+      html: `
+        <svg width="34" height="42" viewBox="0 0 34 42" fill="none" aria-hidden="true">
+          <ellipse cx="17" cy="40" rx="6.5" ry="2" fill="rgba(20,43,68,0.28)"/>
+          <path d="M17 2C8.72 2 2 8.72 2 17C2 27.3 14.8 37.2 16.3 38.4C16.72 38.72 17.28 38.72 17.7 38.4C19.2 37.2 32 27.3 32 17C32 8.72 25.28 2 17 2Z" fill="#C86D14" stroke="#FFFFFF" stroke-width="2.4"/>
+          <circle cx="17" cy="17" r="5" fill="#FFFFFF"/>
+        </svg>
+      `
+    });
+  }
+
+  function startSuggestMode(options = {}) {
+    if (state.measureMode) stopMeasurement();
+    if (state.zenMode) setZenMode(false);
+    dom.infoModalBackdrop.hidden = true;
+    setOpenPanel(null);
+    closeDetail();
+
+    state.suggestCorrectionTarget = options.correctionLoc || null;
+    state.suggestMode = true;
+    state.suggestLatLng = null;
+    clearSuggestMarker();
+
+    dom.atlasStage.classList.add("is-suggesting");
+    dom.suggestBar.hidden = false;
+    dom.suggestBarMode.textContent = state.suggestCorrectionTarget
+      ? `Koreksi Posisi: ${state.suggestCorrectionTarget.nama}`
+      : "Usulkan Lokasi Baru";
+    dom.suggestBarValue.textContent = "Klik titik pada peta atau gunakan GPS";
+    dom.suggestContinueBtn.disabled = true;
+
+    if (options.initialLatLng) {
+      setSuggestPoint(options.initialLatLng.lat, options.initialLatLng.lng);
+    }
+  }
+
+  function clearSuggestMarker() {
+    if (state.suggestMarker) {
+      state.map.removeLayer(state.suggestMarker);
+      state.suggestMarker = null;
+    }
+  }
+
+  function cancelSuggestMode() {
+    state.suggestMode = false;
+    state.suggestLatLng = null;
+    state.suggestCorrectionTarget = null;
+    clearSuggestMarker();
+    dom.atlasStage.classList.remove("is-suggesting");
+    dom.suggestBar.hidden = true;
+    dom.suggestModalBackdrop.hidden = true;
+  }
+
+  function setSuggestPoint(lat, lng) {
+    state.suggestLatLng = { lat: Number(lat), lng: Number(lng) };
+    const dusun = detectDusunAtLatLng(lat, lng);
+    const inside = isPointInVillageBoundary(lat, lng);
+
+    if (state.suggestMarker) {
+      state.suggestMarker.setLatLng([lat, lng]);
+    } else {
+      state.suggestMarker = L.marker([lat, lng], {
+        draggable: true,
+        icon: createSuggestPinIcon(),
+        zIndexOffset: 700
+      }).addTo(state.map);
+      state.suggestMarker.on("dragend", () => {
+        const p = state.suggestMarker.getLatLng();
+        setSuggestPoint(p.lat, p.lng);
+      });
+    }
+
+    const regionText = dusun || (inside ? "Desa Muncang" : "Di luar batas Desa Muncang");
+    dom.suggestBarValue.textContent = `${formatCoords(lat, lng)} — ${regionText}`;
+    dom.suggestContinueBtn.disabled = false;
+  }
+
+  function openSuggestModal(prefillLoc = null) {
+    if (prefillLoc) {
+      state.suggestCorrectionTarget = prefillLoc;
+      state.suggestLatLng = { lat: prefillLoc.lat, lng: prefillLoc.lng };
+      dom.infoModalBackdrop.hidden = true;
+      setOpenPanel(null);
+      closeDetail();
+    }
+    if (!state.suggestLatLng) return;
+
+    const { lat, lng } = state.suggestLatLng;
+    const detectedDusun = detectDusunAtLatLng(lat, lng);
+    const inside = isPointInVillageBoundary(lat, lng);
+    const target = state.suggestCorrectionTarget;
+
+    dom.suggestModalTitle.textContent = target ? "Laporkan Koreksi Data" : "Usulkan Lokasi Baru";
+    dom.suggestModalSub.textContent = target
+      ? `Perbarui informasi atau posisi untuk ${target.nama}`
+      : "Kirim titik lokasi beserta koordinat akurat ke pengelola peta desa";
+
+    dom.suggestCoordDisplay.textContent = formatCoords(lat, lng);
+    dom.suggestDusunDisplay.textContent = detectedDusun || (inside ? "Desa Muncang" : "Luar Batas Desa Muncang");
+    dom.suggestOutsideNote.hidden = inside;
+
+    dom.suggestNamaInput.value = target ? target.nama : "";
+    dom.suggestKategoriSelect.value = target ? target.kategori : "ekonomi_umkm";
+    dom.suggestDusunInput.value = target ? target.dusun : (detectedDusun || "");
+    dom.suggestCatatanInput.value = "";
+    dom.suggestKontakInput.value = target ? (target.kontak || "") : "";
+    dom.suggestFormError.hidden = true;
+
+    dom.suggestBar.hidden = true;
+    dom.atlasStage.classList.remove("is-suggesting");
+    state.suggestMode = false;
+    dom.suggestModalBackdrop.hidden = false;
+    dom.suggestNamaInput.focus();
+  }
+
+  function buildSuggestionPayload() {
+    const nama = dom.suggestNamaInput.value.trim();
+    if (!nama) {
+      dom.suggestFormError.textContent = "Nama lokasi wajib diisi.";
+      dom.suggestFormError.hidden = false;
+      dom.suggestNamaInput.focus();
+      return null;
+    }
+    dom.suggestFormError.hidden = true;
+
+    const catId = dom.suggestKategoriSelect.value || "ekonomi_umkm";
+    const cat = CATEGORY_MAP.get(catId) || CFG.categories[0];
+    const dusun = dom.suggestDusunInput.value.trim() || "Desa Muncang";
+    const catatan = dom.suggestCatatanInput.value.trim();
+    const kontak = dom.suggestKontakInput.value.trim();
+    const { lat, lng } = state.suggestLatLng;
+    const isCorrection = Boolean(state.suggestCorrectionTarget);
+    const today = new Date().toISOString().slice(0, 10);
+
+    const slug = nama.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 24) || "usulan";
+    const featureId = isCorrection ? state.suggestCorrectionTarget.id : `${catId.slice(0, 3)}-${slug}`;
+
+    const geojson = {
+      type: "FeatureCollection",
+      metadata: {
+        tipe: isCorrection ? "koreksi_warga" : "usulan_warga",
+        sumber_aplikasi: CFG.publicUrl,
+        tanggal_kirim: today
+      },
+      features: [
+        {
+          type: "Feature",
+          properties: {
+            id: featureId,
+            nama,
+            kategori: catId,
+            subkategori: cat.label,
+            dusun,
+            alamat: `${dusun}, Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya`,
+            deskripsi: catatan || (isCorrection ? "Koreksi data dari warga." : "Usulan titik lokasi dari warga Desa Muncang."),
+            foto: "",
+            kontak,
+            jam_operasional: "",
+            sumber: isCorrection ? "Koreksi Warga via Peta Digital" : "Usulan Warga via Peta Digital",
+            status_data: "terverifikasi_lapangan",
+            tanggal_survei: today
+          },
+          geometry: {
+            type: "Point",
+            coordinates: [Number(lng.toFixed(6)), Number(lat.toFixed(6))]
+          }
+        }
+      ]
+    };
+
+    const gmapsLink = `https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}`;
+    const lines = [
+      isCorrection ? "[KOREKSI DATA — PETA DESA MUNCANG]" : "[USULAN LOKASI — PETA DESA MUNCANG]",
+      `Nama: ${nama}`,
+      `Kategori: ${cat.label}`,
+      `Wilayah: ${dusun}`,
+      `Koordinat: ${lat.toFixed(6)}, ${lng.toFixed(6)}`,
+      `Pratinjau Peta: ${gmapsLink}`
+    ];
+    if (catatan) lines.push(`Keterangan: ${catatan}`);
+    if (kontak) lines.push(`Kontak: ${kontak}`);
+    lines.push(`Dikirim dari: ${CFG.publicUrl}`);
+
+    return {
+      nama,
+      slug,
+      reportText: lines.join("\n"),
+      geojson
+    };
+  }
+
+  /* ========================================================================
+     Cartographic Print Mode (A4/A3 Landscape Ready + Dynamic Scale + QR)
+     ======================================================================== */
+
+  function updatePrintScaleBar() {
+    if (!state.map || !dom.printScaleBar) return;
+    const centerLat = state.map.getCenter().lat;
+    const zoom = state.map.getZoom();
+    const metersPerPixel = (156543.03392 * Math.cos((centerLat * Math.PI) / 180)) / Math.pow(2, zoom);
+
+    // Target bar width around 90-140px with clean round geographic distances
+    const niceSteps = [50, 100, 200, 250, 500, 1000, 2000, 5000];
+    let chosenMeters = 500;
+    for (const step of niceSteps) {
+      const px = step / metersPerPixel;
+      if (px >= 76 && px <= 155) {
+        chosenMeters = step;
+        break;
+      }
+      if (px < 76) chosenMeters = step;
+    }
+
+    const barWidthPx = Math.max(68, Math.min(160, Math.round(chosenMeters / metersPerPixel)));
+    dom.printScaleBar.style.width = `${barWidthPx}px`;
+    dom.printScaleMid.textContent = formatDistanceId(chosenMeters / 2);
+    dom.printScaleMax.textContent = formatDistanceId(chosenMeters);
+
+    const approxDenom = Math.round((metersPerPixel * 96) / 0.0254);
+    const roundedDenom = Math.max(1000, Math.round(approxDenom / 500) * 500);
+    dom.printScaleCaption.textContent = `Skala indikatif 1 : ${roundedDenom.toLocaleString("id-ID")}`;
+  }
+
+  function renderPrintFooterMeta() {
+    const legendItems = [
+      `<span class="print-leg-item"><span class="print-leg-line" style="border-top-color:#142B44;border-top-width:3px;"></span>Batas Desa (BIG 2023)</span>`
+    ];
+    if (state.showDusun) {
+      legendItems.push(`<span class="print-leg-item"><span class="print-leg-line" style="border-top-color:#142B44;border-top-style:dashed;"></span>Batas 9 Dusun (Indikatif)</span>`);
+    }
+    if (state.showRivers) {
+      legendItems.push(`<span class="print-leg-item"><span class="print-leg-line" style="border-top-color:#1D6FA5;"></span>Sungai Ci Longgan</span>`);
+    }
+    if (state.showRoads) {
+      legendItems.push(`<span class="print-leg-item"><span class="print-leg-line" style="border-top-color:#C86D14;"></span>Jaringan Jalan (OSM)</span>`);
+    }
+
+    if (state.thematicMode !== "none") {
+      const m = THEMATIC_MAP.get(state.thematicMode);
+      if (m && m.ramp) {
+        const domain = getThematicDomain(state.thematicMode);
+        legendItems.push(
+          `<span class="print-leg-item"><span class="print-leg-swatch" style="background:${m.ramp[0]};border:1px solid #142B44;"></span><span class="print-leg-swatch" style="background:${m.ramp[2]};"></span><span class="print-leg-swatch" style="background:${m.ramp[4]};"></span>Tematik: ${escapeHtml(m.label)} (${escapeHtml(formatThematicCompact(domain.min, m))} – ${escapeHtml(formatThematicCompact(domain.max, m))})</span>`
+        );
+      }
+    }
+
+    if (state.showPins) {
+      const counts = new Map();
+      getFilteredLocations().forEach((loc) => {
+        counts.set(loc.kategori, (counts.get(loc.kategori) || 0) + 1);
+      });
+      CFG.categories.forEach((cat) => {
+        const c = counts.get(cat.id) || 0;
+        if (c > 0) {
+          legendItems.push(
+            `<span class="print-leg-item"><span class="print-leg-swatch" style="background:${cat.color};border-radius:50%;"></span>${escapeHtml(cat.shortLabel)} (${c})</span>`
+          );
+        }
+      });
+    }
+
+    dom.printLegendContent.innerHTML = legendItems.join("");
+
+    const dateStr = new Intl.DateTimeFormat("id-ID", {
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    }).format(new Date());
+
+    const basemapLabel = CFG.basemaps[state.activeBasemap]?.label || "Peta";
+    dom.printMetaContent.innerHTML = `
+      Batas Administrasi: BIG Verifikasi Teknis 2023 (Luas indikatif 8,97 km²).
+      Dusun, Jalan (21,42 km), Sungai Ci Longgan (3,50 km) &amp; Fasilitas: OpenStreetMap &amp; Kemendikdasmen.
+      Elevasi: Copernicus DEM GLO-90 (250–731 mdpl). Peta dasar: ${escapeHtml(basemapLabel)}.
+      Dicetak ${escapeHtml(dateStr)} — Program Kerja KKN Universitas Siliwangi.
+    `;
+  }
+
+  function enterPrintMode() {
+    if (state.measureMode) stopMeasurement();
+    if (state.suggestMode) cancelSuggestMode();
+    if (state.zenMode) setZenMode(false);
+    dom.infoModalBackdrop.hidden = true;
+    setOpenPanel(null);
+    closeDetail();
+
+    state.printMode = true;
+    dom.atlasStage.classList.add("is-print-mode");
+    dom.printControlsBar.hidden = false;
+    dom.printHeaderBand.hidden = false;
+    dom.printFooterBand.hidden = false;
+
+    const customTitle = dom.printTitleInput.value.trim() || "PETA WILAYAH DESA MUNCANG";
+    dom.printSheetTitle.textContent = customTitle;
+    renderPrintFooterMeta();
+
+    window.setTimeout(() => {
+      state.map.invalidateSize();
+      fitToBoundary(false);
+      updatePrintScaleBar();
+    }, 60);
+  }
+
+  function exitPrintMode() {
+    state.printMode = false;
+    dom.atlasStage.classList.remove("is-print-mode");
+    dom.printControlsBar.hidden = true;
+    dom.printHeaderBand.hidden = true;
+    dom.printFooterBand.hidden = true;
+
+    window.setTimeout(() => {
+      state.map.invalidateSize();
+      renderThematicLegend();
+    }, 60);
+  }
+
+  /* ========================================================================
+     Info Stats, Directory & Detail Card Rendering
+     ======================================================================== */
 
   function renderInfoStats() {
     if (!dom.infoStatsBars) return;
@@ -1204,6 +2111,14 @@
     `;
   }
 
+  function openPhotoLightbox(src, caption) {
+    dom.photoLightboxImg.src = src;
+    dom.photoLightboxImg.alt = caption;
+    dom.photoLightboxCaption.textContent = caption;
+    dom.photoLightboxBackdrop.hidden = false;
+    dom.closePhotoLightboxBtn.focus();
+  }
+
   function renderDetailCard(loc) {
     const gmapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${loc.lat},${loc.lng}`)}`;
     const coordStr = formatCoords(loc.lat, loc.lng);
@@ -1214,8 +2129,9 @@
         ? "Data Referensi Resmi"
         : "Titik Estimasi Pra-KKN";
 
-    const heroMedia = loc.foto
-      ? `<img src="${escapeHtml(loc.foto)}" alt="Foto ${escapeHtml(loc.nama)}" loading="lazy" id="detailPhotoImg">`
+    const hasPhoto = Boolean(loc.foto);
+    const heroMedia = hasPhoto
+      ? `<img src="${escapeHtml(loc.foto)}" alt="Foto ${escapeHtml(loc.nama)}" loading="lazy" id="detailPhotoImg"><span class="detail-photo-zoom-hint">Perbesar foto</span>`
       : buildScenePlaceholder(loc);
 
     const metaRows = [
@@ -1223,9 +2139,15 @@
       { label: "Alamat", value: loc.alamat },
       { label: "Koordinat", value: coordStr, tabular: true }
     ];
+
+    const kantorDesa = getVillageCenterLocation();
+    if (kantorDesa && loc.id !== kantorDesa.id) {
+      const distDesa = haversineMeters(kantorDesa.lat, kantorDesa.lng, loc.lat, loc.lng);
+      metaRows.unshift({ label: "Dari Desa", value: `± ${formatDistanceId(distDesa)} dari Kantor Desa`, tabular: true });
+    }
     if (state.userCoords) {
-      const dist = haversineMeters(state.userCoords.lat, state.userCoords.lng, loc.lat, loc.lng);
-      metaRows.unshift({ label: "Jarak", value: `± ${formatDistanceId(dist)} dari posisi Anda`, tabular: true });
+      const distUser = haversineMeters(state.userCoords.lat, state.userCoords.lng, loc.lat, loc.lng);
+      metaRows.unshift({ label: "Jarak Anda", value: `± ${formatDistanceId(distUser)} dari posisi GPS`, tabular: true });
     }
     if (loc.jam_operasional) metaRows.push({ label: "Jam Buka", value: loc.jam_operasional });
     if (loc.kontak) metaRows.push({ label: "Kontak", value: loc.kontak, tabular: true });
@@ -1243,7 +2165,7 @@
       : "";
 
     dom.detailContent.innerHTML = `
-      <div class="detail-hero" id="detailHeroBox">
+      <div class="detail-hero${hasPhoto ? " has-photo" : ""}" id="detailHeroBox">
         ${heroMedia}
         <button type="button" class="detail-close-fab" id="closeDetailBtn" aria-label="Tutup detail lokasi">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1303,23 +2225,31 @@
             </button>
           </div>
         </div>
+
+        <div class="detail-correct-row">
+          <button type="button" class="detail-correct-btn" id="reportCorrectionBtn">Laporkan koreksi data lokasi ini</button>
+        </div>
       </div>
     `;
 
     const imgEl = document.getElementById("detailPhotoImg");
-    if (imgEl) {
+    const heroBox = document.getElementById("detailHeroBox");
+    if (imgEl && heroBox) {
       imgEl.addEventListener("error", () => {
-        const box = document.getElementById("detailHeroBox");
-        if (!box) return;
         const closeBtn = document.getElementById("closeDetailBtn");
-        box.innerHTML = buildScenePlaceholder(loc);
-        if (closeBtn) box.appendChild(closeBtn);
+        heroBox.classList.remove("has-photo");
+        heroBox.innerHTML = buildScenePlaceholder(loc);
+        if (closeBtn) heroBox.appendChild(closeBtn);
+      });
+      imgEl.addEventListener("click", () => {
+        openPhotoLightbox(loc.foto, `${loc.nama} — ${loc.dusun}`);
       });
     }
 
     document.getElementById("closeDetailBtn")?.addEventListener("click", closeDetail);
     document.getElementById("shareLocationBtn")?.addEventListener("click", () => shareLocation(loc));
     document.getElementById("copyCoordBtn")?.addEventListener("click", () => copyCoordinates(coordStr));
+    document.getElementById("reportCorrectionBtn")?.addEventListener("click", () => openSuggestModal(loc));
   }
 
   function shareLocation(loc) {
@@ -1363,6 +2293,10 @@
     renderDirectory(filtered);
     renderInfoStats();
     updateLabelVisibility();
+    if (state.thematicMode === "titik") {
+      refreshDusunStyles();
+      renderThematicLegend();
+    }
     dom.togglePinsCheckbox.checked = state.showPins;
     dom.zenPinsLabel.textContent = state.showPins ? "Sembunyikan Pin" : "Tampilkan Pin";
     dom.zenPinsBtn.setAttribute("aria-pressed", String(state.showPins));
@@ -1406,6 +2340,7 @@
 
     if (state.zenMode) setZenMode(false);
     if (state.measureMode) stopMeasurement();
+    clearNearestLine();
     state.selectedDusunName = null;
     state.selectedId = id;
     setOpenPanel(null);
@@ -1416,6 +2351,7 @@
 
     dom.detailSheet.hidden = false;
     dom.atlasStamp.hidden = true;
+    dom.thematicLegend.hidden = true;
 
     if (options.panToMarker) {
       const targetZoom = Math.max(state.map.getZoom(), 16);
@@ -1428,11 +2364,13 @@
   function closeDetail() {
     state.selectedId = null;
     state.selectedDusunName = null;
+    clearNearestLine();
     dom.detailSheet.hidden = true;
     dom.atlasStamp.hidden = false;
     syncUrlLocationParam(null);
     refreshDusunStyles();
     refreshMarkerStyles();
+    renderThematicLegend();
     renderDirectory(getFilteredLocations());
   }
 
@@ -1441,14 +2379,31 @@
     state.searchQuery = "";
     state.showPins = true;
     state.showDusun = true;
+    state.showRivers = true;
+    state.showRoads = false;
     state.cutoutMode = false;
+    state.thematicMode = "none";
+
     dom.searchInput.value = "";
     dom.clearSearchBtn.hidden = true;
     dom.toggleDusunCheckbox.checked = true;
+    dom.toggleRiversCheckbox.checked = true;
+    dom.toggleRoadsCheckbox.checked = false;
+
     if (state.dusunGroup && !state.map.hasLayer(state.dusunGroup)) {
       state.dusunGroup.addTo(state.map);
     }
+    if (state.riversLayer && !state.map.hasLayer(state.riversLayer)) {
+      state.riversLayer.addTo(state.map);
+    }
+    if (state.roadsLayer && state.map.hasLayer(state.roadsLayer)) {
+      state.map.removeLayer(state.roadsLayer);
+    }
+
+    renderThematicModeGrid();
     updateCutoutVisuals();
+    refreshDusunStyles();
+    renderThematicLegend();
     syncAll();
     fitToBoundary(true);
   }
@@ -1457,7 +2412,7 @@
      Geolocation
      ======================================================================== */
 
-  function locateUser() {
+  function locateUser(callbackOnSuccess = null) {
     if (!navigator.geolocation) {
       showToast("Browser tidak mendukung deteksi lokasi.");
       return;
@@ -1491,7 +2446,12 @@
           const cur = state.locations.find((item) => item.id === state.selectedId);
           if (cur) renderDetailCard(cur);
         }
-        showToast("Lokasi Anda aktif — daftar diurutkan dari terdekat.");
+
+        if (typeof callbackOnSuccess === "function") {
+          callbackOnSuccess(latitude, longitude);
+        } else {
+          showToast("Lokasi Anda aktif — daftar diurutkan dari terdekat.");
+        }
       },
       (err) => {
         showToast(err.code === err.PERMISSION_DENIED ? "Izin lokasi ditolak." : "Lokasi gagal dideteksi.");
@@ -1515,18 +2475,22 @@
     dom.loadingVeil.classList.remove("is-hidden");
 
     try {
-      const [boundaryGeoJson, locationsGeoJson, dusunGeoJson] = await Promise.all([
+      const [boundaryGeoJson, locationsGeoJson, dusunGeoJson, riversGeoJson, roadsGeoJson] = await Promise.all([
         fetchJson(CFG.dataPaths.boundary),
         fetchJson(CFG.dataPaths.locations),
-        fetchJson(CFG.dataPaths.dusunBoundary).catch(() => null)
+        fetchJson(CFG.dataPaths.dusunBoundary).catch(() => null),
+        fetchJson(CFG.dataPaths.rivers).catch(() => null),
+        fetchJson(CFG.dataPaths.roads).catch(() => null)
       ]);
+
       renderBoundaryAndCutout(boundaryGeoJson);
       if (dusunGeoJson) renderDusunBoundaries(dusunGeoJson);
+      if (riversGeoJson) renderRivers(riversGeoJson);
+      if (roadsGeoJson) renderRoads(roadsGeoJson);
       state.locations = normalizeLocations(locationsGeoJson);
       syncAll();
       dom.loadingVeil.classList.add("is-hidden");
 
-      // Open shared deep-link location if ?lokasi=<id> is present in URL
       const deepLinkId = new URLSearchParams(window.location.search).get("lokasi");
       if (deepLinkId) {
         selectLocation(deepLinkId, { panToMarker: true });
@@ -1545,6 +2509,8 @@
      ======================================================================== */
 
   function bindEvents() {
+    populateSuggestCategories();
+
     dom.brandHomeBtn.addEventListener("click", () => {
       setOpenPanel(null);
       closeDetail();
@@ -1589,6 +2555,15 @@
       setOpenPanel(null);
     });
 
+    dom.thematicModeGrid.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-thematic-id]");
+      if (!btn) return;
+      const id = btn.getAttribute("data-thematic-id");
+      setThematicMode(state.thematicMode === id ? "none" : id);
+    });
+
+    dom.closeThematicBtn.addEventListener("click", () => setThematicMode("none"));
+
     dom.clearCategoryChipBtn.addEventListener("click", () => {
       state.selectedCategory = "all";
       syncAll();
@@ -1614,6 +2589,25 @@
         if (state.showDusun) state.dusunGroup.addTo(state.map);
         else state.map.removeLayer(state.dusunGroup);
       }
+      renderThematicLegend();
+      renderCategoryGrid();
+    });
+
+    dom.toggleRiversCheckbox.addEventListener("change", (e) => {
+      state.showRivers = e.target.checked;
+      if (state.riversLayer) {
+        if (state.showRivers) state.riversLayer.addTo(state.map);
+        else state.map.removeLayer(state.riversLayer);
+      }
+      renderCategoryGrid();
+    });
+
+    dom.toggleRoadsCheckbox.addEventListener("change", (e) => {
+      state.showRoads = e.target.checked;
+      if (state.roadsLayer) {
+        if (state.showRoads) state.roadsLayer.addTo(state.map);
+        else state.map.removeLayer(state.roadsLayer);
+      }
       renderCategoryGrid();
     });
 
@@ -1629,6 +2623,96 @@
     dom.measureUndoBtn.addEventListener("click", undoMeasurePoint);
     dom.measureDoneBtn.addEventListener("click", stopMeasurement);
 
+    // Suggest location / correction events
+    dom.startSuggestBtn.addEventListener("click", () => startSuggestMode());
+    dom.infoSuggestBtn.addEventListener("click", () => startSuggestMode());
+    dom.suggestUseGpsBtn.addEventListener("click", () => {
+      locateUser((lat, lng) => {
+        setSuggestPoint(lat, lng);
+        showToast("Titik GPS dikunci — klik Lanjut untuk mengisi data.");
+      });
+    });
+    dom.suggestContinueBtn.addEventListener("click", () => openSuggestModal());
+    dom.suggestCancelBtn.addEventListener("click", cancelSuggestMode);
+    dom.closeSuggestModalBtn.addEventListener("click", cancelSuggestMode);
+    dom.suggestModalBackdrop.addEventListener("click", (e) => {
+      if (e.target === dom.suggestModalBackdrop) cancelSuggestMode();
+    });
+    dom.suggestRepickBtn.addEventListener("click", () => {
+      const target = state.suggestCorrectionTarget;
+      const curLatLng = state.suggestLatLng;
+      dom.suggestModalBackdrop.hidden = true;
+      startSuggestMode({ correctionLoc: target, initialLatLng: curLatLng });
+    });
+
+    dom.suggestForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const payload = buildSuggestionPayload();
+      if (!payload) return;
+      const adminWa = normalizeWhatsappNumber(CFG.adminWhatsapp);
+      const waUrl = adminWa
+        ? `https://wa.me/${adminWa}?text=${encodeURIComponent(payload.reportText)}`
+        : `https://wa.me/?text=${encodeURIComponent(payload.reportText)}`;
+      window.open(waUrl, "_blank", "noopener,noreferrer");
+      showToast("Membuka WhatsApp dengan format usulan lokasi.");
+    });
+
+    dom.suggestCopyBtn.addEventListener("click", () => {
+      const payload = buildSuggestionPayload();
+      if (!payload) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(payload.reportText)
+          .then(() => showToast("Format laporan lokasi disalin ke clipboard."))
+          .catch(() => showToast("Gagal menyalin laporan."));
+      } else {
+        showToast("Salin manual tidak didukung browser ini.");
+      }
+    });
+
+    dom.suggestDownloadBtn.addEventListener("click", () => {
+      const payload = buildSuggestionPayload();
+      if (!payload) return;
+      const blob = new Blob([JSON.stringify(payload.geojson, null, 2)], { type: "application/geo+json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `usulan-${payload.slug}.geojson`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast("File GeoJSON usulan berhasil diunduh.");
+    });
+
+    // Cartographic Print Mode events
+    dom.openPrintModeBtn.addEventListener("click", enterPrintMode);
+    dom.infoPrintBtn.addEventListener("click", enterPrintMode);
+    dom.exitPrintModeBtn.addEventListener("click", exitPrintMode);
+    dom.printResetFrameBtn.addEventListener("click", () => {
+      fitToBoundary(false);
+      updatePrintScaleBar();
+    });
+    dom.printTitleInput.addEventListener("input", () => {
+      dom.printSheetTitle.textContent = dom.printTitleInput.value.trim() || "PETA WILAYAH DESA MUNCANG";
+    });
+    dom.triggerWindowPrintBtn.addEventListener("click", () => {
+      renderPrintFooterMeta();
+      updatePrintScaleBar();
+      window.print();
+    });
+    window.addEventListener("beforeprint", () => {
+      renderPrintFooterMeta();
+      updatePrintScaleBar();
+    });
+
+    // Nearest quick strip
+    dom.nearestStrip.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-nearest-cat]");
+      if (!btn) return;
+      findNearestByCategory(btn.getAttribute("data-nearest-cat"));
+    });
+
+    // Directory list
     dom.directoryList.addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-location-id]");
       if (!btn) return;
@@ -1651,11 +2735,12 @@
 
     // Basemap & Controls
     dom.basemapOsmBtn.addEventListener("click", () => setBasemap("osm"));
+    dom.basemapTopoBtn.addEventListener("click", () => setBasemap("topo"));
     dom.basemapSatBtn.addEventListener("click", () => setBasemap("satellite"));
     dom.zoomInBtn.addEventListener("click", () => state.map.zoomIn());
     dom.zoomOutBtn.addEventListener("click", () => state.map.zoomOut());
     dom.fitBoundaryBtn.addEventListener("click", () => fitToBoundary(true));
-    dom.locateUserBtn.addEventListener("click", locateUser);
+    dom.locateUserBtn.addEventListener("click", () => locateUser());
 
     // Info Modal
     dom.openInfoModalBtn.addEventListener("click", () => {
@@ -1669,22 +2754,38 @@
       if (e.target === dom.infoModalBackdrop) dom.infoModalBackdrop.hidden = true;
     });
 
-    // Keyboard shortcuts (Escape closes panels; H toggles Clean Mode)
+    // Photo Lightbox
+    dom.closePhotoLightboxBtn.addEventListener("click", () => {
+      dom.photoLightboxBackdrop.hidden = true;
+    });
+    dom.photoLightboxBackdrop.addEventListener("click", (e) => {
+      if (e.target === dom.photoLightboxBackdrop) dom.photoLightboxBackdrop.hidden = true;
+    });
+
+    // Keyboard shortcuts (Escape closes active overlays; H toggles Clean Mode)
     document.addEventListener("keydown", (e) => {
-      const inInput = document.activeElement && (document.activeElement.tagName === "INPUT" || document.activeElement.tagName === "TEXTAREA");
+      const tag = document.activeElement ? document.activeElement.tagName : "";
+      const inInput = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
       if (e.key === "Escape") {
-        if (!dom.infoModalBackdrop.hidden) dom.infoModalBackdrop.hidden = true;
+        if (!dom.photoLightboxBackdrop.hidden) dom.photoLightboxBackdrop.hidden = true;
+        else if (!dom.suggestModalBackdrop.hidden) cancelSuggestMode();
+        else if (!dom.infoModalBackdrop.hidden) dom.infoModalBackdrop.hidden = true;
+        else if (state.printMode) exitPrintMode();
+        else if (state.suggestMode) cancelSuggestMode();
         else if (state.measureMode) stopMeasurement();
         else if (!dom.detailSheet.hidden) closeDetail();
         else if (state.openPanel) setOpenPanel(null);
         else if (state.zenMode) setZenMode(false);
-      } else if (!inInput && (e.key === "h" || e.key === "H")) {
+      } else if (!inInput && !state.printMode && (e.key === "h" || e.key === "H")) {
         setZenMode(!state.zenMode);
       }
     });
 
     window.addEventListener("resize", () => {
-      if (state.map) state.map.invalidateSize();
+      if (state.map) {
+        state.map.invalidateSize();
+        if (state.printMode) updatePrintScaleBar();
+      }
     });
   }
 
