@@ -40,6 +40,8 @@ Lalu buka alamat lokal yang ditampilkan di browser (misalnya `http://localhost:8
 
 Semua titik lokasi disimpan di `data/lokasi-desa.geojson` dalam format GeoJSON standar (`EPSG:4326` / WGS 84). Kode website tidak perlu diubah saat menambah atau mengedit lokasi.
 
+Untuk pengelola data (tim KKN / perangkat desa), tersedia alat bantu visual terpisah pada halaman `kelola.html` (tidak ditautkan di tampilan publik). Perubahan baru akan tampil di website setelah file `data/lokasi-desa.geojson` hasil ekspor diunggah ke repository GitHub oleh pemegang akses.
+
 ### Skema Atribut Setiap Titik (`properties`)
 
 | Field | Wajib | Keterangan |

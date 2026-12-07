@@ -2029,16 +2029,6 @@ a:focus-visible,
   color: var(--ink);
 }
 
-.info-footer-action {
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
-}
-
-.info-editor-link {
-  width: 100%;
-}
-
 @media (max-width: 680px) {
   .measure-bar {
     left: 12px;
