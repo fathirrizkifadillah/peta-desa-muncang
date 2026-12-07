@@ -16,7 +16,60 @@
   <link rel="stylesheet" href="css/kelola.css">
 </head>
 <body>
-  <div class="editor-shell">
+  <!-- Password Gate Screen (shown before editor unlocks) -->
+  <div class="auth-gate" id="authGate">
+    <div class="auth-card" role="region" aria-labelledby="authTitle">
+      <div class="auth-emblem" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+          <path
+            d="M18.5 3.5L25.5 6L24 14.5L20.5 22.5L13.5 28.5L10.5 23.5L6 15.5L13.5 13L15.5 6.5L18.5 3.5Z"
+            fill="#EEF2F6"
+            stroke="#142B44"
+            stroke-width="2"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M5.5 16.5C10 14.6 13.5 14.2 16.5 16.5C19.5 18.8 23 18.4 26.5 17"
+            stroke="#C86D14"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+        </svg>
+      </div>
+      <h1 class="auth-title" id="authTitle">Akses Pengelola Data</h1>
+      <p class="auth-subtitle">Masukkan kata sandi pengelola untuk membuka editor lokasi Peta Digital Desa Muncang.</p>
+
+      <form id="authForm" class="auth-form" novalidate>
+        <div class="form-group">
+          <label for="authPasswordInput">Kata Sandi</label>
+          <div class="password-wrap">
+            <input
+              type="password"
+              id="authPasswordInput"
+              class="field-input"
+              placeholder="Masukkan kata sandi pengelola"
+              autocomplete="current-password"
+              required
+            >
+            <button type="button" class="pwd-toggle-btn" id="togglePwdBtn" aria-label="Tampilkan kata sandi" aria-pressed="false">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <p class="form-error" id="authErrorMsg" role="alert" hidden></p>
+
+        <button type="submit" class="btn-primary auth-submit-btn">Buka Pengelola Data</button>
+      </form>
+
+      <a href="index.html" class="auth-back-link">Kembali ke Peta Publik</a>
+    </div>
+  </div>
+
+  <div class="editor-shell" id="editorShell" hidden>
     <!-- Left Workspace Rail -->
     <aside class="editor-rail" aria-label="Formulir dan daftar pengelola data lokasi">
       <header class="editor-header">
@@ -27,7 +80,10 @@
             </svg>
             <span>Peta Publik</span>
           </a>
-          <span class="dirty-badge" id="dirtyBadge" hidden>Ada perubahan</span>
+          <div class="header-top-right">
+            <span class="dirty-badge" id="dirtyBadge" hidden>Ada perubahan</span>
+            <button type="button" class="lock-btn" id="lockEditorBtn" title="Kunci halaman pengelola">Kunci</button>
+          </div>
         </div>
 
         <h1 class="editor-title">Pengelola Data Desa Muncang</h1>
