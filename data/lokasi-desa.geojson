@@ -736,7 +736,7 @@
       "properties": {
         "id": "inf-jembatan-cilonggan-timur",
         "nama": "Sasak Gantung Cilongan (Wisata Alam Parakantilu)",
-        "kategori": "wisata",
+        "kategori": "pariwisata",
         "subkategori": "Wisata Alam & Jembatan Gantung",
         "dusun": "Kp. Parakantilu / Ci Longgan (Dusun Parakantilu)",
         "alamat": "Kp. Parakantilu, Perlintasan Sungai Ci Longgan, Desa Muncang, Kec. Sodonghilir",
@@ -786,11 +786,11 @@
       "properties": {
         "id": "inf-gedung-futsal-cipende",
         "nama": "Fikri Futsal (Gedung Futsal Cipende)",
-        "kategori": "infrastruktur",
-        "subkategori": "Sarana Olahraga Desa",
+        "kategori": "ekonomi_umkm",
+        "subkategori": "Usaha Jasa & Sarana Olahraga",
         "dusun": "Kp. Cipende (Dusun Cipende)",
         "alamat": "Kp. Cipende, Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya",
-        "deskripsi": "Fasilitas lapangan olahraga futsal (Fikri Futsal) di Kampung Cipende, Desa Muncang.",
+        "deskripsi": "Fasilitas penyewaan lapangan olahraga futsal (Fikri Futsal) di Kampung Cipende, Desa Muncang.",
         "foto": "",
         "kontak": "",
         "jam_operasional": "",
@@ -836,7 +836,7 @@
       "properties": {
         "id": "wis-curug-epot",
         "nama": "Curug Epot (Curug Cikuya)",
-        "kategori": "wisata",
+        "kategori": "pariwisata",
         "subkategori": "Wisata Air Terjun / Curug",
         "dusun": "Kp. Cipicung (Dusun Cipicung)",
         "alamat": "Kawasan perbukitan utara Kp. Cipicung, Desa Muncang, Kec. Sodonghilir (perbatasan Desa Luyubakti, Kec. Puspahiang)",
@@ -853,6 +853,56 @@
         "coordinates": [
           108.091355,
           -7.446289
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "eko-pabrik-sepatu-zeintin",
+        "nama": "Pabrik & Sentra Sepatu Zeintin",
+        "kategori": "ekonomi_umkm",
+        "subkategori": "Industri & Sentra Alas Kaki",
+        "dusun": "Kp. Bojongjaya (Dusun Sindangjaya / Cipende)",
+        "alamat": "Kp. Bojongjaya RT 001 / RW 007, Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya",
+        "deskripsi": "Pusat produksi dan sentra pengrajin alas kaki merek Zeintin (sepatu, sandal, tas & jaket) yang dirintis H. Jaenudin sejak ±1990 di Kp. Bojongjaya RT 001/RW 007. Tercatat sebagai produk unggulan dan potensi wisata edukasi kerajinan pada Profil Desa Muncang 2026.",
+        "foto": "",
+        "kontak": "",
+        "jam_operasional": "Senin–Sabtu (jam kerja produksi)",
+        "sumber": "Profil Desa Muncang 2026, Radar Tasik & Footprint Bangunan OSM Kp. Bojongjaya (764 m²)",
+        "status_data": "estimasi_pra_kkn",
+        "tanggal_survei": ""
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.079914,
+          -7.467235
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "eko-bumdes-mekar-mandiri",
+        "nama": "BUM Desa \"Mekar Mandiri\"",
+        "kategori": "ekonomi_umkm",
+        "subkategori": "Badan Usaha Milik Desa (BUMDes)",
+        "dusun": "Kp. Sudi — Dusun Cipende",
+        "alamat": "Kompleks Pemerintahan Desa Muncang, Kp. Sudi, Dusun Cipende, Desa Muncang, Kec. Sodonghilir",
+        "deskripsi": "Badan Usaha Milik Desa Muncang (SK No. 141/34/DS/SK/X/2024 periode 2024–2029, Direktur Mulyadi) dengan 4 unit usaha aktif: Penjualan ATK, Penyewaan Alat Molen Cor, Pembesaran Ikan & Sapi, serta Penjualan Pupuk pertanian.",
+        "foto": "",
+        "kontak": "",
+        "jam_operasional": "Senin–Jumat, 08.00–15.00 WIB",
+        "sumber": "Profil Desa Muncang Tahun 2026",
+        "status_data": "estimasi_pra_kkn",
+        "tanggal_survei": ""
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.08198,
+          -7.47126
         ]
       }
     }

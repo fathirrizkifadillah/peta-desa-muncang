@@ -181,8 +181,8 @@ window.MUNCANG_CONFIG = {
     },
     {
       id: "ekonomi_umkm",
-      label: "Ekonomi & UMKM",
-      shortLabel: "UMKM",
+      label: "Ekonomi",
+      shortLabel: "Ekonomi",
       color: "#B84A27",
       sceneBg: "#91371B",
       icon: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 9l1.6-5h14.8L21 9\"/><path d=\"M4 9v11h16V9\"/><path d=\"M9.5 20v-6h5v6\"/></svg>"
