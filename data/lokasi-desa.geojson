@@ -735,16 +735,16 @@
       "type": "Feature",
       "properties": {
         "id": "inf-jembatan-cilonggan-timur",
-        "nama": "Sasak Gantung Cilongan (Jembatan Ci Longgan Timur)",
-        "kategori": "infrastruktur",
-        "subkategori": "Jembatan Gantung / Penghubung Kampung",
+        "nama": "Sasak Gantung Cilongan (Wisata Alam Parakantilu)",
+        "kategori": "wisata",
+        "subkategori": "Wisata Alam & Jembatan Gantung",
         "dusun": "Kp. Parakantilu / Ci Longgan (Dusun Parakantilu)",
-        "alamat": "Perlintasan timur Sungai Ci Longgan, Desa Muncang, Kec. Sodonghilir",
-        "deskripsi": "Jembatan gantung penyeberangan warga (dikenal lokal sebagai Sasak Gantung Cilongan / Sasak Parakantilu) yang melintasi sisi timur Sungai Ci Longgan antara wilayah Parakantilu dan Muncang.",
+        "alamat": "Kp. Parakantilu, Perlintasan Sungai Ci Longgan, Desa Muncang, Kec. Sodonghilir",
+        "deskripsi": "Ikon Wisata Alam Parakantilu (rintisan desa wisata yang ditinjau Disparpora Kab. Tasikmalaya) berupa jembatan gantung di atas aliran jernih Sungai Ci Longgan penghubung Parakantilu dan Muncang. Menjadi lokasi wisata air, spot foto, camping ground, serta tradisi ngaliwet di saung warga.",
         "foto": "",
         "kontak": "",
-        "jam_operasional": "",
-        "sumber": "OpenStreetMap (Jembatan & Perlintasan Sungai)",
+        "jam_operasional": "Buka setiap hari",
+        "sumber": "OpenStreetMap, Google Maps & Profil Desa Muncang 2026",
         "status_data": "publik_tercatat",
         "tanggal_survei": ""
       },
@@ -828,6 +828,31 @@
         "coordinates": [
           108.072583,
           -7.469313
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "wis-curug-epot",
+        "nama": "Curug Epot (Curug Cikuya)",
+        "kategori": "wisata",
+        "subkategori": "Wisata Air Terjun / Curug",
+        "dusun": "Kp. Cipicung (Dusun Cipicung)",
+        "alamat": "Kawasan perbukitan utara Kp. Cipicung, Desa Muncang, Kec. Sodonghilir (perbatasan Desa Luyubakti, Kec. Puspahiang)",
+        "deskripsi": "Air terjun alami berundak sekitar 5 tingkat yang dikenal pula sebagai Curug Cikuya atau Curug Luhur, termasuk dalam potensi ekowisata Desa Muncang (Profil Desa 2026). Secara peta Google Maps lama sering dikaitkan dengan Luyubakti (Puspahiang), namun koordinat GPS (-7.446289, 108.091355) jatuh di dalam wilayah Dusun Cipicung berdasarkan batas BIG 2023.",
+        "foto": "",
+        "kontak": "",
+        "jam_operasional": "Buka setiap hari (akses jalan kaki / trekking)",
+        "sumber": "Google Maps, Profil Desa Muncang 2026 & Referensi GPS Lokal",
+        "status_data": "publik_tercatat",
+        "tanggal_survei": ""
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.091355,
+          -7.446289
         ]
       }
     }
