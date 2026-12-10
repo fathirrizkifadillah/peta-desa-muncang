@@ -33,15 +33,18 @@
     maskLayer: null,
     dusunGroup: null,
     dusunPolygonLayer: null,
+    dusunVeilLayer: null,
+    dusunFocusShadowLayer: null,
     dusunFocusLayer: null,
     dusunFocusRoadLayer: null,
     dusunFocusStrokeLayer: null,
-    dusunBlurVeilEl: null,
+    dusunLiftRafId: null,
     dusunFocusName: null,
     dusunLayersByName: new Map(),
     dusunLabelsByName: new Map(),
     dusunFeaturesByName: new Map(),
     selectedDusunName: null,
+    returnToDusunName: null,
     hoveredDusunName: null,
     riversLayer: null,
     riversData: null,
@@ -195,6 +198,10 @@
     zenPinsLabel: document.getElementById("zenPinsLabel"),
 
     detailSheet: document.getElementById("detailSheet"),
+    detailSheetBar: document.getElementById("detailSheetBar"),
+    detailBackBtn: document.getElementById("detailBackBtn"),
+    detailBackLabel: document.getElementById("detailBackLabel"),
+    detailBarCloseBtn: document.getElementById("detailBarCloseBtn"),
     detailContent: document.getElementById("detailContent"),
     atlasStamp: document.getElementById("atlasStamp"),
     stampArea: document.getElementById("stampArea"),
@@ -317,6 +324,10 @@
     map.getPane("boundaryPane").style.zIndex = 380;
     map.getPane("boundaryPane").style.pointerEvents = "none";
 
+    map.createPane("dusunShadowPane");
+    map.getPane("dusunShadowPane").style.zIndex = 381;
+    map.getPane("dusunShadowPane").style.pointerEvents = "none";
+
     map.createPane("dusunFocusPane");
     map.getPane("dusunFocusPane").style.zIndex = 382;
     map.getPane("dusunFocusPane").style.pointerEvents = "none";
@@ -368,12 +379,10 @@
       const z = map.getZoom();
       dom.atlasStage.classList.toggle("is-zoomed-out", z <= 14);
       updateLabelVisibility();
-      updateDusunBlurVeil();
       if (state.printMode) updatePrintScaleBar();
     };
     map.on("zoomend", syncZoomClass);
     map.on("moveend", () => {
-      updateDusunBlurVeil();
       if (state.printMode) updatePrintScaleBar();
     });
     syncZoomClass();
@@ -1076,112 +1085,89 @@
     return group;
   }
 
-  function clearDusunBlurVeil() {
-    if (state.dusunBlurVeilEl) {
-      state.dusunBlurVeilEl.remove();
-      state.dusunBlurVeilEl = null;
-    }
+  function getDusunVeilStyle() {
+    const isSat = state.activeBasemap === "satellite";
+    return {
+      stroke: false,
+      fill: true,
+      fillColor: isSat ? "#080D14" : "#0D1F33",
+      fillOpacity: isSat ? 0.48 : 0.34
+    };
   }
 
-  function updateDusunBlurVeil() {
-    const activeName = state.showDusun ? state.selectedDusunName : null;
-    if (!activeName || !state.map) {
-      clearDusunBlurVeil();
-      return;
-    }
-
-    const feature = state.dusunFeaturesByName.get(activeName);
+  function buildDusunVeilLayer(feature) {
     const geom = feature && feature.geometry;
-    const pane = state.map.getPane("dusunVeilPane");
-    if (!geom || !pane) {
-      clearDusunBlurVeil();
-      return;
-    }
-
+    if (!geom) return null;
     const rings = [];
     if (geom.type === "Polygon" && Array.isArray(geom.coordinates[0])) {
-      rings.push(geom.coordinates[0]);
+      rings.push(geom.coordinates[0].map(([lng, lat]) => [lat, lng]));
     } else if (geom.type === "MultiPolygon") {
       geom.coordinates.forEach((poly) => {
-        if (Array.isArray(poly[0])) rings.push(poly[0]);
+        if (Array.isArray(poly[0])) rings.push(poly[0].map(([lng, lat]) => [lat, lng]));
       });
     }
-    if (!rings.length) {
-      clearDusunBlurVeil();
-      return;
-    }
+    if (!rings.length) return null;
 
-    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-    const projectedRings = rings.map((ring) =>
-      ring.map(([lng, lat]) => {
-        const pt = state.map.latLngToLayerPoint([lat, lng]);
-        if (pt.x < minX) minX = pt.x;
-        if (pt.y < minY) minY = pt.y;
-        if (pt.x > maxX) maxX = pt.x;
-        if (pt.y > maxY) maxY = pt.y;
-        return pt;
-      })
-    );
+    const worldRing = [
+      [90, -180],
+      [90, 180],
+      [-90, 180],
+      [-90, -180]
+    ];
 
-    const pad = 2600;
-    const left = Math.floor(minX - pad);
-    const top = Math.floor(minY - pad);
-    const width = Math.ceil((maxX - minX) + pad * 2);
-    const height = Math.ceil((maxY - minY) + pad * 2);
-
-    const holeSubpaths = projectedRings.map((pts) => {
-      const cmds = pts.map((pt, i) => `${i === 0 ? "M" : "L"}${(pt.x - left).toFixed(1)} ${(pt.y - top).toFixed(1)}`);
-      return `${cmds.join(" ")} Z`;
-    }).join(" ");
-
-    const clipPathVal = `path(evenodd, "M0 0 H${width} V${height} H0 Z ${holeSubpaths}")`;
-
-    if (!state.dusunBlurVeilEl) {
-      const el = document.createElement("div");
-      el.className = "dusun-blur-veil";
-      pane.appendChild(el);
-      state.dusunBlurVeilEl = el;
-    }
-
-    state.dusunBlurVeilEl.style.left = `${left}px`;
-    state.dusunBlurVeilEl.style.top = `${top}px`;
-    state.dusunBlurVeilEl.style.width = `${width}px`;
-    state.dusunBlurVeilEl.style.height = `${height}px`;
-    state.dusunBlurVeilEl.style.clipPath = clipPathVal;
-    state.dusunBlurVeilEl.style.webkitClipPath = clipPathVal;
+    return L.polygon([worldRing, ...rings], {
+      pane: "dusunVeilPane",
+      interactive: false,
+      smoothFactor: 1.5,
+      ...getDusunVeilStyle()
+    });
   }
 
-  function syncDusunFocusLayer() {
-    const activeName = state.showDusun ? state.selectedDusunName : null;
-    dom.atlasStage.classList.toggle("has-dusun-focus", Boolean(activeName));
+  function buildDusunShadowLayer(feature) {
+    const group = L.layerGroup();
+    L.geoJSON(feature, {
+      pane: "dusunShadowPane",
+      interactive: false,
+      style: {
+        stroke: false,
+        fill: true,
+        fillColor: "#0D1F33",
+        fillOpacity: 0.16,
+        smoothFactor: 1.4,
+        className: "dusun-shadow-ambient"
+      }
+    }).addTo(group);
 
-    if (!activeName) {
-      if (state.dusunFocusLayer) {
-        state.map.removeLayer(state.dusunFocusLayer);
-        state.dusunFocusLayer = null;
+    L.geoJSON(feature, {
+      pane: "dusunShadowPane",
+      interactive: false,
+      style: {
+        stroke: false,
+        fill: true,
+        fillColor: "#0D1F33",
+        fillOpacity: 0.28,
+        smoothFactor: 1.4,
+        className: "dusun-shadow-contact"
       }
-      if (state.dusunFocusRoadLayer) {
-        state.map.removeLayer(state.dusunFocusRoadLayer);
-        state.dusunFocusRoadLayer = null;
-      }
-      if (state.dusunFocusStrokeLayer) {
-        state.map.removeLayer(state.dusunFocusStrokeLayer);
-        state.dusunFocusStrokeLayer = null;
-      }
-      clearDusunBlurVeil();
-      state.dusunFocusName = null;
-      return;
+    }).addTo(group);
+
+    return group;
+  }
+
+  function clearDusunFocusLayers() {
+    if (state.dusunLiftRafId) {
+      window.cancelAnimationFrame(state.dusunLiftRafId);
+      state.dusunLiftRafId = null;
     }
-
-    const focusStyles = getDusunFocusStyles(activeName);
-
-    if (state.dusunFocusLayer && state.dusunFocusStrokeLayer && state.dusunFocusName === activeName) {
-      state.dusunFocusLayer.setStyle(focusStyles.fill);
-      state.dusunFocusStrokeLayer.setStyle(focusStyles.stroke);
-      updateDusunBlurVeil();
-      return;
+    dom.atlasStage.classList.remove("is-dusun-lifted");
+    if (state.dusunVeilLayer) {
+      state.map.removeLayer(state.dusunVeilLayer);
+      state.dusunVeilLayer = null;
     }
-
+    if (state.dusunFocusShadowLayer) {
+      state.map.removeLayer(state.dusunFocusShadowLayer);
+      state.dusunFocusShadowLayer = null;
+    }
     if (state.dusunFocusLayer) {
       state.map.removeLayer(state.dusunFocusLayer);
       state.dusunFocusLayer = null;
@@ -1194,16 +1180,38 @@
       state.map.removeLayer(state.dusunFocusStrokeLayer);
       state.dusunFocusStrokeLayer = null;
     }
+    state.dusunFocusName = null;
+  }
 
-    const feature = state.dusunFeaturesByName.get(activeName);
-    if (!feature) {
-      clearDusunBlurVeil();
-      state.dusunFocusName = null;
+  function syncDusunFocusLayer() {
+    const activeName = state.showDusun ? state.selectedDusunName : null;
+    dom.atlasStage.classList.toggle("has-dusun-focus", Boolean(activeName));
+
+    if (!activeName) {
+      clearDusunFocusLayers();
       return;
     }
 
+    const focusStyles = getDusunFocusStyles(activeName);
+
+    if (state.dusunFocusLayer && state.dusunFocusStrokeLayer && state.dusunFocusName === activeName) {
+      state.dusunFocusLayer.setStyle(focusStyles.fill);
+      state.dusunFocusStrokeLayer.setStyle(focusStyles.stroke);
+      if (state.dusunVeilLayer) state.dusunVeilLayer.setStyle(getDusunVeilStyle());
+      return;
+    }
+
+    clearDusunFocusLayers();
+
+    const feature = state.dusunFeaturesByName.get(activeName);
+    if (!feature) return;
+
     state.dusunFocusName = activeName;
-    updateDusunBlurVeil();
+
+    const veil = buildDusunVeilLayer(feature);
+    if (veil) state.dusunVeilLayer = veil.addTo(state.map);
+
+    state.dusunFocusShadowLayer = buildDusunShadowLayer(feature).addTo(state.map);
 
     state.dusunFocusLayer = L.geoJSON(feature, {
       pane: "dusunFocusPane",
@@ -1211,7 +1219,7 @@
       style: {
         ...focusStyles.fill,
         smoothFactor: 1.2,
-        className: "dusun-focus-path dusun-focus-fill"
+        className: "dusun-focus-fill"
       }
     }).addTo(state.map);
 
@@ -1223,25 +1231,33 @@
       style: {
         ...focusStyles.stroke,
         smoothFactor: 1.2,
-        className: "dusun-focus-path dusun-focus-stroke"
+        className: "dusun-focus-stroke"
       }
     }).addTo(state.map);
 
-    const markLifted = (layer) => {
-      if (!layer) return;
-      if (layer._path) {
-        layer._path.getBoundingClientRect();
-        layer._path.classList.add("is-lifted");
-      } else if (typeof layer.eachLayer === "function") {
-        layer.eachLayer(markLifted);
-      }
-    };
-
-    window.requestAnimationFrame(() => {
-      markLifted(state.dusunFocusLayer);
-      markLifted(state.dusunFocusRoadLayer);
-      markLifted(state.dusunFocusStrokeLayer);
+    // Trigger compositor-only single-pane lift on next painted frame (zero forced reflow)
+    state.dusunLiftRafId = window.requestAnimationFrame(() => {
+      state.dusunLiftRafId = window.requestAnimationFrame(() => {
+        state.dusunLiftRafId = null;
+        if (state.dusunFocusName === activeName) {
+          dom.atlasStage.classList.add("is-dusun-lifted");
+        }
+      });
     });
+  }
+
+  function setHoveredDusun(nextName) {
+    const prevName = state.hoveredDusunName;
+    if (prevName === nextName) return;
+    state.hoveredDusunName = nextName;
+    if (prevName) {
+      const prevLayer = state.dusunLayersByName.get(prevName);
+      if (prevLayer) prevLayer.setStyle(getDusunStyle(prevName));
+    }
+    if (nextName) {
+      const nextLayer = state.dusunLayersByName.get(nextName);
+      if (nextLayer) nextLayer.setStyle(getDusunStyle(nextName));
+    }
   }
 
   function getDusunStyle(name) {
@@ -1380,14 +1396,12 @@
 
         layer.on("mouseover", () => {
           if (state.measureMode || state.suggestMode) return;
-          state.hoveredDusunName = name;
-          refreshDusunStyles();
+          setHoveredDusun(name);
         });
 
         layer.on("mouseout", () => {
           if (state.hoveredDusunName === name) {
-            state.hoveredDusunName = null;
-            refreshDusunStyles();
+            setHoveredDusun(null);
           }
         });
 
@@ -1523,12 +1537,6 @@
           <h2 class="dusun-hero-title">${escapeHtml(name)}</h2>
           <p class="dusun-hero-sub">${escapeHtml(kawilStr)}</p>
         </div>
-        <button type="button" class="detail-close-fab" id="closeDetailBtn" aria-label="Tutup profil dusun">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
       </div>
 
       <dl class="dusun-metrics-grid is-six">
@@ -1581,7 +1589,6 @@
       </div>
     `;
 
-    document.getElementById("closeDetailBtn")?.addEventListener("click", () => closeDetail({ resetView: true }));
     document.getElementById("dusunSuggestBtn")?.addEventListener("click", () => {
       const center = layer.getBounds().getCenter();
       startSuggestMode({ initialLatLng: center, suggestedDusun: name });
@@ -1593,9 +1600,28 @@
           state.showPins = true;
           syncAll();
         }
-        selectLocation(locId, { panToMarker: true });
+        selectLocation(locId, { panToMarker: true, fromDusun: name });
       });
     });
+  }
+
+  function updateDetailSheetBar() {
+    if (!dom.detailSheet || !dom.detailBackBtn || !dom.detailBackLabel) return;
+    if (state.selectedDusunName) {
+      dom.detailSheet.classList.add("is-dusun-view");
+      dom.detailBackLabel.textContent = "Kembali ke Peta";
+      dom.detailBackBtn.setAttribute("aria-label", "Kembali ke tampilan peta desa");
+      return;
+    }
+
+    dom.detailSheet.classList.remove("is-dusun-view");
+    if (state.returnToDusunName) {
+      dom.detailBackLabel.textContent = `Kembali ke ${state.returnToDusunName}`;
+      dom.detailBackBtn.setAttribute("aria-label", `Kembali ke ${state.returnToDusunName}`);
+    } else {
+      dom.detailBackLabel.textContent = "Kembali ke Peta";
+      dom.detailBackBtn.setAttribute("aria-label", "Kembali ke tampilan peta");
+    }
   }
 
   function selectDusun(name) {
@@ -1606,6 +1632,7 @@
     if (state.measureMode) stopMeasurement();
     clearNearestLine();
     state.selectedId = null;
+    state.returnToDusunName = null;
     state.selectedDusunName = name;
     syncUrlLocationParam(null);
     setOpenPanel(null);
@@ -1613,6 +1640,8 @@
     refreshDusunStyles();
     refreshMarkerStyles();
     renderDusunCard(name);
+    updateDetailSheetBar();
+    dom.detailContent.scrollTop = 0;
 
     dom.detailSheet.hidden = false;
     dom.atlasStamp.hidden = true;
@@ -2849,12 +2878,6 @@
     dom.detailContent.innerHTML = `
       <div class="detail-hero${hasPhoto ? " has-photo" : ""}" id="detailHeroBox">
         ${heroMedia}
-        <button type="button" class="detail-close-fab" id="closeDetailBtn" aria-label="Tutup detail lokasi">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
       </div>
 
       <div class="detail-body">
@@ -2920,17 +2943,14 @@
     const heroBox = document.getElementById("detailHeroBox");
     if (imgEl && heroBox) {
       imgEl.addEventListener("error", () => {
-        const closeBtn = document.getElementById("closeDetailBtn");
         heroBox.classList.remove("has-photo");
         heroBox.innerHTML = buildScenePlaceholder(loc);
-        if (closeBtn) heroBox.appendChild(closeBtn);
       });
       imgEl.addEventListener("click", () => {
         openPhotoLightbox(loc.foto, `${loc.nama} — ${loc.dusun}`);
       });
     }
 
-    document.getElementById("closeDetailBtn")?.addEventListener("click", () => closeDetail({ resetView: true }));
     document.getElementById("shareLocationBtn")?.addEventListener("click", () => shareLocation(loc));
     document.getElementById("copyCoordBtn")?.addEventListener("click", () => copyCoordinates(coordStr));
     document.getElementById("reportCorrectionBtn")?.addEventListener("click", () => openSuggestModal(loc));
@@ -3025,12 +3045,16 @@
     if (state.zenMode) setZenMode(false);
     if (state.measureMode) stopMeasurement();
     clearNearestLine();
+    const prevDusun = options.fromDusun || state.selectedDusunName || null;
     state.selectedDusunName = null;
+    state.returnToDusunName = prevDusun;
     state.selectedId = id;
     setOpenPanel(null);
     refreshDusunStyles();
     refreshMarkerStyles();
     renderDetailCard(loc);
+    updateDetailSheetBar();
+    dom.detailContent.scrollTop = 0;
     syncUrlLocationParam(id);
 
     dom.detailSheet.hidden = false;
@@ -3046,18 +3070,20 @@
   }
 
   function closeDetail(options = {}) {
-    const wasDusunSelected = Boolean(state.selectedDusunName);
+    const hadDusunContext = Boolean(state.selectedDusunName || state.returnToDusunName);
     state.selectedId = null;
     state.selectedDusunName = null;
+    state.returnToDusunName = null;
     clearNearestLine();
     dom.detailSheet.hidden = true;
+    dom.detailSheet.classList.remove("is-dusun-view");
     dom.atlasStamp.hidden = false;
     syncUrlLocationParam(null);
     refreshDusunStyles();
     refreshMarkerStyles();
     renderThematicLegend();
     renderDirectory(getFilteredLocations());
-    if (options.resetView && wasDusunSelected) {
+    if (options.resetView && hadDusunContext) {
       fitToBoundary(true);
     }
   }
@@ -3458,6 +3484,20 @@
     });
     dom.photoLightboxBackdrop.addEventListener("click", (e) => {
       if (e.target === dom.photoLightboxBackdrop) dom.photoLightboxBackdrop.hidden = true;
+    });
+
+    // Fixed Detail Sheet Top Navigation Bar (Back & Close)
+    dom.detailBackBtn?.addEventListener("click", () => {
+      if (state.selectedId && state.returnToDusunName) {
+        const targetDusun = state.returnToDusunName;
+        state.returnToDusunName = null;
+        selectDusun(targetDusun);
+      } else {
+        closeDetail({ resetView: true });
+      }
+    });
+    dom.detailBarCloseBtn?.addEventListener("click", () => {
+      closeDetail({ resetView: true });
     });
 
     // Keyboard shortcuts (Escape closes active overlays; H toggles Clean Mode)

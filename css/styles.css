@@ -918,9 +918,84 @@ a:focus-visible,
 
 .sheet-drag-bar {
   display: none;
+  flex: 0 0 auto;
+}
+
+/* Fixed non-scrolling navigation header bar for Dusun & Location cards */
+.detail-sheet-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 6px 4px 8px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  color: var(--ink);
+  z-index: 5;
+}
+
+.detail-sheet.is-dusun-view .detail-sheet-bar {
+  background: var(--brand);
+  border-bottom-color: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.detail-bar-back {
+  min-height: 44px;
+  max-width: calc(100% - 52px);
+  padding: 0 10px 0 8px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  text-align: left;
+  transition: background-color 140ms ease-out;
+}
+
+.detail-bar-back span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.detail-bar-back:hover {
+  background: var(--surface-muted);
+}
+
+.detail-sheet.is-dusun-view .detail-bar-back:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.detail-bar-close {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: inherit;
+  display: grid;
+  place-items: center;
+  transition: background-color 140ms ease-out;
+}
+
+.detail-bar-close:hover {
+  background: var(--surface-muted);
+}
+
+.detail-sheet.is-dusun-view .detail-bar-close:hover {
+  background: rgba(255, 255, 255, 0.12);
 }
 
 .detail-sheet-inner {
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
@@ -1317,7 +1392,7 @@ a:focus-visible,
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 18px 54px 16px 16px;
+  padding: 14px 16px 16px;
   background: var(--brand);
   color: #ffffff;
 }
@@ -1748,6 +1823,7 @@ a:focus-visible,
     display: flex;
     justify-content: center;
     padding: 8px 0 4px;
+    background: var(--surface);
   }
 
   .sheet-drag-bar span {
@@ -1755,6 +1831,14 @@ a:focus-visible,
     height: 4px;
     border-radius: 999px;
     background: var(--border-strong);
+  }
+
+  .detail-sheet.is-dusun-view .sheet-drag-bar {
+    background: var(--brand);
+  }
+
+  .detail-sheet.is-dusun-view .sheet-drag-bar span {
+    background: rgba(255, 255, 255, 0.34);
   }
 
   .detail-hero {
@@ -3414,84 +3498,71 @@ a:focus-visible,
 }
 
 /* ==========================================================================
-   Dusun Spotlight Lift & Neighbor Blur (Depth-of-Field Focus Mode)
-   Interior OSM roads, buildings, terrain & rivers stay 100% razor-sharp
-   through an inverted cutout blur veil; lifted fill uses multiply blend on
-   light basemaps so rich color never hides roads or buildings underneath.
+   Dusun Spotlight Lift & Dimmed Surroundings (Zero-Filter 60fps Mode)
+   Per fixing-motion-performance: zero backdrop-filter blur, zero SVG
+   drop-shadow, zero permanent will-change. Pure compositor transform/opacity
+   plus flat vector shadow polygons for crisp 60fps performance on mobile.
    ========================================================================== */
 
 .leaflet-dusun-pane,
 .leaflet-boundary-pane {
-  transition: filter 260ms var(--ease-out), opacity 260ms var(--ease-out);
-}
-
-.dusun-blur-veil {
-  position: absolute;
-  pointer-events: none;
-  background: rgba(234, 231, 223, 0.22);
-  -webkit-backdrop-filter: blur(4px) saturate(0.72);
-  backdrop-filter: blur(4px) saturate(0.72);
-}
-
-.atlas-stage.is-satellite .dusun-blur-veil {
-  background: rgba(11, 17, 23, 0.32);
-  -webkit-backdrop-filter: blur(4px) saturate(0.75);
-  backdrop-filter: blur(4px) saturate(0.75);
+  transition: opacity 200ms var(--ease-out);
 }
 
 .atlas-stage.has-dusun-focus .leaflet-dusun-pane {
-  filter: blur(3px) saturate(0.65);
-  opacity: 0.62;
+  opacity: 0.72;
 }
 
 .atlas-stage.has-dusun-focus .leaflet-boundary-pane {
-  filter: blur(2px);
-  opacity: 0.45;
+  opacity: 0.4;
 }
 
 .atlas-stage.has-dusun-focus .dusun-label-text.is-dimmed {
-  filter: blur(1.8px);
-  opacity: 0.36 !important;
+  opacity: 0.34 !important;
 }
 
 .atlas-stage.has-dusun-focus .pin-anchor.is-outside-dusun {
-  filter: blur(1.6px);
   opacity: 0.28 !important;
 }
 
 .atlas-stage.has-dusun-focus .pin-anchor.is-outside-dusun:hover {
-  filter: none;
   opacity: 0.92 !important;
 }
 
-/* 100% Solid Lifted Dusun Piece + Clipped Roads & River drawn cleanly on top */
-.dusun-focus-path {
-  transform: translateY(0);
-  transition:
-    transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
-    filter 340ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform, filter;
+/* Single-pane compositor lift (zero per-path reflow, 100% lockstep roads/fill/stroke) */
+.leaflet-dusunFocus-pane,
+.leaflet-dusunFocusStroke-pane {
+  transform: translate3d(0, 0, 0);
+  transition: transform 280ms var(--ease-out);
 }
 
-.dusun-focus-fill {
-  filter: drop-shadow(0 2px 4px rgba(13, 31, 51, 0.16));
+.atlas-stage.is-dusun-lifted .leaflet-dusunFocus-pane,
+.atlas-stage.is-dusun-lifted .leaflet-dusunFocusStroke-pane {
+  transform: translate3d(0, -9px, 0);
 }
 
-.dusun-focus-fill.is-lifted {
-  transform: translateY(-9px);
-  filter:
-    drop-shadow(0 16px 22px rgba(13, 31, 51, 0.44))
-    drop-shadow(0 5px 9px rgba(13, 31, 51, 0.26));
+/* Pure vector 3D cast shadows (zero filter: drop-shadow repaint lag) */
+.dusun-shadow-ambient {
+  transform: translate3d(0, 0, 0);
+  transition: transform 280ms var(--ease-out);
 }
 
-.dusun-focus-overlay.is-lifted,
-.dusun-focus-stroke.is-lifted {
-  transform: translateY(-9px);
+.dusun-shadow-contact {
+  transform: translate3d(0, 0, 0);
+  transition: transform 280ms var(--ease-out);
 }
 
-.atlas-stage.has-dusun-focus .dusun-label-text.is-selected {
+.atlas-stage.is-dusun-lifted .dusun-shadow-ambient {
+  transform: translate3d(4px, 9px, 0);
+}
+
+.atlas-stage.is-dusun-lifted .dusun-shadow-contact {
+  transform: translate3d(2px, 4px, 0);
+}
+
+.atlas-stage.is-dusun-lifted .dusun-label-text.is-selected {
   transform: translate(-50%, calc(-50% - 9px)) scale(1.06);
-  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms var(--ease-out);
+  transition: transform 280ms var(--ease-out), opacity 160ms var(--ease-out);
 }
 
 @media (prefers-reduced-motion: reduce) {
