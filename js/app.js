@@ -198,6 +198,7 @@
     zenPinsLabel: document.getElementById("zenPinsLabel"),
 
     detailSheet: document.getElementById("detailSheet"),
+    sheetExpandBtn: document.getElementById("sheetExpandBtn"),
     detailSheetBar: document.getElementById("detailSheetBar"),
     detailBackBtn: document.getElementById("detailBackBtn"),
     detailBackLabel: document.getElementById("detailBackLabel"),
@@ -296,6 +297,8 @@
       zoom: CFG.map.defaultZoom,
       minZoom: CFG.map.minZoom,
       maxZoom: CFG.map.maxZoom,
+      zoomSnap: 0.25,
+      zoomDelta: 0.5,
       zoomControl: false,
       maxBoundsViscosity: 0.75,
       fadeAnimation: true,
@@ -1624,6 +1627,41 @@
     }
   }
 
+  function setSheetExpanded(expanded) {
+    if (!dom.detailSheet) return;
+    const isExp = Boolean(expanded) && isMobile();
+    dom.detailSheet.classList.toggle("is-expanded", isExp);
+    if (dom.sheetExpandBtn) {
+      dom.sheetExpandBtn.setAttribute("aria-expanded", String(isExp));
+    }
+  }
+
+  function getMobilePeekSheetHeight() {
+    return Math.round(window.innerHeight * 0.46);
+  }
+
+  function flyToLocationWithSheetOffset(loc) {
+    if (!state.map || !loc) return;
+    const targetZoom = Math.max(state.map.getZoom(), isMobile() ? 16 : 16.25);
+    const pinPt = state.map.project([loc.lat, loc.lng], targetZoom);
+    let shiftedPt = pinPt;
+
+    if (isMobile()) {
+      const sheetH = getMobilePeekSheetHeight();
+      const topHudH = 66;
+      const offsetY = Math.round((sheetH - topHudH) / 2);
+      shiftedPt = L.point(pinPt.x, pinPt.y + offsetY);
+    } else {
+      // Desktop left detail sheet occupies ~370px; center pin in open right canvas
+      shiftedPt = L.point(pinPt.x - 185, pinPt.y);
+    }
+
+    const targetCenter = state.map.unproject(shiftedPt, targetZoom);
+    state.map.flyTo(targetCenter, targetZoom, {
+      duration: prefersReducedMotion() ? 0 : 0.45
+    });
+  }
+
   function selectDusun(name) {
     const layer = state.dusunLayersByName.get(name);
     if (!layer) return;
@@ -1641,6 +1679,7 @@
     refreshMarkerStyles();
     renderDusunCard(name);
     updateDetailSheetBar();
+    setSheetExpanded(false);
     dom.detailContent.scrollTop = 0;
 
     dom.detailSheet.hidden = false;
@@ -1651,14 +1690,14 @@
     if (bounds && bounds.isValid()) {
       const fitOpts = isMobile()
         ? {
-            paddingTopLeft: [24, 76],
-            paddingBottomRight: [24, Math.min(Math.round(window.innerHeight * 0.56), 460)],
-            maxZoom: 15,
+            paddingTopLeft: [18, 74],
+            paddingBottomRight: [18, getMobilePeekSheetHeight() + 20],
+            maxZoom: 15.5,
             animate: !prefersReducedMotion()
           }
         : {
-            paddingTopLeft: [400, 76],
-            paddingBottomRight: [64, 64],
+            paddingTopLeft: [396, 72],
+            paddingBottomRight: [56, 56],
             maxZoom: 16,
             animate: !prefersReducedMotion()
           };
@@ -1668,10 +1707,19 @@
 
   function fitToBoundary(animate = true) {
     if (!state.boundaryBounds || !state.boundaryBounds.isValid()) return;
-    const pad = state.printMode
-      ? [20, 20]
-      : (isMobile() ? [28, 76] : [56, 56]);
-    state.map.fitBounds(state.boundaryBounds, { padding: pad, animate });
+    if (state.printMode) {
+      state.map.fitBounds(state.boundaryBounds, { padding: [20, 20], animate });
+      return;
+    }
+    if (isMobile()) {
+      state.map.fitBounds(state.boundaryBounds, {
+        paddingTopLeft: [16, 72],
+        paddingBottomRight: [16, 78],
+        animate
+      });
+      return;
+    }
+    state.map.fitBounds(state.boundaryBounds, { padding: [52, 52], animate });
   }
 
   /* ========================================================================
@@ -2841,9 +2889,12 @@
         : "Titik Estimasi Pra-KKN";
 
     const hasPhoto = Boolean(loc.foto);
-    const heroMedia = hasPhoto
-      ? `<img src="${escapeHtml(loc.foto)}" alt="Foto ${escapeHtml(loc.nama)}" loading="lazy" id="detailPhotoImg"><span class="detail-photo-zoom-hint">Perbesar foto</span>`
-      : buildScenePlaceholder(loc);
+    const heroHtml = hasPhoto
+      ? `<div class="detail-hero has-photo" id="detailHeroBox">
+          <img src="${escapeHtml(loc.foto)}" alt="Foto ${escapeHtml(loc.nama)}" loading="lazy" id="detailPhotoImg">
+          <span class="detail-photo-zoom-hint">Perbesar foto</span>
+        </div>`
+      : "";
 
     const metaRows = [
       { label: "Kampung", value: loc.dusun },
@@ -2876,9 +2927,7 @@
       : "";
 
     dom.detailContent.innerHTML = `
-      <div class="detail-hero${hasPhoto ? " has-photo" : ""}" id="detailHeroBox">
-        ${heroMedia}
-      </div>
+      ${heroHtml}
 
       <div class="detail-body">
         <div class="detail-kicker-line">
@@ -2943,8 +2992,7 @@
     const heroBox = document.getElementById("detailHeroBox");
     if (imgEl && heroBox) {
       imgEl.addEventListener("error", () => {
-        heroBox.classList.remove("has-photo");
-        heroBox.innerHTML = buildScenePlaceholder(loc);
+        heroBox.remove();
       });
       imgEl.addEventListener("click", () => {
         openPhotoLightbox(loc.foto, `${loc.nama} — ${loc.dusun}`);
@@ -3054,6 +3102,7 @@
     refreshMarkerStyles();
     renderDetailCard(loc);
     updateDetailSheetBar();
+    setSheetExpanded(false);
     dom.detailContent.scrollTop = 0;
     syncUrlLocationParam(id);
 
@@ -3062,10 +3111,7 @@
     dom.thematicLegend.hidden = true;
 
     if (options.panToMarker) {
-      const targetZoom = Math.max(state.map.getZoom(), 16);
-      state.map.flyTo([loc.lat, loc.lng], targetZoom, {
-        duration: prefersReducedMotion() ? 0 : 0.45
-      });
+      flyToLocationWithSheetOffset(loc);
     }
   }
 
@@ -3075,6 +3121,7 @@
     state.selectedDusunName = null;
     state.returnToDusunName = null;
     clearNearestLine();
+    setSheetExpanded(false);
     dom.detailSheet.hidden = true;
     dom.detailSheet.classList.remove("is-dusun-view");
     dom.atlasStamp.hidden = false;
@@ -3498,6 +3545,31 @@
     });
     dom.detailBarCloseBtn?.addEventListener("click", () => {
       closeDetail({ resetView: true });
+    });
+
+    // Mobile Bottom Sheet Tap & Touch-Swipe Expand/Collapse (46dvh <-> 82dvh)
+    dom.sheetExpandBtn?.addEventListener("click", () => {
+      setSheetExpanded(!dom.detailSheet.classList.contains("is-expanded"));
+    });
+
+    let sheetTouchStartY = null;
+    const handleSheetTouchStart = (e) => {
+      if (!isMobile() || !e.touches || e.touches.length !== 1) return;
+      sheetTouchStartY = e.touches[0].clientY;
+    };
+    const handleSheetTouchEnd = (e) => {
+      if (!isMobile() || sheetTouchStartY == null || !e.changedTouches || !e.changedTouches.length) return;
+      const dy = e.changedTouches[0].clientY - sheetTouchStartY;
+      sheetTouchStartY = null;
+      if (dy < -28) setSheetExpanded(true);
+      else if (dy > 28) {
+        if (dom.detailSheet.classList.contains("is-expanded")) setSheetExpanded(false);
+        else closeDetail({ resetView: true });
+      }
+    };
+    [dom.sheetExpandBtn, dom.detailSheetBar].forEach((el) => {
+      el?.addEventListener("touchstart", handleSheetTouchStart, { passive: true });
+      el?.addEventListener("touchend", handleSheetTouchEnd, { passive: true });
     });
 
     // Keyboard shortcuts (Escape closes active overlays; H toggles Clean Mode)

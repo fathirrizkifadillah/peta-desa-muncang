@@ -5,36 +5,36 @@
    ========================================================================== */
 
 :root {
-  --canvas-light: #eae7df;
-  --canvas-dark: #131a22;
+  --canvas-light: #eceae3;
+  --canvas-dark: #111820;
   --surface: #ffffff;
-  --surface-muted: #f3f2ee;
-  --ink: #142b44;
-  --ink-secondary: #44586e;
-  --ink-muted: #5d7085;
-  --border: rgba(20, 43, 68, 0.14);
-  --border-strong: rgba(20, 43, 68, 0.24);
+  --surface-muted: #f6f5f1;
+  --ink: #112236;
+  --ink-secondary: #43566b;
+  --ink-muted: #617488;
+  --border: rgba(17, 34, 54, 0.13);
+  --border-strong: rgba(17, 34, 54, 0.24);
 
-  --brand: #142b44;
-  --brand-hover: #0d1f33;
-  --accent: #c86d14;
-  --accent-wash: #fdf2e6;
-  --accent-ink: #8f4a07;
+  --brand: #112236;
+  --brand-hover: #0a1726;
+  --accent: #c25e0a;
+  --accent-wash: #fcf2e8;
+  --accent-ink: #8a3f04;
 
   --verified-bg: #e7f3f8;
   --verified-ink: #0f4c6e;
-  --pending-bg: #fdf2e6;
-  --pending-ink: #8f4a07;
+  --pending-bg: #fcf2e8;
+  --pending-ink: #8a3f04;
   --danger: #b82534;
   --danger-bg: #fdf0f1;
 
-  --shadow-float: 0 6px 20px rgba(20, 43, 68, 0.12), 0 1px 2px rgba(20, 43, 68, 0.08);
-  --shadow-sm: 0 3px 10px rgba(20, 43, 68, 0.1), 0 1px 2px rgba(20, 43, 68, 0.06);
-  --shadow-modal: 0 18px 44px rgba(13, 31, 51, 0.24);
+  --shadow-float: 0 4px 16px rgba(17, 34, 54, 0.09), 0 1px 2px rgba(17, 34, 54, 0.06);
+  --shadow-sm: 0 2px 8px rgba(17, 34, 54, 0.08), 0 1px 2px rgba(17, 34, 54, 0.05);
+  --shadow-modal: 0 14px 36px rgba(10, 23, 38, 0.18), 0 1px 3px rgba(10, 23, 38, 0.08);
 
-  --r-sm: 10px;
-  --r-md: 14px;
-  --r-lg: 18px;
+  --r-sm: 8px;
+  --r-md: 11px;
+  --r-lg: 14px;
   --r-pill: 999px;
 
   --z-map: 1;
@@ -240,7 +240,8 @@ a:focus-visible,
   display: flex;
   align-items: center;
   gap: 2px;
-  padding: 4px;
+  height: 50px;
+  padding: 3px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--r-md);
@@ -254,9 +255,9 @@ a:focus-visible,
 
 .icon-action-btn {
   position: relative;
-  flex: 0 0 44px;
-  width: 44px;
-  height: 44px;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
   border: 0;
   border-radius: var(--r-sm);
   background: transparent;
@@ -346,8 +347,8 @@ a:focus-visible,
 
 .count-btn {
   flex: 0 0 auto;
-  min-width: 44px;
-  height: 44px;
+  min-width: 42px;
+  height: 42px;
   padding: 0 11px;
   border: 0;
   border-radius: var(--r-sm);
@@ -718,19 +719,26 @@ a:focus-visible,
 }
 
 .zen-toggle-btn {
-  min-height: 44px;
-  padding: 0 13px;
+  height: 50px;
+  padding: 0 14px;
   border: 1px solid var(--border);
-  border-radius: var(--r-pill);
+  border-radius: var(--r-md);
   background: var(--surface);
   color: var(--ink);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-float);
   font-size: 12.5px;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  transition: background-color 140ms ease-out, color 140ms ease-out;
+  transition: background-color 140ms ease-out, color 140ms ease-out, transform 120ms ease-out;
+}
+
+.zen-toggle-btn:active,
+.btn-primary:active,
+.btn-outline:active,
+.btn-whatsapp:active {
+  transform: scale(0.98);
 }
 
 .zen-toggle-btn:hover {
@@ -759,7 +767,7 @@ a:focus-visible,
   min-height: 40px;
   padding: 0 12px;
   border: 1px solid var(--border);
-  border-radius: var(--r-pill);
+  border-radius: var(--r-md);
   background: var(--surface);
   color: var(--ink);
   box-shadow: var(--shadow-sm);
@@ -778,15 +786,16 @@ a:focus-visible,
 .atlas-stamp {
   position: absolute;
   left: 14px;
-  bottom: 16px;
+  bottom: 24px;
   z-index: var(--z-hud);
+  height: 46px;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 7px 12px;
+  padding: 0 13px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--r-pill);
+  border-radius: var(--r-md);
   box-shadow: var(--shadow-sm);
   font-size: 12px;
 }
@@ -812,7 +821,7 @@ a:focus-visible,
 .stamp-info-btn {
   border: 0;
   background: transparent;
-  padding: 2px 2px;
+  padding: 4px 2px;
   font-size: 12px;
   font-weight: 700;
   color: var(--accent-ink);
@@ -833,7 +842,9 @@ a:focus-visible,
 }
 
 .basemap-pill {
+  height: 46px;
   display: inline-flex;
+  align-items: center;
   padding: 3px;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -842,10 +853,10 @@ a:focus-visible,
 }
 
 .basemap-seg {
-  min-height: 38px;
+  height: 38px;
   padding: 0 11px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--r-sm);
   background: transparent;
   color: var(--ink-secondary);
   font-size: 12.5px;
@@ -858,7 +869,9 @@ a:focus-visible,
 }
 
 .mini-tool-bar {
+  height: 46px;
   display: inline-flex;
+  align-items: center;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--r-md);
@@ -1398,15 +1411,11 @@ a:focus-visible,
 }
 
 .dusun-silhouette-box {
-  flex: 0 0 64px;
-  width: 64px;
-  height: 64px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  flex: 0 0 54px;
+  width: 54px;
+  height: 54px;
   display: grid;
   place-items: center;
-  padding: 6px;
 }
 
 .dusun-hero-text {
@@ -1744,8 +1753,20 @@ a:focus-visible,
   .top-left-hud {
     top: max(10px, env(safe-area-inset-top));
     left: 12px;
-    width: calc(100% - 76px);
-    max-width: calc(100% - 76px);
+    width: calc(100% - 82px);
+    max-width: calc(100% - 82px);
+  }
+
+  .command-bar {
+    height: 50px;
+    padding: 3px;
+  }
+
+  .icon-action-btn,
+  .command-input,
+  .count-btn {
+    height: 42px;
+    min-width: 42px;
   }
 
   .top-right-zen {
@@ -1754,6 +1775,7 @@ a:focus-visible,
   }
 
   .zen-toggle-btn {
+    height: 50px;
     padding: 0 12px;
   }
 
@@ -1763,7 +1785,7 @@ a:focus-visible,
   }
 
   .zen-toggle-btn:not(.is-active) {
-    width: 44px;
+    width: 50px;
     padding: 0;
     justify-content: center;
   }
@@ -1774,7 +1796,8 @@ a:focus-visible,
 
   .atlas-stamp {
     left: 12px;
-    bottom: calc(26px + env(safe-area-inset-bottom));
+    bottom: calc(22px + env(safe-area-inset-bottom));
+    height: 46px;
     padding: 0;
     border-radius: var(--r-md);
   }
@@ -1786,8 +1809,8 @@ a:focus-visible,
   }
 
   .stamp-info-btn {
-    min-width: 44px;
-    min-height: 44px;
+    min-width: 54px;
+    height: 44px;
     padding: 0 12px;
     display: grid;
     place-items: center;
@@ -1797,37 +1820,60 @@ a:focus-visible,
 
   .controls-dock {
     right: 12px;
-    bottom: calc(26px + env(safe-area-inset-bottom));
+    bottom: calc(22px + env(safe-area-inset-bottom));
+    gap: 6px;
+  }
+
+  .basemap-pill {
+    height: 46px;
   }
 
   .basemap-seg {
-    min-height: 44px;
+    height: 38px;
     padding: 0 10px;
+    font-size: 12px;
   }
 
+  .mini-tool-bar {
+    height: 46px;
+  }
+
+  /* Native Maps Half-Height Peek Bottom Sheet (46dvh) with Expand (82dvh) */
   .detail-sheet {
     left: 0;
     right: 0;
     bottom: 0;
     width: 100%;
     max-width: 100%;
-    max-height: 82dvh;
-    border-radius: 20px 20px 0 0;
+    height: 46dvh;
+    max-height: 46dvh;
+    border-radius: 16px 16px 0 0;
     border-left: 0;
     border-right: 0;
     border-bottom: 0;
     padding-bottom: env(safe-area-inset-bottom);
+    transition: height 240ms var(--ease-out), max-height 240ms var(--ease-out);
+  }
+
+  .detail-sheet.is-expanded {
+    height: 82dvh;
+    max-height: 82dvh;
   }
 
   .sheet-drag-bar {
+    width: 100%;
+    min-height: 24px;
+    border: 0;
     display: flex;
+    align-items: center;
     justify-content: center;
     padding: 8px 0 4px;
     background: var(--surface);
+    cursor: pointer;
   }
 
   .sheet-drag-bar span {
-    width: 36px;
+    width: 38px;
     height: 4px;
     border-radius: 999px;
     background: var(--border-strong);
@@ -1838,11 +1884,11 @@ a:focus-visible,
   }
 
   .detail-sheet.is-dusun-view .sheet-drag-bar span {
-    background: rgba(255, 255, 255, 0.34);
+    background: rgba(255, 255, 255, 0.36);
   }
 
   .detail-hero {
-    aspect-ratio: 16 / 8;
+    aspect-ratio: 16 / 9;
   }
 
   .detail-actions {
@@ -3481,10 +3527,29 @@ a:focus-visible,
 
 @media (max-width: 680px) {
   .thematic-opt,
-  .nearest-chip,
-  .dossier-tab {
+  .nearest-chip {
     min-height: 44px;
     padding: 8px 10px;
+    font-size: 12px;
+  }
+
+  .dossier-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 8px 12px;
+  }
+
+  .dossier-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .dossier-tab {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    min-height: 40px;
+    padding: 6px 11px;
     font-size: 12px;
   }
 
@@ -3493,7 +3558,8 @@ a:focus-visible,
   }
 
   .info-modal-footer {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 10px 12px;
   }
 }
 
