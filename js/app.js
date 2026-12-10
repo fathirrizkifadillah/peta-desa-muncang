@@ -33,6 +33,8 @@
     maskLayer: null,
     dusunGroup: null,
     dusunPolygonLayer: null,
+    dusunFocusLayer: null,
+    dusunFocusName: null,
     dusunLayersByName: new Map(),
     dusunLabelsByName: new Map(),
     dusunFeaturesByName: new Map(),
@@ -306,6 +308,10 @@
     map.getPane("boundaryPane").style.zIndex = 380;
     map.getPane("boundaryPane").style.pointerEvents = "none";
 
+    map.createPane("dusunFocusPane");
+    map.getPane("dusunFocusPane").style.zIndex = 382;
+    map.getPane("dusunFocusPane").style.pointerEvents = "none";
+
     map.createPane("vectorPane");
     map.getPane("vectorPane").style.zIndex = 385;
     map.getPane("vectorPane").style.pointerEvents = "none";
@@ -342,7 +348,7 @@
         return;
       }
       if (state.openPanel) setOpenPanel(null);
-      if (state.selectedDusunName) closeDetail();
+      if (state.selectedDusunName) closeDetail({ resetView: true });
     });
 
     const syncZoomClass = () => {
@@ -865,11 +871,8 @@
     return `<svg width="52" height="52" viewBox="0 0 60 60" fill="none" aria-hidden="true"><polygon points="${pts}" fill="rgba(242,175,74,0.28)" stroke="#F2AF4A" stroke-width="2.4" stroke-linejoin="round"/></svg>`;
   }
 
-  function getDusunStyle(name) {
+  function getDusunFocusStyle(name) {
     const isSat = state.activeBasemap === "satellite";
-    const isSelected = state.selectedDusunName === name;
-    const isHovered = state.hoveredDusunName === name;
-    const hasSelection = Boolean(state.selectedDusunName);
     const isThematic = state.thematicMode !== "none";
 
     if (isThematic) {
@@ -877,17 +880,104 @@
       const domain = getThematicDomain(state.thematicMode);
       const val = getDusunThematicValue(name, state.thematicMode);
       const fillCol = getChoroplethColor(val, modeObj, domain);
+      return {
+        color: "#FFFFFF",
+        weight: 2.8,
+        dashArray: null,
+        opacity: 1,
+        fillColor: fillCol,
+        fillOpacity: isSat ? 0.78 : 0.88
+      };
+    }
 
-      if (isSelected) {
-        return {
-          color: isSat ? "#F2AF4A" : "#C86D14",
-          weight: 3,
-          dashArray: null,
-          opacity: 1,
-          fillColor: fillCol,
-          fillOpacity: isSat ? 0.62 : 0.72
-        };
+    return {
+      color: isSat ? "#F2AF4A" : "#C86D14",
+      weight: 3,
+      dashArray: null,
+      opacity: 1,
+      fillColor: isSat ? "#F2AF4A" : "#C86D14",
+      fillOpacity: isSat ? 0.28 : 0.24
+    };
+  }
+
+  function syncDusunFocusLayer() {
+    const activeName = state.showDusun ? state.selectedDusunName : null;
+    dom.atlasStage.classList.toggle("has-dusun-focus", Boolean(activeName));
+
+    if (!activeName) {
+      if (state.dusunFocusLayer) {
+        state.map.removeLayer(state.dusunFocusLayer);
+        state.dusunFocusLayer = null;
       }
+      state.dusunFocusName = null;
+      return;
+    }
+
+    const focusStyle = getDusunFocusStyle(activeName);
+
+    if (state.dusunFocusLayer && state.dusunFocusName === activeName) {
+      state.dusunFocusLayer.setStyle(focusStyle);
+      return;
+    }
+
+    if (state.dusunFocusLayer) {
+      state.map.removeLayer(state.dusunFocusLayer);
+      state.dusunFocusLayer = null;
+    }
+
+    const feature = state.dusunFeaturesByName.get(activeName);
+    if (!feature) {
+      state.dusunFocusName = null;
+      return;
+    }
+
+    state.dusunFocusName = activeName;
+    state.dusunFocusLayer = L.geoJSON(feature, {
+      pane: "dusunFocusPane",
+      interactive: false,
+      style: {
+        ...focusStyle,
+        smoothFactor: 1.2,
+        className: "dusun-focus-path"
+      }
+    }).addTo(state.map);
+
+    window.requestAnimationFrame(() => {
+      if (!state.dusunFocusLayer) return;
+      state.dusunFocusLayer.eachLayer((l) => {
+        if (l._path) {
+          l._path.getBoundingClientRect();
+          l._path.classList.add("is-lifted");
+        }
+      });
+    });
+  }
+
+  function getDusunStyle(name) {
+    const isSat = state.activeBasemap === "satellite";
+    const isSelected = state.selectedDusunName === name;
+    const isHovered = state.hoveredDusunName === name;
+    const hasSelection = Boolean(state.selectedDusunName);
+    const isThematic = state.thematicMode !== "none";
+
+    // Recessed footprint underneath the lifted dusun piece in dusunFocusPane
+    if (isSelected) {
+      return {
+        color: isSat ? "rgba(255,255,255,0.35)" : "rgba(20,43,68,0.35)",
+        weight: 1.2,
+        dashArray: "4 4",
+        opacity: 0.7,
+        fillColor: isSat ? "#0B1117" : "#142B44",
+        fillOpacity: 0.14
+      };
+    }
+
+    if (isThematic) {
+      const modeObj = THEMATIC_MAP.get(state.thematicMode);
+      const domain = getThematicDomain(state.thematicMode);
+      const val = getDusunThematicValue(name, state.thematicMode);
+      const fillCol = getChoroplethColor(val, modeObj, domain);
+
       if (isHovered) {
         return {
           color: isSat ? "#FFFFFF" : "#142B44",
@@ -902,20 +992,9 @@
         color: isSat ? "rgba(255,255,255,0.68)" : "rgba(20,43,68,0.65)",
         weight: 1.3,
         dashArray: null,
-        opacity: hasSelection ? 0.45 : 0.85,
+        opacity: hasSelection ? 0.55 : 0.85,
         fillColor: fillCol,
-        fillOpacity: hasSelection ? 0.28 : (isSat ? 0.48 : 0.56)
-      };
-    }
-
-    if (isSelected) {
-      return {
-        color: isSat ? "#F2AF4A" : "#C86D14",
-        weight: 2.8,
-        dashArray: null,
-        opacity: 1,
-        fillColor: isSat ? "#F2AF4A" : "#C86D14",
-        fillOpacity: isSat ? 0.24 : 0.2
+        fillOpacity: hasSelection ? 0.42 : (isSat ? 0.48 : 0.56)
       };
     }
 
@@ -935,9 +1014,9 @@
         color: isSat ? "#F2AF4A" : "#142B44",
         weight: 1.1,
         dashArray: "4 4",
-        opacity: 0.28,
+        opacity: 0.34,
         fillColor: isSat ? "#0B1117" : "#142B44",
-        fillOpacity: isSat ? 0.3 : 0.14
+        fillOpacity: isSat ? 0.32 : 0.16
       };
     }
 
@@ -961,6 +1040,8 @@
         layer.bringToFront();
       }
     });
+
+    syncDusunFocusLayer();
 
     state.dusunLabelsByName.forEach((marker, name) => {
       marker.setZIndexOffset(isThematic ? 750 : -200);
@@ -1030,7 +1111,7 @@
             return;
           }
           if (state.selectedDusunName === name) {
-            closeDetail();
+            closeDetail({ resetView: true });
           } else {
             selectDusun(name);
           }
@@ -1209,7 +1290,7 @@
       </div>
     `;
 
-    document.getElementById("closeDetailBtn")?.addEventListener("click", closeDetail);
+    document.getElementById("closeDetailBtn")?.addEventListener("click", () => closeDetail({ resetView: true }));
     document.getElementById("dusunSuggestBtn")?.addEventListener("click", () => {
       const center = layer.getBounds().getCenter();
       startSuggestMode({ initialLatLng: center, suggestedDusun: name });
@@ -2558,7 +2639,7 @@
       });
     }
 
-    document.getElementById("closeDetailBtn")?.addEventListener("click", closeDetail);
+    document.getElementById("closeDetailBtn")?.addEventListener("click", () => closeDetail({ resetView: true }));
     document.getElementById("shareLocationBtn")?.addEventListener("click", () => shareLocation(loc));
     document.getElementById("copyCoordBtn")?.addEventListener("click", () => copyCoordinates(coordStr));
     document.getElementById("reportCorrectionBtn")?.addEventListener("click", () => openSuggestModal(loc));
@@ -2673,7 +2754,8 @@
     }
   }
 
-  function closeDetail() {
+  function closeDetail(options = {}) {
+    const wasDusunSelected = Boolean(state.selectedDusunName);
     state.selectedId = null;
     state.selectedDusunName = null;
     clearNearestLine();
@@ -2684,6 +2766,9 @@
     refreshMarkerStyles();
     renderThematicLegend();
     renderDirectory(getFilteredLocations());
+    if (options.resetView && wasDusunSelected) {
+      fitToBoundary(true);
+    }
   }
 
   function resetAllFilters() {
@@ -3095,7 +3180,7 @@
         else if (state.printMode) exitPrintMode();
         else if (state.suggestMode) cancelSuggestMode();
         else if (state.measureMode) stopMeasurement();
-        else if (!dom.detailSheet.hidden) closeDetail();
+        else if (!dom.detailSheet.hidden) closeDetail({ resetView: Boolean(state.selectedDusunName) });
         else if (state.openPanel) setOpenPanel(null);
         else if (state.zenMode) setZenMode(false);
       } else if (!inInput && !state.printMode && (e.key === "h" || e.key === "H")) {
