@@ -863,21 +863,146 @@
         "nama": "Pabrik & Sentra Sepatu Zeintin",
         "kategori": "ekonomi_umkm",
         "subkategori": "Industri & Sentra Alas Kaki",
-        "dusun": "Kp. Bojongjaya (Dusun Sindangjaya / Cipende)",
-        "alamat": "Kp. Bojongjaya RT 001 / RW 007, Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya",
+        "dusun": "Kp. Bojongjaya — Dusun Sindangjaya",
+        "alamat": "Kp. Bojongjaya RT 001 / RW 007, Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya 46473",
         "deskripsi": "Pusat produksi dan sentra pengrajin alas kaki merek Zeintin (sepatu, sandal, tas & jaket) yang dirintis H. Jaenudin sejak ±1990 di Kp. Bojongjaya RT 001/RW 007. Tercatat sebagai produk unggulan dan potensi wisata edukasi kerajinan pada Profil Desa Muncang 2026.",
         "foto": "",
-        "kontak": "",
-        "jam_operasional": "Senin–Sabtu (jam kerja produksi)",
-        "sumber": "Profil Desa Muncang 2026, Radar Tasik & Footprint Bangunan OSM Kp. Bojongjaya (764 m²)",
-        "status_data": "estimasi_pra_kkn",
+        "kontak": "0821-1817-0052",
+        "jam_operasional": "Buka setiap hari (hingga 00.00 WIB)",
+        "sumber": "Google Maps, Profil Desa Muncang 2026 & Radar Tasik",
+        "status_data": "publik_tercatat",
         "tanggal_survei": ""
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          108.079914,
-          -7.467235
+          108.08018,
+          -7.46715
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "eko-ashirvada-collection",
+        "nama": "Ashirvada Collection",
+        "kategori": "ekonomi_umkm",
+        "subkategori": "Industri Garmen & Konveksi",
+        "dusun": "Kp. Bojongjaya — Dusun Sindangjaya",
+        "alamat": "Jl. Bojongjaya RT 001 / RW 007, Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya 46473",
+        "deskripsi": "Usaha garmen dan konveksi lokal (tercatat di Google Maps sebagai Ashirvada Collection, kategori eksportir garmen) di Kampung Bojongjaya RT 001/RW 007, Desa Muncang.",
+        "foto": "",
+        "kontak": "0813-1675-8612",
+        "jam_operasional": "Buka 24 jam (tercatat Google Maps)",
+        "sumber": "Google Maps (Bisnis Tercatat)",
+        "status_data": "publik_tercatat",
+        "tanggal_survei": ""
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.080334,
+          -7.466306
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "eko-berkah-jaya-furniture",
+        "nama": "Berkah Jaya Furniture & Elektronik",
+        "kategori": "ekonomi_umkm",
+        "subkategori": "Toko Perabotan, Mebel & Elektronik",
+        "dusun": "Kp. Sudi — Dusun Cipende",
+        "alamat": "Kp. Sudi (dekat Kantor Desa Muncang), Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya 46473",
+        "deskripsi": "Toko mebel, perabotan rumah tangga, dan barang elektronik warga di pusat Desa Muncang.",
+        "foto": "",
+        "kontak": "0813-2447-202",
+        "jam_operasional": "Buka mulai 07.00 WIB",
+        "sumber": "Google Maps (Bisnis Tercatat)",
+        "status_data": "publik_tercatat",
+        "tanggal_survei": ""
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.081686,
+          -7.47118
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "eko-gallih-mebeul",
+        "nama": "Gallih Mebeul",
+        "kategori": "ekonomi_umkm",
+        "subkategori": "Perajin Meubel & Perabotan Kayu",
+        "dusun": "Kp. Cisindang — Dusun Sindangjaya",
+        "alamat": "Kp. Cisindang, Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya 46473",
+        "deskripsi": "Usaha perajin furnitur dan meubel kayu lokal di Kampung Cisindang, bagian dari sektor industri meubelair Desa Muncang.",
+        "foto": "",
+        "kontak": "0852-2183-3993",
+        "jam_operasional": "",
+        "sumber": "Google Maps (Bisnis Tercatat)",
+        "status_data": "publik_tercatat",
+        "tanggal_survei": ""
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.078599,
+          -7.46411
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "eko-toko-agen-aan",
+        "nama": "Toko Agen AAN Bojongjaya",
+        "kategori": "ekonomi_umkm",
+        "subkategori": "Toko Perlengkapan & Perabot Rumah",
+        "dusun": "Kp. Bojongjaya — Dusun Cipende",
+        "alamat": "Jl. Bojongjaya, Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya 46473",
+        "deskripsi": "Toko agen perlengkapan dan perabotan rumah tangga di jalur Kampung Bojongjaya, Desa Muncang.",
+        "foto": "",
+        "kontak": "0812-2147-6768",
+        "jam_operasional": "Buka setiap hari (hingga 22.00 WIB)",
+        "sumber": "Google Maps (Bisnis Tercatat)",
+        "status_data": "publik_tercatat",
+        "tanggal_survei": ""
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.080838,
+          -7.468401
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "eko-rais-zeintin-grosir",
+        "nama": "Rais Zeintin Grosir",
+        "kategori": "ekonomi_umkm",
+        "subkategori": "Toko Pakaian & Grosir Produk Zeintin",
+        "dusun": "Kp. Bojongjaya — Dusun Cipende",
+        "alamat": "Jl. Bojongjaya, Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya 46473",
+        "deskripsi": "Toko pakaian dan grosir produk alas kaki/fashion Zeintin di Kampung Bojongjaya, Desa Muncang.",
+        "foto": "",
+        "kontak": "0823-1677-6159",
+        "jam_operasional": "Buka mulai 08.00 WIB",
+        "sumber": "Google Maps (Bisnis Tercatat)",
+        "status_data": "publik_tercatat",
+        "tanggal_survei": ""
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.080791,
+          -7.467901
         ]
       }
     },
