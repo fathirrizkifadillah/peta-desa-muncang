@@ -19,7 +19,8 @@ peta-desa-muncang/
 │   └── leaflet/                      # Salinan aset Leaflet 1.9.4 (lokal, tanpa CDN)
 ├── data/
 │   ├── batas-desa-muncang.geojson    # Poligon batas administrasi desa (BIG Verifikasi Teknis 2023)
-│   ├── batas-dusun-muncang.geojson   # 9 dusun (OSM 2018 diselaraskan ke BIG 2023) + elevasi DEM & jalan
+│   ├── batas-dusun-muncang.geojson   # 9 dusun (OSM 2018 selaras BIG 2023) + Kawil, RW/RT, pendidikan/kesehatan 2026 & DEM
+│   ├── profil-desa-muncang.json      # Profil Desa Muncang Tahun 2026 (demografi, BUMDesa, potensi, infrastruktur, perangkat & BPD)
 │   ├── jalan-muncang.geojson         # Jaringan jalan desa 21,42 km (OSM v0.6 dipotong batas BIG 2023)
 │   ├── sungai-muncang.geojson        # Aliran Sungai Ci Longgan 3,50 km (OSM v0.6 dipotong batas BIG 2023)
 │   └── lokasi-desa.geojson           # 33+ titik fasilitas, sekolah, masjid, UMKM, wisata & infrastruktur

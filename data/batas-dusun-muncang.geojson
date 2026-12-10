@@ -4,7 +4,9 @@
   "metadata": {
     "sumber": "Batas internal dusun: OpenStreetMap (kontribusi 18 Juli 2018, changeset 60825358 & 60827069); batas luar diselaraskan 100% ke batas Desa Muncang BIG (Verifikasi Teknis 2023).",
     "catatan": "Bersifat indikatif hingga diverifikasi bersama Pemerintah Desa Muncang saat KKN.",
-    "atribut_spasial": "Luas dihitung dari poligon dusun yang diselaraskan ke batas BIG 2023 (total 8,97 km2). Panjang jalan dan sungai dihitung dari OpenStreetMap v0.6 yang dipotong ke batas BIG 2023. Elevasi (mdpl) berasal dari Copernicus DEM GLO-90 (136 titik sampel merata di 9 dusun). Kolom penduduk dan kk dibiarkan kosong hingga diisi angka resmi dari Pemerintah Desa Muncang."
+    "atribut_spasial": "Luas dihitung dari poligon dusun yang diselaraskan ke batas BIG 2023 (total 8,97 km2). Panjang jalan dan sungai dihitung dari OpenStreetMap v0.6 yang dipotong ke batas BIG 2023. Elevasi (mdpl) berasal dari Copernicus DEM GLO-90 (136 titik sampel merata di 9 dusun). Kolom penduduk dan kk dibiarkan kosong hingga diisi angka resmi dari Pemerintah Desa Muncang.",
+    "profil_resmi": "Data Kepala Wilayah (Kawil), jumlah RW/RT (18 RW, 36 RT), sarana pendidikan (15 satuan), dan sarana kesehatan per dusun bersumber langsung dari Profil Desa Muncang Tahun 2026 (disahkan Kepala Desa Drs. Heryanto, 31 Desember 2025).",
+    "demografi_dusun": "Total penduduk Desa Muncang resmi Profil Desa 2026 adalah 5.887 jiwa (2.002 KK). Karena rincian per dusun belum tercantum pada dokumen profil, kolom estimasi_penduduk_rt, estimasi_kk_rt, dan kepadatan_estimasi_jiwa_km2 dihitung proporsional dari porsi 36 RT resmi. Isi kolom penduduk dan kk untuk mengganti estimasi dengan sensus pasti per dusun."
   },
   "features": [
     {
@@ -22,7 +24,28 @@
         "elevasi_min_mdpl": 363,
         "elevasi_max_mdpl": 455,
         "penduduk": null,
-        "kk": null
+        "kk": null,
+        "kawil": "Wisnu Gunawan",
+        "jumlah_rw": 1,
+        "jumlah_rt": 3,
+        "sarana_pendidikan": {
+          "paud_ra": 0,
+          "mda_tka": 0,
+          "sd_mi": 0,
+          "sltp_mts": 0,
+          "smk": 0
+        },
+        "total_pendidikan": 0,
+        "sarana_kesehatan": {
+          "posyandu": 0,
+          "pustu": 0,
+          "bidan": 0,
+          "paraji": 0
+        },
+        "total_kesehatan": 0,
+        "estimasi_penduduk_rt": 491,
+        "estimasi_kk_rt": 167,
+        "kepadatan_estimasi_jiwa_km2": 646
       },
       "geometry": {
         "type": "Polygon",
@@ -505,14 +528,35 @@
         "label_lng": 108.086017,
         "sumber": "OpenStreetMap (2018) diselaraskan ke batas Desa Muncang BIG (2023) — Indikatif",
         "luas_km2": 0.75,
-        "persen_desa": 8.3,
+        "persen_desa": 8.4,
         "jalan_km": 2.2,
         "sungai_km": 0,
         "elevasi_rata_mdpl": 354,
         "elevasi_min_mdpl": 303,
         "elevasi_max_mdpl": 443,
         "penduduk": null,
-        "kk": null
+        "kk": null,
+        "kawil": "Ateng",
+        "jumlah_rw": 2,
+        "jumlah_rt": 3,
+        "sarana_pendidikan": {
+          "paud_ra": 0,
+          "mda_tka": 1,
+          "sd_mi": 1,
+          "sltp_mts": 0,
+          "smk": 0
+        },
+        "total_pendidikan": 2,
+        "sarana_kesehatan": {
+          "posyandu": 1,
+          "pustu": 0,
+          "bidan": 0,
+          "paraji": 1
+        },
+        "total_kesehatan": 2,
+        "estimasi_penduduk_rt": 491,
+        "estimasi_kk_rt": 167,
+        "kepadatan_estimasi_jiwa_km2": 655
       },
       "geometry": {
         "type": "Polygon",
@@ -922,7 +966,28 @@
         "elevasi_min_mdpl": 407,
         "elevasi_max_mdpl": 535,
         "penduduk": null,
-        "kk": null
+        "kk": null,
+        "kawil": "Doni",
+        "jumlah_rw": 2,
+        "jumlah_rt": 3,
+        "sarana_pendidikan": {
+          "paud_ra": 1,
+          "mda_tka": 0,
+          "sd_mi": 1,
+          "sltp_mts": 0,
+          "smk": 0
+        },
+        "total_pendidikan": 2,
+        "sarana_kesehatan": {
+          "posyandu": 1,
+          "pustu": 0,
+          "bidan": 0,
+          "paraji": 1
+        },
+        "total_kesehatan": 2,
+        "estimasi_penduduk_rt": 491,
+        "estimasi_kk_rt": 167,
+        "kepadatan_estimasi_jiwa_km2": 1198
       },
       "geometry": {
         "type": "Polygon",
@@ -1326,8 +1391,8 @@
       "type": "Feature",
       "properties": {
         "nama_dusun": "Dusun Cihaseum",
-        "label_lat": -7.452681,
-        "label_lng": 108.092728,
+        "label_lat": -7.4508,
+        "label_lng": 108.0942,
         "sumber": "OpenStreetMap (2018) diselaraskan ke batas Desa Muncang BIG (2023) — Indikatif",
         "luas_km2": 0.75,
         "persen_desa": 8.3,
@@ -1337,7 +1402,28 @@
         "elevasi_min_mdpl": 250,
         "elevasi_max_mdpl": 413,
         "penduduk": null,
-        "kk": null
+        "kk": null,
+        "kawil": "Ayu Nurmalasari",
+        "jumlah_rw": 1,
+        "jumlah_rt": 3,
+        "sarana_pendidikan": {
+          "paud_ra": 0,
+          "mda_tka": 0,
+          "sd_mi": 0,
+          "sltp_mts": 0,
+          "smk": 0
+        },
+        "total_pendidikan": 0,
+        "sarana_kesehatan": {
+          "posyandu": 0,
+          "pustu": 0,
+          "bidan": 0,
+          "paraji": 0
+        },
+        "total_kesehatan": 0,
+        "estimasi_penduduk_rt": 490,
+        "estimasi_kk_rt": 167,
+        "kepadatan_estimasi_jiwa_km2": 653
       },
       "geometry": {
         "type": "Polygon",
@@ -1771,8 +1857,8 @@
       "type": "Feature",
       "properties": {
         "nama_dusun": "Dusun Parakantilu",
-        "label_lat": -7.452596,
-        "label_lng": 108.084944,
+        "label_lat": -7.4543,
+        "label_lng": 108.0834,
         "sumber": "OpenStreetMap (2018) diselaraskan ke batas Desa Muncang BIG (2023) — Indikatif",
         "luas_km2": 0.79,
         "persen_desa": 8.8,
@@ -1782,7 +1868,28 @@
         "elevasi_min_mdpl": 256,
         "elevasi_max_mdpl": 401,
         "penduduk": null,
-        "kk": null
+        "kk": null,
+        "kawil": "Pajar Aprian",
+        "jumlah_rw": 2,
+        "jumlah_rt": 3,
+        "sarana_pendidikan": {
+          "paud_ra": 1,
+          "mda_tka": 0,
+          "sd_mi": 0,
+          "sltp_mts": 0,
+          "smk": 0
+        },
+        "total_pendidikan": 1,
+        "sarana_kesehatan": {
+          "posyandu": 1,
+          "pustu": 0,
+          "bidan": 0,
+          "paraji": 1
+        },
+        "total_kesehatan": 2,
+        "estimasi_penduduk_rt": 490,
+        "estimasi_kk_rt": 167,
+        "kepadatan_estimasi_jiwa_km2": 620
       },
       "geometry": {
         "type": "Polygon",
@@ -2067,7 +2174,28 @@
         "elevasi_min_mdpl": 297,
         "elevasi_max_mdpl": 472,
         "penduduk": null,
-        "kk": null
+        "kk": null,
+        "kawil": "Roby Nursyam P",
+        "jumlah_rw": 2,
+        "jumlah_rt": 5,
+        "sarana_pendidikan": {
+          "paud_ra": 1,
+          "mda_tka": 0,
+          "sd_mi": 1,
+          "sltp_mts": 0,
+          "smk": 0
+        },
+        "total_pendidikan": 2,
+        "sarana_kesehatan": {
+          "posyandu": 1,
+          "pustu": 0,
+          "bidan": 0,
+          "paraji": 1
+        },
+        "total_kesehatan": 2,
+        "estimasi_penduduk_rt": 818,
+        "estimasi_kk_rt": 278,
+        "kepadatan_estimasi_jiwa_km2": 424
       },
       "geometry": {
         "type": "Polygon",
@@ -2827,7 +2955,28 @@
         "elevasi_min_mdpl": 363,
         "elevasi_max_mdpl": 495,
         "penduduk": null,
-        "kk": null
+        "kk": null,
+        "kawil": "Reni Lestari",
+        "jumlah_rw": 2,
+        "jumlah_rt": 4,
+        "sarana_pendidikan": {
+          "paud_ra": 1,
+          "mda_tka": 0,
+          "sd_mi": 0,
+          "sltp_mts": 0,
+          "smk": 1
+        },
+        "total_pendidikan": 2,
+        "sarana_kesehatan": {
+          "posyandu": 1,
+          "pustu": 0,
+          "bidan": 0,
+          "paraji": 1
+        },
+        "total_kesehatan": 2,
+        "estimasi_penduduk_rt": 654,
+        "estimasi_kk_rt": 222,
+        "kepadatan_estimasi_jiwa_km2": 872
       },
       "geometry": {
         "type": "Polygon",
@@ -2957,7 +3106,28 @@
         "elevasi_min_mdpl": 291,
         "elevasi_max_mdpl": 481,
         "penduduk": null,
-        "kk": null
+        "kk": null,
+        "kawil": "Kusnadi",
+        "jumlah_rw": 3,
+        "jumlah_rt": 6,
+        "sarana_pendidikan": {
+          "paud_ra": 0,
+          "mda_tka": 1,
+          "sd_mi": 1,
+          "sltp_mts": 0,
+          "smk": 0
+        },
+        "total_pendidikan": 2,
+        "sarana_kesehatan": {
+          "posyandu": 1,
+          "pustu": 1,
+          "bidan": 1,
+          "paraji": 1
+        },
+        "total_kesehatan": 4,
+        "estimasi_penduduk_rt": 981,
+        "estimasi_kk_rt": 334,
+        "kepadatan_estimasi_jiwa_km2": 654
       },
       "geometry": {
         "type": "Polygon",
@@ -3887,7 +4057,28 @@
         "elevasi_min_mdpl": 472,
         "elevasi_max_mdpl": 731,
         "penduduk": null,
-        "kk": null
+        "kk": null,
+        "kawil": "Davi Jangga Mario",
+        "jumlah_rw": 3,
+        "jumlah_rt": 6,
+        "sarana_pendidikan": {
+          "paud_ra": 1,
+          "mda_tka": 0,
+          "sd_mi": 2,
+          "sltp_mts": 1,
+          "smk": 0
+        },
+        "total_pendidikan": 4,
+        "sarana_kesehatan": {
+          "posyandu": 1,
+          "pustu": 0,
+          "bidan": 0,
+          "paraji": 1
+        },
+        "total_kesehatan": 2,
+        "estimasi_penduduk_rt": 981,
+        "estimasi_kk_rt": 333,
+        "kepadatan_estimasi_jiwa_km2": 738
       },
       "geometry": {
         "type": "Polygon",

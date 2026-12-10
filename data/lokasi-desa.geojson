@@ -15,19 +15,19 @@
         "subkategori": "Kantor Pemerintahan Desa",
         "dusun": "Kp. Sudi — Dusun Cipende",
         "alamat": "Kp. Sudi, Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya 46473",
-        "deskripsi": "Pusat pelayanan administrasi kependudukan dan pemerintahan Desa Muncang.",
+        "deskripsi": "Pusat pemerintahan dan pelayanan administrasi Desa Muncang (9 Kedusunan, 18 RW, 36 RT; Kepala Desa: Drs. Heryanto, Sekretaris Desa: Cuncun Riswanto) serta koordinasi BUM Desa Mekar Mandiri.",
         "foto": "",
         "kontak": "",
         "jam_operasional": "Senin–Jumat, 08.00–15.00 WIB",
-        "sumber": "OpenStreetMap (Bangunan Tercatat)",
+        "sumber": "OpenStreetMap & Profil Desa Muncang 2026",
         "status_data": "publik_tercatat",
         "tanggal_survei": ""
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          108.081892,
-          -7.471488
+          108.081839,
+          -7.471345
         ]
       }
     },
@@ -40,19 +40,19 @@
         "subkategori": "Puskesmas Pembantu / Klinik Desa",
         "dusun": "Kp. Muncang (Dusun Muncang)",
         "alamat": "Kp. Muncang, Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya",
-        "deskripsi": "Fasilitas pelayanan kesehatan dasar desa (Puskesmas Pembantu) di Kampung Muncang.",
+        "deskripsi": "Fasilitas pelayanan kesehatan dasar desa (Puskesmas Pembantu dan layanan Bidan Desa) di Kampung Muncang, Dusun Muncang.",
         "foto": "",
         "kontak": "",
         "jam_operasional": "",
-        "sumber": "OpenStreetMap (Bangunan Tercatat)",
+        "sumber": "OpenStreetMap & Profil Desa Muncang 2026",
         "status_data": "publik_tercatat",
         "tanggal_survei": ""
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          108.085824,
-          -7.470274
+          108.085737,
+          -7.470223
         ]
       }
     },
@@ -76,8 +76,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          108.085497,
-          -7.470141
+          108.085267,
+          -7.470214
         ]
       }
     },
@@ -126,8 +126,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          108.080818,
-          -7.470594
+          108.080831,
+          -7.470669
         ]
       }
     },
@@ -137,22 +137,22 @@
         "id": "edu-mi-cipende",
         "nama": "MI Cipende",
         "kategori": "pendidikan",
-        "subkategori": "Madrasah Ibtidaiyah",
+        "subkategori": "Madrasah Ibtidaiyah Swasta (NPSN 60708239)",
         "dusun": "Kp. Cipende (Dusun Cipende)",
-        "alamat": "Kp. Cipende, Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya",
+        "alamat": "Kp. Cipende RT 005 RW 005, Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya",
         "deskripsi": "Madrasah Ibtidaiyah yang melayani pendidikan dasar berbasis keislaman di Kampung Cipende.",
         "foto": "",
         "kontak": "",
         "jam_operasional": "",
-        "sumber": "OpenStreetMap (Bangunan Tercatat)",
+        "sumber": "OpenStreetMap & Kemendikdasmen",
         "status_data": "publik_tercatat",
         "tanggal_survei": ""
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          108.076557,
-          -7.471032
+          108.076441,
+          -7.470877
         ]
       }
     },
@@ -176,8 +176,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          108.08151,
-          -7.465187
+          108.081497,
+          -7.465011
         ]
       }
     },
@@ -201,8 +201,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          108.075586,
-          -7.461087
+          108.075411,
+          -7.460992
         ]
       }
     },
@@ -213,21 +213,21 @@
         "nama": "SDN 2 Muncang",
         "kategori": "pendidikan",
         "subkategori": "Sekolah Dasar Negeri (NPSN 20210288)",
-        "dusun": "Kp. Cininda / Parakantilu (Dusun Cininda)",
+        "dusun": "Kp. Cininda (Dusun Cininda)",
         "alamat": "Kp. Parakantilu / Cininda, Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya",
-        "deskripsi": "Sekolah dasar negeri yang melayani wilayah utara Desa Muncang (Cininda dan Parakantilu).",
+        "deskripsi": "Sekolah dasar negeri yang melayani wilayah utara Desa Muncang (tercatat di Dusun Cininda pada Profil Desa 2026, juga melayani warga sekitar Parakantilu).",
         "foto": "",
         "kontak": "",
         "jam_operasional": "Senin–Sabtu, 07.00–12.30 WIB",
-        "sumber": "OpenStreetMap & Kemendikdasmen",
+        "sumber": "OpenStreetMap, Kemendikdasmen & Profil Desa 2026",
         "status_data": "publik_tercatat",
         "tanggal_survei": ""
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          108.086845,
-          -7.448635
+          108.08685,
+          -7.44845
         ]
       }
     },
@@ -251,8 +251,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          108.095608,
-          -7.44816
+          108.095602,
+          -7.448055
         ]
       }
     },
@@ -276,8 +276,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          108.087151,
-          -7.469444
+          108.087108,
+          -7.469372
         ]
       }
     },
@@ -301,8 +301,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          108.087516,
-          -7.456035
+          108.087473,
+          -7.455964
         ]
       }
     },
@@ -337,7 +337,7 @@
         "id": "edu-tk-alhidayah",
         "nama": "TK Terpadu Al Hidayah",
         "kategori": "pendidikan",
-        "subkategori": "Taman Kanak-Kanak",
+        "subkategori": "Taman Kanak-Kanak (NPSN 69992273)",
         "dusun": "Kp. Cininda (Dusun Cininda)",
         "alamat": "Kp. Cininda RT 002 RW 013, Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya",
         "deskripsi": "Satuan pendidikan anak usia dini di Kampung Cininda, sisi utara Desa Muncang.",
@@ -376,8 +376,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          108.087052,
-          -7.469449
+          108.086973,
+          -7.469356
         ]
       }
     },
@@ -401,8 +401,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          108.08736,
-          -7.468699
+          108.087372,
+          -7.468754
         ]
       }
     },
@@ -426,8 +426,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          108.086146,
-          -7.470013
+          108.086116,
+          -7.469962
         ]
       }
     },
@@ -451,8 +451,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          108.077823,
-          -7.470663
+          108.077714,
+          -7.470708
         ]
       }
     },
@@ -476,8 +476,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          108.075646,
-          -7.468441
+          108.0756,
+          -7.468354
         ]
       }
     },
@@ -501,8 +501,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          108.080388,
-          -7.467789
+          108.080336,
+          -7.467729
         ]
       }
     },
@@ -526,8 +526,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          108.07893,
-          -7.464065
+          108.078831,
+          -7.464081
         ]
       }
     },
@@ -551,8 +551,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          108.077595,
-          -7.457702
+          108.077546,
+          -7.457621
         ]
       }
     },
@@ -576,8 +576,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          108.072715,
-          -7.457571
+          108.072673,
+          -7.457478
         ]
       }
     },
@@ -601,8 +601,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          108.087692,
-          -7.456133
+          108.087641,
+          -7.456061
         ]
       }
     },
@@ -626,8 +626,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          108.084664,
-          -7.446486
+          108.084615,
+          -7.44644
         ]
       }
     },
@@ -651,8 +651,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          108.092622,
-          -7.448631
+          108.092577,
+          -7.448546
         ]
       }
     },
@@ -676,8 +676,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          108.095403,
-          -7.447551
+          108.09537,
+          -7.447472
         ]
       }
     },
@@ -701,8 +701,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          108.090302,
-          -7.43923
+          108.090258,
+          -7.439166
         ]
       }
     },
@@ -801,8 +801,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          108.076098,
-          -7.469812
+          108.075993,
+          -7.469669
         ]
       }
     },
@@ -826,8 +826,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          108.072598,
-          -7.469476
+          108.072583,
+          -7.469313
         ]
       }
     }

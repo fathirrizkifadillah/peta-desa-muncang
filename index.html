@@ -25,7 +25,7 @@
     <!-- Non-Printable Preview Controls Bar (only visible in Print Mode) -->
     <div class="print-controls-bar" id="printControlsBar" role="region" aria-label="Pengaturan cetak peta" hidden>
       <div class="print-controls-left">
-        <span class="print-controls-badge">Mode Cetak Kartografi</span>
+        <span class="print-controls-title">Cetak Peta</span>
         <label for="printTitleInput" class="sr-only">Judul peta cetak</label>
         <input
           type="text"
@@ -236,7 +236,7 @@
             <input type="checkbox" id="toggleRiversCheckbox" checked>
           </label>
           <label class="inline-toggle" for="toggleRoadsCheckbox">
-            <span>Jaringan Jalan Desa (21,4 km)</span>
+            <span>Jaringan Jalan Desa (21,42 km)</span>
             <input type="checkbox" id="toggleRoadsCheckbox">
           </label>
           <label class="inline-toggle" for="toggleCutoutCheckbox">
@@ -383,7 +383,7 @@
       <span class="stamp-dot" aria-hidden="true"></span>
       <span class="stamp-metric" id="stampArea">8,97 km²</span>
       <span class="stamp-dot" aria-hidden="true"></span>
-      <button type="button" class="stamp-info-btn" id="openInfoModalBtn">Info</button>
+      <button type="button" class="stamp-info-btn" id="openInfoModalBtn">Profil</button>
     </div>
 
     <!-- Bottom-Right Ultra-Compact Controls -->
@@ -455,68 +455,131 @@
     <div class="toast-pill" id="mapToast" role="status" aria-live="polite" hidden></div>
   </main>
 
-  <!-- About & Data Transparency Modal -->
+  <!-- Official Village Profile & Data Transparency Modal (4-Tab Dossier) -->
   <div class="modal-backdrop" id="infoModalBackdrop" hidden>
-    <div class="info-modal" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
+    <div class="info-modal is-dossier" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
       <div class="info-modal-header">
         <div>
-          <h2 id="infoModalTitle">Peta Digital Desa Muncang</h2>
-          <p class="info-modal-sub">Kec. Sodonghilir, Kab. Tasikmalaya</p>
+          <h2 id="infoModalTitle">Profil Desa Muncang</h2>
+          <p class="info-modal-sub">Kec. Sodonghilir, Kab. Tasikmalaya &bull; Profil Resmi 2026</p>
         </div>
-        <button type="button" class="icon-close-btn" id="closeInfoModalBtn" aria-label="Tutup informasi">
+        <button type="button" class="icon-close-btn" id="closeInfoModalBtn" aria-label="Tutup profil desa">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
           </svg>
         </button>
       </div>
-      <div class="info-modal-body">
-        <p>
-          Peta interaktif untuk menjelajahi batas wilayah, topografi, jaringan jalan, aliran sungai, fasilitas umum, sekolah, masjid, UMKM, pariwisata, dan infrastruktur Desa Muncang.
-        </p>
 
-        <section class="info-section" aria-label="Ringkasan lokasi terpetakan">
-          <h3 class="info-section-title">Ringkasan Data Terpetakan</h3>
-          <div class="info-stats-bars" id="infoStatsBars"></div>
+      <nav class="dossier-tabs" id="dossierTabs" role="tablist" aria-label="Bagian profil Desa Muncang">
+        <button type="button" class="dossier-tab is-active" role="tab" id="tabSummaryBtn" data-dossier-tab="summary" aria-selected="true" aria-controls="dossierPanelSummary">Ringkasan</button>
+        <button type="button" class="dossier-tab" role="tab" id="tabEconomyBtn" data-dossier-tab="economy" aria-selected="false" aria-controls="dossierPanelEconomy">Ekonomi &amp; Potensi</button>
+        <button type="button" class="dossier-tab" role="tab" id="tabGovBtn" data-dossier-tab="gov" aria-selected="false" aria-controls="dossierPanelGov">Pemerintahan</button>
+        <button type="button" class="dossier-tab" role="tab" id="tabDataBtn" data-dossier-tab="data" aria-selected="false" aria-controls="dossierPanelData">Data &amp; Sumber</button>
+      </nav>
+
+      <div class="info-modal-body info-modal-scroll" id="dossierScrollBody">
+        <!-- Tab 1: Ringkasan Wilayah & Demografi -->
+        <section id="dossierPanelSummary" role="tabpanel" aria-labelledby="tabSummaryBtn">
+          <p class="dossier-lead" id="profileLeadText">
+            Desa perbukitan di sebelah timur ibu kota Kecamatan Sodonghilir (± 5 km), terbelah aliran Sungai Ci Longgan menjadi wilayah utara dan selatan.
+          </p>
+
+          <dl class="demo-kpi-grid" id="profileKpiGrid">
+            <div class="demo-kpi-cell">
+              <dt>Penduduk (Akhir 2025)</dt>
+              <dd>5.887 jiwa<span>3.034 L &bull; 2.853 P &bull; 656/km²</span></dd>
+            </div>
+            <div class="demo-kpi-cell">
+              <dt>Kepala Keluarga</dt>
+              <dd>2.002 KK<span>3.885 anggota keluarga</span></dd>
+            </div>
+            <div class="demo-kpi-cell">
+              <dt>Wilayah Administrasi</dt>
+              <dd>9 Dusun<span>18 RW &bull; 36 RT</span></dd>
+            </div>
+            <div class="demo-kpi-cell">
+              <dt>Luas Profil Desa</dt>
+              <dd>926,5 ha<span>poligon BIG 8,97 km²</span></dd>
+            </div>
+          </dl>
+
+          <section class="info-section" aria-label="Komposisi penggunaan lahan">
+            <h3 class="info-section-title">Penggunaan Lahan (Profil 2026)</h3>
+            <div class="landuse-bar" aria-hidden="true">
+              <span class="landuse-seg is-darat" style="width:71.5%;"></span>
+              <span class="landuse-seg is-sawah" style="width:28.5%;"></span>
+            </div>
+            <div class="landuse-legend">
+              <span><i class="landuse-dot is-darat" aria-hidden="true"></i>Tanah Darat <strong>662 ha</strong> (71,5%)</span>
+              <span><i class="landuse-dot is-sawah" aria-hidden="true"></i>Tanah Sawah <strong>264,5 ha</strong> (28,5%)</span>
+            </div>
+          </section>
+
+          <section class="info-section" aria-label="Ringkasan lokasi terpetakan">
+            <h3 class="info-section-title">Lokasi Terpetakan di Web GIS</h3>
+            <div class="info-stats-bars" id="infoStatsBars"></div>
+          </section>
+
+          <section class="info-section" aria-label="Batas wilayah Desa Muncang">
+            <h3 class="info-section-title">Batas Wilayah Administratif</h3>
+            <dl class="compass-grid">
+              <div><dt>Utara</dt><dd>Desa Luyubakti (Kec. Puspahiang)</dd></div>
+              <div><dt>Timur</dt><dd>Desa Leuwidulang &amp; Pakalongan</dd></div>
+              <div><dt>Selatan</dt><dd>Desa Cipaingeun &amp; Raksajaya</dd></div>
+              <div><dt>Barat</dt><dd>Desa Cikalong</dd></div>
+            </dl>
+          </section>
         </section>
 
-        <section class="info-section" aria-label="Batas wilayah Desa Muncang">
-          <h3 class="info-section-title">Batas Wilayah Administratif</h3>
-          <dl class="compass-grid">
-            <div><dt>Utara</dt><dd>Desa Luyubakti (Kec. Puspahiang)</dd></div>
-            <div><dt>Timur</dt><dd>Desa Leuwidulang &amp; Pakalongan</dd></div>
-            <div><dt>Selatan</dt><dd>Desa Cipaingeun &amp; Raksajaya</dd></div>
-            <div><dt>Barat</dt><dd>Desa Cikalong</dd></div>
+        <!-- Tab 2: Ekonomi, BUMDesa, Potensi & Infrastruktur -->
+        <section id="dossierPanelEconomy" role="tabpanel" aria-labelledby="tabEconomyBtn" hidden>
+          <div id="dossierEconomyContent">
+            <p class="dossier-loading-note">Memuat data ekonomi &amp; potensi desa...</p>
+          </div>
+        </section>
+
+        <!-- Tab 3: Pemerintahan Desa, 9 Kepala Wilayah & BPD -->
+        <section id="dossierPanelGov" role="tabpanel" aria-labelledby="tabGovBtn" hidden>
+          <div id="dossierGovContent">
+            <p class="dossier-loading-note">Memuat struktur pemerintahan desa...</p>
+          </div>
+        </section>
+
+        <!-- Tab 4: Transparansi Data & Sumber Resmi -->
+        <section id="dossierPanelData" role="tabpanel" aria-labelledby="tabDataBtn" hidden>
+          <dl class="info-list">
+            <div>
+              <dt>Profil resmi desa</dt>
+              <dd>Profil Desa Muncang Tahun 2026 (disahkan Kepala Desa Muncang, Drs. Heryanto, 31 Desember 2025): 9 kedusunan, 18 RW, 36 RT, 5.887 jiwa, 2.002 KK, BUMDesa Mekar Mandiri, sarana pendidikan/kesehatan, infrastruktur, dan pemerintahan desa.</dd>
+            </div>
+            <div>
+              <dt>Batas administrasi spasial</dt>
+              <dd>Badan Informasi Geospasial (BIG) Skala 1:10.000 — Hasil Kesepakatan, Verifikasi Teknis 2023 (BA No. 31.2/PBW/IGD.04.05/8/2023, kode Kemendagri 32.06.12.2007, luas ukur poligon 8,97 km² / 897,3 ha; luas catatan profil desa 926,5 ha). Batas 9 dusun bersumber dari OpenStreetMap (2018) yang diselaraskan ke batas BIG.</dd>
+            </div>
+            <div>
+              <dt>Topografi, jalan &amp; sungai</dt>
+              <dd>Elevasi 250–731 mdpl (rata-rata 407 mdpl) dari Copernicus DEM GLO-90. Jaringan jalan terpetakan 21,42 km dan Sungai Ci Longgan 3,50 km dari OpenStreetMap v0.6 (catatan profil desa: 12 ruas jalan roda 4 sepanjang 24,33 km, 9 jembatan permanen, 13 dam pertanian).</dd>
+            </div>
+            <div>
+              <dt>Status data lokasi</dt>
+              <dd id="infoDataStatusText">Memuat ringkasan data...</dd>
+            </div>
+            <div>
+              <dt>Teknologi</dt>
+              <dd>Leaflet.js, GeoJSON (EPSG:4326), OpenStreetMap, OpenTopoMap &amp; Esri World Imagery. 100% gratis dan statis.</dd>
+            </div>
+            <div>
+              <dt>Inisiatif</dt>
+              <dd>Program kerja KKN Mahasiswa Universitas Siliwangi bersama Pemerintah Desa Muncang.</dd>
+            </div>
           </dl>
         </section>
+      </div>
 
-        <dl class="info-list">
-          <div>
-            <dt>Batas administrasi</dt>
-            <dd>Badan Informasi Geospasial (BIG) Skala 1:10.000 — Hasil Kesepakatan, Verifikasi Teknis 2023 (BA No. 31.2/PBW/IGD.04.05/8/2023, kode Kemendagri 32.06.12.2007, luas indikatif 8,97 km²). Batas 9 dusun bersumber dari OpenStreetMap (2018) yang diselaraskan ke batas BIG.</dd>
-          </div>
-          <div>
-            <dt>Topografi, jalan &amp; sungai</dt>
-            <dd>Elevasi 250–731 mdpl (rata-rata 407 mdpl) dari Copernicus DEM GLO-90. Jaringan jalan 21,42 km dan Sungai Ci Longgan 3,50 km dari OpenStreetMap v0.6.</dd>
-          </div>
-          <div>
-            <dt>Status data lokasi</dt>
-            <dd id="infoDataStatusText">Memuat ringkasan data...</dd>
-          </div>
-          <div>
-            <dt>Teknologi</dt>
-            <dd>Leaflet.js, GeoJSON (EPSG:4326), OpenStreetMap, OpenTopoMap &amp; Esri World Imagery. 100% gratis dan statis.</dd>
-          </div>
-          <div>
-            <dt>Inisiatif</dt>
-            <dd>Program kerja KKN Mahasiswa Universitas Siliwangi.</dd>
-          </div>
-        </dl>
-
-        <div class="info-modal-actions">
-          <button type="button" class="btn-outline" id="infoSuggestBtn">Usulkan Lokasi</button>
-          <button type="button" class="btn-primary" id="infoPrintBtn">Cetak Peta PDF</button>
-        </div>
+      <div class="info-modal-footer">
+        <button type="button" class="btn-outline" id="infoSuggestBtn">Usulkan Lokasi</button>
+        <button type="button" class="btn-primary" id="infoPrintBtn">Cetak Peta PDF</button>
       </div>
     </div>
   </div>
@@ -541,7 +604,7 @@
           <div>
             <span class="suggest-coord-label">Koordinat &amp; Wilayah Terdeteksi</span>
             <strong class="suggest-coord-val is-tabular" id="suggestCoordDisplay">-</strong>
-            <span class="suggest-dusun-badge" id="suggestDusunDisplay">Desa Muncang</span>
+            <span class="suggest-dusun-text" id="suggestDusunDisplay">Desa Muncang</span>
           </div>
           <button type="button" class="mini-text-btn" id="suggestRepickBtn">Ubah Titik</button>
         </div>

@@ -48,6 +48,8 @@
     searchQuery: "",
     openPanel: null, // null | 'filter' | 'directory'
     locations: [],
+    villageProfile: null,
+    activeDossierTab: "summary",
     markersById: new Map(),
     markerLayerGroup: null,
     selectedId: null,
@@ -162,6 +164,14 @@
     infoDataStatusText: document.getElementById("infoDataStatusText"),
     infoSuggestBtn: document.getElementById("infoSuggestBtn"),
     infoPrintBtn: document.getElementById("infoPrintBtn"),
+    dossierTabs: document.getElementById("dossierTabs"),
+    dossierScrollBody: document.getElementById("dossierScrollBody"),
+    dossierPanelSummary: document.getElementById("dossierPanelSummary"),
+    dossierPanelEconomy: document.getElementById("dossierPanelEconomy"),
+    dossierPanelGov: document.getElementById("dossierPanelGov"),
+    dossierPanelData: document.getElementById("dossierPanelData"),
+    dossierEconomyContent: document.getElementById("dossierEconomyContent"),
+    dossierGovContent: document.getElementById("dossierGovContent"),
 
     directoryDrawer: document.getElementById("directoryDrawer"),
     drawerHeading: document.getElementById("drawerHeading"),
@@ -680,20 +690,41 @@
     return false;
   }
 
+  function getDusunPopInfo(p) {
+    if (!p) return { jiwa: null, kk: null, kepadatan: null, isEstimate: true };
+    const luas = Number(p.luas_km2);
+    if (p.penduduk != null && Number.isFinite(Number(p.penduduk)) && Number(p.penduduk) > 0) {
+      const jiwa = Number(p.penduduk);
+      const kk = (p.kk != null && Number.isFinite(Number(p.kk)) && Number(p.kk) > 0) ? Number(p.kk) : null;
+      const kepadatan = (Number.isFinite(luas) && luas > 0) ? Math.round(jiwa / luas) : null;
+      return { jiwa, kk, kepadatan, isEstimate: false };
+    }
+    const jiwa = Number.isFinite(Number(p.estimasi_penduduk_rt)) ? Number(p.estimasi_penduduk_rt) : null;
+    const kk = Number.isFinite(Number(p.estimasi_kk_rt)) ? Number(p.estimasi_kk_rt) : null;
+    const kepadatan = Number.isFinite(Number(p.kepadatan_estimasi_jiwa_km2))
+      ? Number(p.kepadatan_estimasi_jiwa_km2)
+      : ((jiwa != null && Number.isFinite(luas) && luas > 0) ? Math.round(jiwa / luas) : null);
+    return { jiwa, kk, kepadatan, isEstimate: true };
+  }
+
   function getDusunThematicValue(name, modeId) {
     const feature = state.dusunFeaturesByName.get(name);
     if (!feature) return null;
     const p = feature.properties || {};
 
+    if (modeId === "kepadatan") return getDusunPopInfo(p).kepadatan;
+    if (modeId === "penduduk") return getDusunPopInfo(p).jiwa;
+    if (modeId === "rt") return Number.isFinite(Number(p.jumlah_rt)) ? Number(p.jumlah_rt) : null;
+    if (modeId === "pendidikan") return Number.isFinite(Number(p.total_pendidikan)) ? Number(p.total_pendidikan) : null;
+    if (modeId === "kesehatan") return Number.isFinite(Number(p.total_kesehatan)) ? Number(p.total_kesehatan) : null;
     if (modeId === "elevasi") return Number.isFinite(Number(p.elevasi_rata_mdpl)) ? Number(p.elevasi_rata_mdpl) : null;
     if (modeId === "luas") return Number.isFinite(Number(p.luas_km2)) ? Number(p.luas_km2) : null;
     if (modeId === "jalan") return Number.isFinite(Number(p.jalan_km)) ? Number(p.jalan_km) : null;
     if (modeId === "titik") return state.locations.filter((loc) => isLocationInDusunFeature(loc, feature)).length;
-    if (modeId === "penduduk") return (p.penduduk != null && Number.isFinite(Number(p.penduduk)) && Number(p.penduduk) > 0) ? Number(p.penduduk) : null;
     return null;
   }
 
-  function hasPopulationData() {
+  function hasExactPopulationData() {
     for (const feature of state.dusunFeaturesByName.values()) {
       const val = feature?.properties?.penduduk;
       if (val != null && Number.isFinite(Number(val)) && Number(val) > 0) return true;
@@ -720,17 +751,18 @@
     return modeObj.ramp[idx];
   }
 
-  function formatThematicCompact(value, modeObj) {
+  function formatThematicCompact(value, modeObj, forMapLabel = false) {
     if (value == null || !Number.isFinite(value)) return "";
-    return `${formatNumberId(value, modeObj.decimals || 0)} ${modeObj.unit}`.trim();
+    const isEstMode = (modeObj.id === "penduduk" || modeObj.id === "kepadatan") && !hasExactPopulationData();
+    const prefix = isEstMode ? "±" : "";
+    const unit = forMapLabel && modeObj.shortUnit ? modeObj.shortUnit : (modeObj.unit || "");
+    const sep = unit.startsWith("/") ? "" : " ";
+    return `${prefix}${formatNumberId(value, modeObj.decimals || 0)}${unit ? sep + unit : ""}`.trim();
   }
 
   function renderThematicModeGrid() {
     if (!dom.thematicModeGrid) return;
-    const popAvailable = hasPopulationData();
-    const modes = CFG.thematicModes.filter((m) => !m.optional || popAvailable);
-
-    dom.thematicModeGrid.innerHTML = modes.map((m) => {
+    dom.thematicModeGrid.innerHTML = CFG.thematicModes.map((m) => {
       const active = state.thematicMode === m.id;
       return `
         <button
@@ -766,11 +798,15 @@
       .map((hex) => `<span style="background:${hex};"></span>`)
       .join("");
     dom.thematicRampTicks.innerHTML = `
-      <span>${escapeHtml(formatThematicCompact(domain.min, modeObj))}</span>
-      <span>${escapeHtml(formatThematicCompact(mid, modeObj))}</span>
-      <span>${escapeHtml(formatThematicCompact(domain.max, modeObj))}</span>
+      <span>${escapeHtml(formatThematicCompact(domain.min, modeObj, false))}</span>
+      <span>${escapeHtml(formatThematicCompact(mid, modeObj, false))}</span>
+      <span>${escapeHtml(formatThematicCompact(domain.max, modeObj, false))}</span>
     `;
-    dom.thematicLegendSource.textContent = modeObj.source;
+    let sourceText = modeObj.source;
+    if ((modeObj.id === "penduduk" || modeObj.id === "kepadatan") && hasExactPopulationData()) {
+      sourceText = "Sensus penduduk per dusun Pemerintah Desa Muncang & luas BIG";
+    }
+    dom.thematicLegendSource.textContent = sourceText;
     dom.thematicLegend.hidden = false;
   }
 
@@ -791,6 +827,10 @@
     refreshDusunStyles();
     renderThematicLegend();
     renderCategoryGrid();
+
+    if (modeId !== "none" && state.map && state.map.getZoom() >= 15) {
+      fitToBoundary(true);
+    }
   }
 
   function buildDusunSilhouetteSvg(feature) {
@@ -926,7 +966,7 @@
       marker.setZIndexOffset(isThematic ? 750 : -200);
       const shortName = name.replace(/^Dusun\s+/i, "");
       const metricText = isThematic && modeObj
-        ? `<span class="dusun-label-metric">${escapeHtml(formatThematicCompact(getDusunThematicValue(name, state.thematicMode), modeObj))}</span>`
+        ? `<span class="dusun-label-metric">${escapeHtml(formatThematicCompact(getDusunThematicValue(name, state.thematicMode), modeObj, true))}</span>`
         : "";
       const el = marker.getElement();
       const textEl = el ? el.querySelector(".dusun-label-text") : null;
@@ -1038,21 +1078,6 @@
     const props = feature.properties || {};
     const dusunLocations = state.locations.filter((loc) => isLocationInDusunFeature(loc, feature));
 
-    const catCounts = new Map();
-    dusunLocations.forEach((loc) => {
-      catCounts.set(loc.kategori, (catCounts.get(loc.kategori) || 0) + 1);
-    });
-
-    const catSummaryHtml = CFG.categories
-      .filter((c) => (catCounts.get(c.id) || 0) > 0)
-      .map((c) => `
-        <span class="dusun-cat-chip">
-          <span class="dusun-cat-dot" style="background:${c.color};" aria-hidden="true"></span>
-          <span>${escapeHtml(c.shortLabel)} ${catCounts.get(c.id)}</span>
-        </span>
-      `)
-      .join("");
-
     const listHtml = dusunLocations.length > 0
       ? `<ul class="dusun-loc-list">
           ${dusunLocations.map((loc) => `
@@ -1090,13 +1115,41 @@
       ? `Ci Longgan ${formatNumberId(props.sungai_km, 2)} km`
       : "Jalan tercatat OSM";
 
+    const kawilStr = props.kawil ? `Kepala Wilayah: ${props.kawil}` : "Desa Muncang, Kec. Sodonghilir";
+    const adminStr = (Number.isFinite(props.jumlah_rw) && Number.isFinite(props.jumlah_rt))
+      ? `${props.jumlah_rw} RW, ${props.jumlah_rt} RT`
+      : "Profil 2026";
+
+    const pop = getDusunPopInfo(props);
+    const popPrefix = pop.isEstimate ? "± " : "";
+    const popJiwaStr = pop.jiwa != null ? `${popPrefix}${formatNumberId(pop.jiwa, 0)} jiwa` : "-";
+    const popSubStr = pop.kk != null
+      ? `${popPrefix}${formatNumberId(pop.kk, 0)} KK${pop.isEstimate ? " (est. porsi RT)" : ""}`
+      : (pop.isEstimate ? "estimasi porsi 36 RT" : "Profil Desa 2026");
+    const popDensStr = pop.kepadatan != null ? `${popPrefix}${formatNumberId(pop.kepadatan, 0)} /km²` : "-";
+    const popDensNote = pop.isEstimate ? "estimasi jiwa per km²" : "jiwa per km²";
+
+    const eduObj = props.sarana_pendidikan || {};
+    const hltObj = props.sarana_kesehatan || {};
+    const eduParts = [];
+    if (eduObj.paud_ra) eduParts.push(`PAUD/RA (${eduObj.paud_ra})`);
+    if (eduObj.mda_tka) eduParts.push(`MDA/TKA (${eduObj.mda_tka})`);
+    if (eduObj.sd_mi) eduParts.push(`SD/MI (${eduObj.sd_mi})`);
+    if (eduObj.sltp_mts) eduParts.push(`SLTP/MTs (${eduObj.sltp_mts})`);
+    if (eduObj.smk) eduParts.push(`SMK (${eduObj.smk})`);
+
+    const hltParts = [];
+    if (hltObj.posyandu) hltParts.push(`Posyandu (${hltObj.posyandu})`);
+    if (hltObj.pustu) hltParts.push(`Pustu (${hltObj.pustu})`);
+    if (hltObj.bidan) hltParts.push(`Bidan (${hltObj.bidan})`);
+    if (hltObj.paraji) hltParts.push(`Paraji (${hltObj.paraji})`);
+
     dom.detailContent.innerHTML = `
       <div class="dusun-hero">
         <div class="dusun-silhouette-box">${buildDusunSilhouetteSvg(feature)}</div>
         <div class="dusun-hero-text">
-          <span class="dusun-hero-kicker">Wilayah Kedusunan</span>
           <h2 class="dusun-hero-title">${escapeHtml(name)}</h2>
-          <p class="dusun-hero-sub">Desa Muncang, Kec. Sodonghilir</p>
+          <p class="dusun-hero-sub">${escapeHtml(kawilStr)}</p>
         </div>
         <button type="button" class="detail-close-fab" id="closeDetailBtn" aria-label="Tutup profil dusun">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1106,7 +1159,19 @@
         </button>
       </div>
 
-      <dl class="dusun-metrics-grid is-quad">
+      <dl class="dusun-metrics-grid is-six">
+        <div class="dusun-metric-cell">
+          <dt>Penduduk</dt>
+          <dd>${escapeHtml(popJiwaStr)}<span class="dusun-metric-note">${escapeHtml(popSubStr)}</span></dd>
+        </div>
+        <div class="dusun-metric-cell">
+          <dt>Kepadatan</dt>
+          <dd>${escapeHtml(popDensStr)}<span class="dusun-metric-note">${escapeHtml(popDensNote)}</span></dd>
+        </div>
+        <div class="dusun-metric-cell">
+          <dt>Administrasi</dt>
+          <dd>${escapeHtml(adminStr)}<span class="dusun-metric-note">Profil Desa 2026</span></dd>
+        </div>
         <div class="dusun-metric-cell">
           <dt>Luas Indikatif</dt>
           <dd>${escapeHtml(luasStr)}<span class="dusun-metric-note">${escapeHtml(pctStr)}</span></dd>
@@ -1119,21 +1184,27 @@
           <dt>Jaringan Jalan</dt>
           <dd>${escapeHtml(roadStr)}<span class="dusun-metric-note">${escapeHtml(riverNote)}</span></dd>
         </div>
-        <div class="dusun-metric-cell">
-          <dt>Lokasi Terpetakan</dt>
-          <dd>${dusunLocations.length} titik<span class="dusun-metric-note">dari ${state.locations.length} total desa</span></dd>
-        </div>
       </dl>
 
       <div class="detail-body">
-        ${catSummaryHtml ? `<div class="dusun-cat-summary">${catSummaryHtml}</div>` : ""}
-        <h3 class="dusun-loc-heading">Fasilitas &amp; Titik di ${escapeHtml(name)}</h3>
+        <dl class="dusun-official-list">
+          <div class="dusun-official-row">
+            <dt>Pendidikan</dt>
+            <dd>${escapeHtml(eduParts.length ? eduParts.join(", ") : "Belum tercatat di Profil 2026")}</dd>
+          </div>
+          <div class="dusun-official-row">
+            <dt>Kesehatan</dt>
+            <dd>${escapeHtml(hltParts.length ? hltParts.join(", ") : "Belum tercatat di Profil 2026")}</dd>
+          </div>
+        </dl>
+
+        <h3 class="dusun-loc-heading">Titik Terpetakan di ${escapeHtml(name)} (${dusunLocations.length} dari ${state.locations.length})</h3>
         ${listHtml}
         <div class="dusun-action-row">
           <button type="button" class="btn-outline" id="dusunSuggestBtn">Usulkan titik di ${escapeHtml(name)}</button>
         </div>
         <p class="dusun-disclaimer">
-          Batas dusun bersumber dari OSM (2018) yang diselaraskan ke batas BIG (2023); elevasi dari Copernicus DEM GLO-90. Data RT/RW dan kependudukan akan dilengkapi bersama Pemerintah Desa Muncang.
+          Kepala Wilayah, RW/RT, pendidikan &amp; kesehatan bersumber dari Profil Desa 2026. ${pop.isEstimate ? "Angka penduduk & kepadatan dusun merupakan estimasi proporsional dari 5.887 jiwa berdasarkan porsi 36 RT hingga sensus per dusun tersedia." : "Angka penduduk berasal dari sensus per dusun Pemerintah Desa Muncang."}
         </p>
       </div>
     `;
@@ -1953,11 +2024,250 @@
 
     const basemapLabel = CFG.basemaps[state.activeBasemap]?.label || "Peta";
     dom.printMetaContent.innerHTML = `
-      Batas Administrasi: BIG Verifikasi Teknis 2023 (Luas indikatif 8,97 km²).
-      Dusun, Jalan (21,42 km), Sungai Ci Longgan (3,50 km) &amp; Fasilitas: OpenStreetMap &amp; Kemendikdasmen.
-      Elevasi: Copernicus DEM GLO-90 (250–731 mdpl). Peta dasar: ${escapeHtml(basemapLabel)}.
-      Dicetak ${escapeHtml(dateStr)} — Program Kerja KKN Universitas Siliwangi.
+      Profil Desa Muncang 2026 (9 Dusun, 18 RW, 36 RT; 5.887 jiwa, 2.002 KK; luas profil 926,5 ha).
+      Batas Administrasi: BIG Verifikasi Teknis 2023 (BA 31.2/PBW/IGD.04.05/8/2023, poligon 8,97 km²).
+      Jalan (21,42 km), Sungai Ci Longgan (3,50 km), Elevasi Copernicus DEM (250–731 mdpl). Peta dasar: ${escapeHtml(basemapLabel)}.
+      Dicetak ${escapeHtml(dateStr)} — KKN Universitas Siliwangi &amp; Pemerintah Desa Muncang.
     `;
+  }
+
+  /* ========================================================================
+     Official Village Profile Dossier (Profil Desa Muncang Tahun 2026)
+     ======================================================================== */
+
+  function setDossierTab(tabId) {
+    state.activeDossierTab = tabId;
+    const panels = {
+      summary: dom.dossierPanelSummary,
+      economy: dom.dossierPanelEconomy,
+      gov: dom.dossierPanelGov,
+      data: dom.dossierPanelData
+    };
+
+    dom.dossierTabs?.querySelectorAll("button[data-dossier-tab]").forEach((btn) => {
+      const isMatch = btn.getAttribute("data-dossier-tab") === tabId;
+      btn.classList.toggle("is-active", isMatch);
+      btn.setAttribute("aria-selected", String(isMatch));
+    });
+
+    Object.entries(panels).forEach(([key, panel]) => {
+      if (panel) panel.hidden = key !== tabId;
+    });
+
+    if (dom.dossierScrollBody) {
+      dom.dossierScrollBody.scrollTop = 0;
+    }
+  }
+
+  function renderVillageProfileDossier(profile) {
+    if (!profile) return;
+
+    // Tab 2: Ekonomi, BUMDesa, Potensi & Infrastruktur
+    if (dom.dossierEconomyContent) {
+      const potensi = Array.isArray(profile.potensi_unggulan) ? profile.potensi_unggulan : [];
+      const bum = profile.bumdesa || {};
+      const unitUsaha = Array.isArray(bum.unit_usaha) ? bum.unit_usaha : [];
+      const pengurusBum = Array.isArray(bum.pengurus) ? bum.pengurus : [];
+      const eko = Array.isArray(profile.sarana_ekonomi) ? profile.sarana_ekonomi : [];
+      const infra = profile.infrastruktur || {};
+      const roads = Array.isArray(infra.jalan_roda_4) ? infra.jalan_roda_4 : [];
+      const bridges = Array.isArray(infra.jembatan) ? infra.jembatan : [];
+      const dams = Array.isArray(infra.dam_pertanian) ? infra.dam_pertanian : [];
+      const totalRoadM = roads.reduce((acc, r) => acc + (Number(r.panjang_m) || 0), 0);
+
+      dom.dossierEconomyContent.innerHTML = `
+        <section class="dossier-block">
+          <h3 class="info-section-title">Potensi &amp; Produk Unggulan Desa</h3>
+          <div class="potensi-list">
+            ${potensi.map((item) => `
+              <article class="potensi-item">
+                <h4 class="potensi-judul">${escapeHtml(item.judul)}</h4>
+                <p class="potensi-sektor">${escapeHtml(item.sektor)}</p>
+                <p class="potensi-desc">${escapeHtml(item.deskripsi)}</p>
+              </article>
+            `).join("")}
+          </div>
+        </section>
+
+        <section class="dossier-block">
+          <h3 class="info-section-title">${escapeHtml(bum.nama || "BUM Desa")}</h3>
+          <p class="dossier-submeta">SK Kepengurusan No. ${escapeHtml(bum.nomor_sk || "-")} &bull; Periode ${escapeHtml(bum.periode || "-")}</p>
+          <p class="dossier-copy">${escapeHtml(bum.deskripsi || "")}</p>
+          <ul class="bumdes-units">
+            ${unitUsaha.map((u) => `
+              <li>
+                <strong>${escapeHtml(u.nama)}</strong>
+                <span>${escapeHtml(u.deskripsi)}</span>
+              </li>
+            `).join("")}
+          </ul>
+          <details class="infra-accordion">
+            <summary>Susunan Kepengurusan BUMDesa (${pengurusBum.length} orang)</summary>
+            <table class="civic-table">
+              <thead><tr><th>Jabatan</th><th>Nama</th></tr></thead>
+              <tbody>
+                ${pengurusBum.map((p) => `<tr><td>${escapeHtml(p.jabatan)}</td><td><strong>${escapeHtml(p.nama)}</strong></td></tr>`).join("")}
+              </tbody>
+            </table>
+          </details>
+        </section>
+
+        <section class="dossier-block">
+          <h3 class="info-section-title">Sarana Ekonomi &amp; Tenaga Kerja (Profil 2026)</h3>
+          <table class="civic-table">
+            <thead>
+              <tr>
+                <th>Sektor / Potensi</th>
+                <th class="is-num">Unit</th>
+                <th class="is-num">Tenaga Kerja</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${eko.map((row) => `
+                <tr>
+                  <td>${escapeHtml(row.jenis)}</td>
+                  <td class="is-num">${row.unit != null ? formatNumberId(row.unit, 0) : "—"}</td>
+                  <td class="is-num">${formatNumberId(row.tenaga_kerja, 0)} org</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </section>
+
+        <section class="dossier-block">
+          <h3 class="info-section-title">Inventaris Infrastruktur Desa (Profil 2026)</h3>
+          <div class="infra-stack">
+            <details class="infra-accordion">
+              <summary>12 Ruas Jalan Roda 4 (${formatNumberId(Math.round((totalRoadM / 1000) * 100) / 100, 2)} km)</summary>
+              <table class="civic-table">
+                <thead><tr><th>Ruas Jalan</th><th class="is-num">Panjang</th><th>Konstruksi</th></tr></thead>
+                <tbody>
+                  ${roads.map((r) => `
+                    <tr>
+                      <td>${escapeHtml(r.ruas)}</td>
+                      <td class="is-num">${formatNumberId(r.panjang_m, 0)} m</td>
+                      <td>${escapeHtml(r.konstruksi)}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </details>
+
+            <details class="infra-accordion">
+              <summary>${bridges.length} Jembatan Permanen</summary>
+              <table class="civic-table">
+                <thead><tr><th>Nama Jembatan</th><th class="is-num">Panjang</th><th>Konstruksi</th></tr></thead>
+                <tbody>
+                  ${bridges.map((b) => `
+                    <tr>
+                      <td>${escapeHtml(b.nama)}</td>
+                      <td class="is-num">${formatNumberId(b.panjang_m, 0)} m</td>
+                      <td>${escapeHtml(b.konstruksi)}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </details>
+
+            <details class="infra-accordion">
+              <summary>${dams.length} Dam / Sumber Air Pertanian</summary>
+              <table class="civic-table">
+                <thead><tr><th>Nama Dam</th><th class="is-num">Lebar</th><th>Konstruksi</th></tr></thead>
+                <tbody>
+                  ${dams.map((d) => `
+                    <tr>
+                      <td>${escapeHtml(d.nama)}</td>
+                      <td class="is-num">${formatNumberId(d.lebar_m, 0)} m</td>
+                      <td>${escapeHtml(d.konstruksi)}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </details>
+          </div>
+        </section>
+      `;
+    }
+
+    // Tab 3: Pemerintahan Desa, 9 Kepala Wilayah (Clickable to Map!), BPD & Arah Kebijakan
+    if (dom.dossierGovContent) {
+      const gov = profile.pemerintahan || {};
+      const perangkat = Array.isArray(gov.pimpinan_perangkat) ? gov.pimpinan_perangkat : [];
+      const kawils = Array.isArray(gov.kepala_wilayah) ? gov.kepala_wilayah : [];
+      const bpd = Array.isArray(gov.bpd) ? gov.bpd : [];
+      const policy = profile.kebijakan_pembangunan || {};
+      const misi = Array.isArray(policy.misi) ? policy.misi : [];
+      const prioritas = Array.isArray(policy.prioritas) ? policy.prioritas : [];
+
+      dom.dossierGovContent.innerHTML = `
+        <section class="dossier-block">
+          <h3 class="info-section-title">9 Kepala Wilayah (Klik untuk Fokus ke Dusun)</h3>
+          <ul class="kawil-list">
+            ${kawils.map((k) => `
+              <li>
+                <button type="button" class="kawil-btn" data-focus-dusun="${escapeHtml(k.dusun)}">
+                  <span class="kawil-main">
+                    <strong>${escapeHtml(k.dusun)}</strong>
+                    <span>${escapeHtml(k.nama)}</span>
+                  </span>
+                  <span class="kawil-meta">${k.rw} RW, ${k.rt} RT</span>
+                </button>
+              </li>
+            `).join("")}
+          </ul>
+        </section>
+
+        <section class="dossier-block">
+          <h3 class="info-section-title">Aparatur Pemerintah Desa (${perangkat.length} orang)</h3>
+          <table class="civic-table">
+            <thead><tr><th>Jabatan</th><th>Nama</th></tr></thead>
+            <tbody>
+              ${perangkat.map((p) => `<tr><td>${escapeHtml(p.jabatan)}</td><td><strong>${escapeHtml(p.nama)}</strong></td></tr>`).join("")}
+            </tbody>
+          </table>
+        </section>
+
+        <section class="dossier-block">
+          <details class="infra-accordion">
+            <summary>Badan Permusyawaratan Desa / BPD (${bpd.length} orang)</summary>
+            <table class="civic-table">
+              <thead><tr><th>Jabatan</th><th>Nama</th></tr></thead>
+              <tbody>
+                ${bpd.map((p) => `<tr><td>${escapeHtml(p.jabatan)}</td><td><strong>${escapeHtml(p.nama)}</strong></td></tr>`).join("")}
+              </tbody>
+            </table>
+          </details>
+        </section>
+
+        <section class="dossier-block">
+          <h3 class="info-section-title">Misi &amp; Arah Pembangunan (5 Tahun)</h3>
+          <ul class="policy-list">
+            ${misi.map((m) => `<li>${escapeHtml(m)}</li>`).join("")}
+          </ul>
+          <details class="infra-accordion">
+            <summary>Prioritas Pembangunan Desa (${prioritas.length} program)</summary>
+            <ul class="policy-list is-nested">
+              ${prioritas.map((pr) => `<li>${escapeHtml(pr)}</li>`).join("")}
+            </ul>
+          </details>
+        </section>
+      `;
+
+      dom.dossierGovContent.querySelectorAll("button[data-focus-dusun]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const dusunName = btn.getAttribute("data-focus-dusun");
+          dom.infoModalBackdrop.hidden = true;
+          if (!state.showDusun) {
+            state.showDusun = true;
+            dom.toggleDusunCheckbox.checked = true;
+            if (state.dusunGroup && !state.map.hasLayer(state.dusunGroup)) {
+              state.dusunGroup.addTo(state.map);
+            }
+          }
+          selectDusun(dusunName);
+        });
+      });
+    }
   }
 
   function enterPrintMode() {
@@ -2176,9 +2486,11 @@
       </div>
 
       <div class="detail-body">
-        <div class="detail-tags">
-          <span class="tag-cat" style="background-color:${loc.categoryObj.color};">${escapeHtml(loc.categoryObj.label)}</span>
-          <span class="tag-status ${isVerified ? "is-verified" : "is-pending"}">${escapeHtml(statusLabel)}</span>
+        <div class="detail-kicker-line">
+          <span class="detail-cat-dot" style="background-color:${loc.categoryObj.color};" aria-hidden="true"></span>
+          <span class="detail-cat-text">${escapeHtml(loc.categoryObj.label)}</span>
+          <span class="detail-kicker-sep" aria-hidden="true">/</span>
+          <span class="detail-status-text">${escapeHtml(statusLabel)}</span>
         </div>
 
         <h2 class="detail-title">${escapeHtml(loc.nama)}</h2>
@@ -2475,18 +2787,23 @@
     dom.loadingVeil.classList.remove("is-hidden");
 
     try {
-      const [boundaryGeoJson, locationsGeoJson, dusunGeoJson, riversGeoJson, roadsGeoJson] = await Promise.all([
+      const [boundaryGeoJson, locationsGeoJson, dusunGeoJson, riversGeoJson, roadsGeoJson, profileJson] = await Promise.all([
         fetchJson(CFG.dataPaths.boundary),
         fetchJson(CFG.dataPaths.locations),
         fetchJson(CFG.dataPaths.dusunBoundary).catch(() => null),
         fetchJson(CFG.dataPaths.rivers).catch(() => null),
-        fetchJson(CFG.dataPaths.roads).catch(() => null)
+        fetchJson(CFG.dataPaths.roads).catch(() => null),
+        fetchJson(CFG.dataPaths.profile).catch(() => null)
       ]);
 
       renderBoundaryAndCutout(boundaryGeoJson);
       if (dusunGeoJson) renderDusunBoundaries(dusunGeoJson);
       if (riversGeoJson) renderRivers(riversGeoJson);
       if (roadsGeoJson) renderRoads(roadsGeoJson);
+      if (profileJson) {
+        state.villageProfile = profileJson;
+        renderVillageProfileDossier(profileJson);
+      }
       state.locations = normalizeLocations(locationsGeoJson);
       syncAll();
       dom.loadingVeil.classList.add("is-hidden");
@@ -2742,7 +3059,12 @@
     dom.fitBoundaryBtn.addEventListener("click", () => fitToBoundary(true));
     dom.locateUserBtn.addEventListener("click", () => locateUser());
 
-    // Info Modal
+    // Info / Village Profile Dossier Modal
+    dom.dossierTabs?.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-dossier-tab]");
+      if (!btn) return;
+      setDossierTab(btn.getAttribute("data-dossier-tab"));
+    });
     dom.openInfoModalBtn.addEventListener("click", () => {
       dom.infoModalBackdrop.hidden = false;
       dom.closeInfoModalBtn.focus();

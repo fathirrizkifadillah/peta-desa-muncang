@@ -1437,9 +1437,6 @@ a:focus-visible,
   margin: 0;
   padding: 0;
   border-top: 1px solid var(--border);
-  max-height: 210px;
-  overflow-y: auto;
-  scrollbar-width: thin;
 }
 
 .dusun-loc-item {
@@ -2083,20 +2080,21 @@ a:focus-visible,
 }
 
 .thematic-grid {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
 }
 
 .thematic-opt {
-  min-height: 36px;
+  min-height: 40px;
   padding: 6px 10px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--r-pill);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
   background: var(--surface);
   color: var(--ink);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
+  text-align: left;
   transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out;
 }
 
@@ -2110,7 +2108,7 @@ a:focus-visible,
   color: #ffffff;
 }
 
-/* Thematic Metric Sub-label on Dusun Polygons */
+/* Thematic Metric Sub-label on Dusun Polygons (Pure Cartographic Halo, Zero Sticker Boxes) */
 .dusun-label-text {
   text-align: center;
   line-height: 1.15;
@@ -2119,35 +2117,52 @@ a:focus-visible,
 .dusun-label-metric {
   display: block;
   margin-top: 1px;
-  font-size: 9.5px;
+  font-size: 10px;
   font-weight: 800;
   color: var(--brand);
   font-variant-numeric: tabular-nums;
 }
 
 .atlas-stage.is-satellite .dusun-label-metric {
-  color: #ffffff;
+  color: #f2af4a;
 }
 
 .atlas-stage.is-thematic .dusun-label-text {
   opacity: 1 !important;
   color: var(--brand);
+  font-size: 11px;
   font-weight: 800;
-  padding: 2px 6px;
-  border-radius: 5px;
-  background: rgba(255, 255, 255, 0.9);
-  border: 1px solid rgba(20, 43, 68, 0.16);
-  text-shadow: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-shadow:
+    0 0 3px #ffffff,
+    0 0 6px #ffffff,
+    1px 1px 0 #ffffff,
+    -1px -1px 0 #ffffff,
+    1px -1px 0 #ffffff,
+    -1px 1px 0 #ffffff;
 }
 
 .atlas-stage.is-thematic.is-satellite .dusun-label-text {
   color: #ffffff;
-  background: rgba(13, 22, 33, 0.84);
-  border-color: rgba(242, 175, 74, 0.45);
+  background: transparent;
+  border: 0;
+  text-shadow:
+    0 1px 3px rgba(13, 22, 33, 0.95),
+    0 0 6px rgba(13, 22, 33, 0.95),
+    1px 1px 0 rgba(13, 22, 33, 0.9),
+    -1px -1px 0 rgba(13, 22, 33, 0.9);
 }
 
 .atlas-stage.is-thematic .pin-anchor:not(.is-selected) {
-  opacity: 0.78;
+  opacity: 0.45;
+  transform: scale(0.76);
+}
+
+.atlas-stage.is-thematic .pin-anchor:not(.is-selected):hover {
+  opacity: 0.96;
+  transform: translateY(-4px) scale(1);
 }
 
 /* Dynamic Cartographic Thematic Legend (Bottom-Left above Stamp) */
@@ -2247,20 +2262,21 @@ a:focus-visible,
 }
 
 .nearest-chip-row {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 5px;
 }
 
 .nearest-chip {
-  min-height: 34px;
-  padding: 5px 9px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--r-pill);
+  min-height: 36px;
+  padding: 6px 9px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
   background: var(--surface);
   color: var(--ink);
-  font-size: 11.5px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
   transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out;
 }
 
@@ -2270,16 +2286,16 @@ a:focus-visible,
   color: #ffffff;
 }
 
-/* Enhanced 2x2 Hairline Metrics Grid in Dusun Profile Card */
-.dusun-metrics-grid.is-quad {
+/* Enhanced 2x3 Hairline Metrics Grid in Dusun Profile Card */
+.dusun-metrics-grid.is-six {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.dusun-metrics-grid.is-quad .dusun-metric-cell:nth-child(odd) {
+.dusun-metrics-grid.is-six .dusun-metric-cell:nth-child(odd) {
   border-left: 0;
 }
 
-.dusun-metrics-grid.is-quad .dusun-metric-cell:nth-child(n+3) {
+.dusun-metrics-grid.is-six .dusun-metric-cell:nth-child(n + 3) {
   border-top: 1px solid var(--border);
 }
 
@@ -2384,15 +2400,12 @@ a:focus-visible,
   font-variant-numeric: tabular-nums;
 }
 
-.suggest-dusun-badge {
-  display: inline-block;
-  margin-top: 3px;
-  padding: 2px 7px;
-  border-radius: 5px;
-  background: var(--verified-bg);
-  color: var(--verified-ink);
-  font-size: 11px;
-  font-weight: 700;
+.suggest-dusun-text {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-secondary);
 }
 
 .suggest-outside-note {
@@ -2586,13 +2599,10 @@ a:focus-visible,
   flex: 1 1 320px;
 }
 
-.print-controls-badge {
-  padding: 4px 9px;
-  border-radius: var(--r-pill);
-  background: var(--brand);
-  color: #ffffff;
-  font-size: 11.5px;
-  font-weight: 700;
+.print-controls-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--brand);
   white-space: nowrap;
 }
 
@@ -2927,6 +2937,479 @@ a:focus-visible,
     gap: 12px !important;
     padding-top: 6px;
     border-top: 1.5px solid #142b44;
+  }
+}
+
+/* ==========================================================================
+   v6 Additions: Official Profil Desa 2026 Civic Dossier (4-Tab Modal)
+   & Enhanced Dusun Official Facilities Block
+   ========================================================================== */
+
+/* Clean Typographic Metadata Line in Location Detail Card (Replaces Badge Soup) */
+.detail-kicker-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.detail-cat-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.detail-cat-text {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.detail-kicker-sep {
+  color: var(--border-strong);
+}
+
+.detail-status-text {
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+/* Clean Hairline Official Facilities List inside Dusun Profile Card */
+.dusun-official-list {
+  margin: 0 0 14px;
+  padding: 0;
+  border-top: 1px solid var(--border);
+}
+
+.dusun-official-row {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr);
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 12.5px;
+}
+
+.dusun-official-row dt {
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.dusun-official-row dd {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 500;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 4-Tab Official Village Dossier Modal */
+.info-modal.is-dossier {
+  max-width: 580px;
+  max-height: min(88dvh, 720px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.dossier-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 8px 14px;
+  background: var(--surface-muted);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.dossier-tab {
+  min-height: 38px;
+  padding: 6px 11px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 12.5px;
+  font-weight: 700;
+  transition: background-color 120ms ease-out, color 120ms ease-out;
+}
+
+.dossier-tab:hover {
+  background: rgba(20, 43, 68, 0.06);
+  color: var(--ink);
+}
+
+.dossier-tab.is-active {
+  background: var(--brand);
+  color: #ffffff;
+}
+
+.info-modal-scroll {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.info-modal-footer {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 11px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.dossier-lead {
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+}
+
+.dossier-loading-note {
+  margin: 12px 0;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+
+/* 2x2 Hairline Demographic KPI Strip (No Boxed Cards) */
+.demo-kpi-grid {
+  margin: 0 0 14px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-muted);
+  border-radius: var(--r-sm);
+  overflow: hidden;
+}
+
+.demo-kpi-cell {
+  padding: 10px 12px;
+  min-width: 0;
+}
+
+.demo-kpi-cell:nth-child(even) {
+  border-left: 1px solid var(--border);
+}
+
+.demo-kpi-cell:nth-child(n + 3) {
+  border-top: 1px solid var(--border);
+}
+
+.demo-kpi-cell dt {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.demo-kpi-cell dd {
+  margin: 2px 0 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.demo-kpi-cell dd span {
+  display: block;
+  margin-top: 1px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+/* Land Use Proportional Bar */
+.landuse-bar {
+  display: flex;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--surface-muted);
+  gap: 2px;
+}
+
+.landuse-seg.is-darat {
+  background: var(--brand);
+}
+
+.landuse-seg.is-sawah {
+  background: var(--accent);
+}
+
+.landuse-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-top: 7px;
+  font-size: 12px;
+  color: var(--ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.landuse-legend strong {
+  color: var(--ink);
+}
+
+.landuse-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+
+.landuse-dot.is-darat {
+  background: var(--brand);
+}
+
+.landuse-dot.is-sawah {
+  background: var(--accent);
+}
+
+/* Economy, Potensi, BUMDesa & Governance Sections */
+.dossier-block + .dossier-block {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.dossier-submeta {
+  margin: -4px 0 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--accent-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.dossier-copy {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+}
+
+.potensi-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border);
+}
+
+.potensi-item {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.potensi-judul {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.potensi-sektor {
+  margin: 2px 0 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.potensi-desc {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+.bumdes-units {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.bumdes-units li {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.bumdes-units strong {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.bumdes-units span {
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--ink-secondary);
+}
+
+/* Clean Hairline Civic Data Tables */
+.civic-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.civic-table th,
+.civic-table td {
+  padding: 7px 6px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.civic-table th {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  background: var(--surface-muted);
+}
+
+.civic-table .is-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Collapsible Infrastructure Accordions */
+.infra-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.infra-accordion {
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.infra-accordion summary {
+  min-height: 44px;
+  padding: 9px 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  background: var(--surface-muted);
+}
+
+.infra-accordion[open] summary {
+  border-bottom: 1px solid var(--border);
+}
+
+.infra-accordion .civic-table td,
+.infra-accordion .civic-table th {
+  padding-left: 10px;
+  padding-right: 10px;
+}
+
+/* Clickable 9 Kepala Wilayah List */
+.kawil-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--border);
+}
+
+.kawil-list li {
+  border-bottom: 1px solid var(--border);
+}
+
+.kawil-btn {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 6px;
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  border-radius: 6px;
+}
+
+.kawil-btn:hover {
+  background: var(--accent-wash);
+}
+
+.kawil-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.kawil-main strong {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.kawil-main span {
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+
+.kawil-meta {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.policy-list {
+  margin: 0 0 10px;
+  padding-left: 18px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+}
+
+.policy-list li + li {
+  margin-top: 5px;
+}
+
+.policy-list.is-nested {
+  margin: 0;
+  padding: 10px 14px 10px 28px;
+}
+
+@media (max-width: 680px) {
+  .thematic-opt,
+  .nearest-chip,
+  .dossier-tab {
+    min-height: 44px;
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+
+  .bumdes-units {
+    grid-template-columns: 1fr;
+  }
+
+  .info-modal-footer {
+    grid-template-columns: 1fr;
   }
 }
 

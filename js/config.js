@@ -15,7 +15,8 @@ window.MUNCANG_CONFIG = {
     dusunBoundary: "data/batas-dusun-muncang.geojson",
     locations: "data/lokasi-desa.geojson",
     roads: "data/jalan-muncang.geojson",
-    rivers: "data/sungai-muncang.geojson"
+    rivers: "data/sungai-muncang.geojson",
+    profile: "data/profil-desa-muncang.json"
   },
 
   map: {
@@ -66,50 +67,74 @@ window.MUNCANG_CONFIG = {
       source: ""
     },
     {
-      id: "elevasi",
-      label: "Elevasi",
-      title: "Ketinggian Rata-rata Dusun (mdpl)",
-      unit: "mdpl",
-      decimals: 0,
-      ramp: ["#ECE6D7", "#DEC89F", "#CE9B60", "#B56A2B", "#7C3B17"],
-      source: "Copernicus DEM GLO-90 (136 titik sampel)"
-    },
-    {
-      id: "luas",
-      label: "Luas",
-      title: "Luas Wilayah per Dusun (km²)",
-      unit: "km²",
-      decimals: 2,
-      ramp: ["#E5EDF4", "#B8CEE1", "#7BA1C5", "#3E6E9D", "#142B44"],
-      source: "Poligon dusun diselaraskan ke BIG 2023"
-    },
-    {
-      id: "jalan",
-      label: "Jalan",
-      title: "Panjang Jalan Tercatat (km)",
-      unit: "km",
-      decimals: 2,
-      ramp: ["#E5EDF4", "#B8CEE1", "#7BA1C5", "#3E6E9D", "#142B44"],
-      source: "Jaringan jalan OpenStreetMap v0.6"
-    },
-    {
-      id: "titik",
-      label: "Titik",
-      title: "Sebaran Lokasi Terpetakan",
-      unit: "titik",
+      id: "kepadatan",
+      label: "Kepadatan",
+      title: "Kepadatan Penduduk per Dusun (jiwa/km²)",
+      unit: "jiwa/km²",
+      shortUnit: "/km²",
       decimals: 0,
       ramp: ["#E5EDF4", "#B8CEE1", "#7BA1C5", "#3E6E9D", "#142B44"],
-      source: "Data lokasi terverifikasi (live)"
+      source: "Estimasi proporsional 5.887 jiwa / 36 RT (Profil 2026) & luas BIG"
     },
     {
       id: "penduduk",
       label: "Penduduk",
       title: "Jumlah Penduduk per Dusun (jiwa)",
       unit: "jiwa",
+      shortUnit: "jiwa",
       decimals: 0,
-      optional: true,
       ramp: ["#E5EDF4", "#B8CEE1", "#7BA1C5", "#3E6E9D", "#142B44"],
-      source: "Data kependudukan Pemerintah Desa Muncang"
+      source: "Estimasi proporsional 5.887 jiwa berdasarkan porsi 36 RT (Profil 2026)"
+    },
+    {
+      id: "rt",
+      label: "RT / RW",
+      title: "Jumlah RT per Dusun (Profil 2026)",
+      unit: "RT",
+      shortUnit: "RT",
+      decimals: 0,
+      ramp: ["#E5EDF4", "#B8CEE1", "#7BA1C5", "#3E6E9D", "#142B44"],
+      source: "Profil Desa Muncang Tahun 2026 (18 RW, 36 RT)"
+    },
+    {
+      id: "pendidikan",
+      label: "Pendidikan",
+      title: "Satuan Pendidikan Resmi per Dusun",
+      unit: "unit",
+      shortUnit: "unit",
+      decimals: 0,
+      ramp: ["#F5EFE6", "#E9D1AF", "#DBA86A", "#C86D14", "#8A4608"],
+      source: "Profil Desa Muncang 2026 (PAUD/RA, MDA/TKA, SD/MI, SLTP, SMK)"
+    },
+    {
+      id: "kesehatan",
+      label: "Kesehatan",
+      title: "Sarana Kesehatan Resmi per Dusun",
+      unit: "sarana",
+      shortUnit: "sarana",
+      decimals: 0,
+      ramp: ["#F5ECEE", "#E6C5CC", "#D48E9D", "#BA4E63", "#8E1D31"],
+      source: "Profil Desa Muncang 2026 (Posyandu, Pustu, Bidan, Paraji)"
+    },
+    {
+      id: "elevasi",
+      label: "Elevasi",
+      title: "Ketinggian Rata-rata Dusun (mdpl)",
+      unit: "mdpl",
+      shortUnit: "mdpl",
+      decimals: 0,
+      ramp: ["#ECE6D7", "#DEC89F", "#CE9B60", "#B56A2B", "#7C3B17"],
+      source: "Copernicus DEM GLO-90 (136 titik sampel)"
+    },
+    {
+      id: "jalan",
+      label: "Jalan",
+      title: "Panjang Jalan Tercatat (km)",
+      unit: "km",
+      shortUnit: "km",
+      decimals: 2,
+      ramp: ["#E5EDF4", "#B8CEE1", "#7BA1C5", "#3E6E9D", "#142B44"],
+      source: "Jaringan jalan OpenStreetMap v0.6"
     }
   ],
 

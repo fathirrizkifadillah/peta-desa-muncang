@@ -1,0 +1,202 @@
+{
+  "metadata": {
+    "sumber": "Profil Desa Muncang Tahun 2026 (Pemerintah Desa Muncang, Kec. Sodonghilir, Kab. Tasikmalaya)",
+    "tanggal_pengesahan": "2025-12-31",
+    "pengesah": "Drs. Heryanto (Kepala Desa Muncang)",
+    "catatan_validasi": "Seluruh angka bersumber langsung dari dokumen resmi Profil Desa Muncang Tahun 2026. Luas administratif tercatat 926,5 ha (662 ha darat + 264,5 ha sawah), sedangkan luas poligon digital BIG Verifikasi Teknis 2023 adalah 8,97 km² (897,3 ha)."
+  },
+  "identitas": {
+    "nama_desa": "Desa Muncang",
+    "kecamatan": "Sodonghilir",
+    "kabupaten": "Tasikmalaya",
+    "provinsi": "Jawa Barat",
+    "kode_kemendagri": "32.06.12.2007",
+    "kode_pos": "46473",
+    "tahun_profil": 2026,
+    "tipologi": "Desa perbukitan di sebelah timur ibu kota Kecamatan Sodonghilir, terbelah aliran Sungai Ci Longgan menjadi wilayah utara dan selatan.",
+    "jarak_kecamatan_km": 5,
+    "waktu_tempuh_kecamatan": "± 10–15 menit",
+    "kepala_desa": "Drs. Heryanto",
+    "sekretaris_desa": "Cuncun Riswanto"
+  },
+  "wilayah": {
+    "luas_profil_ha": 926.5,
+    "luas_big_km2": 8.97,
+    "tanah_darat_ha": 662.0,
+    "tanah_sawah_ha": 264.5,
+    "perumahan_ha": 49.5,
+    "lain_lain_ha": 152.0,
+    "jumlah_dusun": 9,
+    "jumlah_rw": 18,
+    "jumlah_rt": 36,
+    "batas": {
+      "utara": "Desa Luyubakti (Kec. Puspahiang)",
+      "timur": "Desa Leuwidulang & Pakalongan (Kec. Sodonghilir)",
+      "selatan": "Desa Cipaingeun & Raksajaya (Kec. Sodonghilir)",
+      "barat": "Desa Cikalong (Kec. Sodonghilir)"
+    }
+  },
+  "demografi": {
+    "periode": "Akhir Tahun 2025",
+    "jumlah_jiwa": 5887,
+    "laki_laki": 3034,
+    "perempuan": 2853,
+    "kepala_keluarga": 2002,
+    "anggota_keluarga": 3885
+  },
+  "bumdesa": {
+    "nama": "BUM Desa \"Mekar Mandiri\"",
+    "nomor_sk": "141/34/DS/SK/X/2024",
+    "periode": "2024–2029",
+    "deskripsi": "Badan usaha milik Pemerintah Desa dan masyarakat Desa Muncang untuk mengembangkan potensi ekonomi lokal, mendorong kemandirian usaha warga, serta meningkatkan Pendapatan Asli Desa.",
+    "unit_usaha": [
+      {
+        "nama": "Penjualan ATK",
+        "deskripsi": "Menyediakan alat tulis dan perlengkapan kantor bagi warga, sekolah, dan administrasi pemerintahan desa."
+      },
+      {
+        "nama": "Penyewaan Alat Molen Cor",
+        "deskripsi": "Jasa penyewaan molen cor untuk mendukung pembangunan rumah, fasilitas umum, dan konstruksi warga."
+      },
+      {
+        "nama": "Pembesaran Ikan & Sapi",
+        "deskripsi": "Unit usaha peternakan dan perikanan berbasis sumber daya lokal desa."
+      },
+      {
+        "nama": "Penjualan Pupuk",
+        "deskripsi": "Menyediakan sarana produksi pupuk untuk pertanian dan perkebunan warga Desa Muncang."
+      }
+    ],
+    "pengurus": [
+      { "jabatan": "Penasehat", "nama": "Drs. Heryanto (Kepala Desa Muncang)" },
+      { "jabatan": "Direktur", "nama": "Mulyadi" },
+      { "jabatan": "Sekretaris", "nama": "Nelawati Agres" },
+      { "jabatan": "Bendahara", "nama": "Dini Nurfatwa" },
+      { "jabatan": "Kepala Unit Usaha 1", "nama": "I Dimas Yanuar Rachmatillah" },
+      { "jabatan": "Kepala Unit Usaha 2", "nama": "Muhamad Yamin" },
+      { "jabatan": "Pengawas", "nama": "Herlan" }
+    ]
+  },
+  "potensi_unggulan": [
+    {
+      "judul": "Sentra Kerajinan Alas Kaki & Sepatu \"Zeintin\"",
+      "sektor": "UMKM & Wisata Edukasi Kerajinan",
+      "deskripsi": "Sentra pengrajin alas kaki dan sepatu lokal yang diarahkan menjadi produk unggulan desa sekaligus wisata edukasi proses pembuatan sepatu dari pemilihan bahan, pola, perakitan, hingga finishing."
+    },
+    {
+      "judul": "Wisata Edukasi Kesenian Tradisional",
+      "sektor": "Budaya & Sanggar Seni",
+      "deskripsi": "Kekayaan kesenian tradisional Desa Muncang meliputi Lais, Gamelan tradisional, dan Pencak Silat yang berpotensi dikembangkan menjadi pertunjukan budaya, pelatihan singkat, dan festival desa."
+    },
+    {
+      "judul": "Wisata Air & Alam (Sungai Ci Longgan & Kawasan Curug Epot)",
+      "sektor": "Ekowisata & Rekreasi Alam",
+      "deskripsi": "Aliran Sungai Ci Longgan yang membelah desa serta akses menuju kawasan air terjun Curug Epot di perbatasan utara diarahkan sebagai ekowisata pedesaan berbasis kelestarian lingkungan."
+    }
+  ],
+  "sarana_ekonomi": [
+    { "jenis": "Peternakan", "unit": null, "tenaga_kerja": 156 },
+    { "jenis": "Warung", "unit": 48, "tenaga_kerja": 88 },
+    { "jenis": "Perkebunan Teh", "unit": null, "tenaga_kerja": 56 },
+    { "jenis": "Buah-buahan", "unit": null, "tenaga_kerja": 37 },
+    { "jenis": "Industri Meubelair", "unit": 6, "tenaga_kerja": 24 },
+    { "jenis": "Pedagang Hasil Bumi", "unit": null, "tenaga_kerja": 23 },
+    { "jenis": "Perikanan", "unit": null, "tenaga_kerja": 22 },
+    { "jenis": "Jasa", "unit": null, "tenaga_kerja": 18 }
+  ],
+  "infrastruktur": {
+    "pasar_desa": false,
+    "jalan_roda_4": [
+      { "ruas": "SMPN 2 – Citiwu", "panjang_m": 3650, "konstruksi": "Rabat beton" },
+      { "ruas": "Parakantilu – Manglid", "panjang_m": 3200, "konstruksi": "Aspal / batu" },
+      { "ruas": "Citiwu – Nagrog", "panjang_m": 2780, "konstruksi": "Aspal" },
+      { "ruas": "Cipeureu – Pasirsalam", "panjang_m": 2350, "konstruksi": "Aspal" },
+      { "ruas": "Nagrog – Cihaseum – Parakantilu", "panjang_m": 2350, "konstruksi": "Aspal" },
+      { "ruas": "Pasirsalam – Manglid – Pakalongan", "panjang_m": 2345, "konstruksi": "Rabat beton / aspal" },
+      { "ruas": "Cipende – Kaduagung", "panjang_m": 2235, "konstruksi": "Aspal" },
+      { "ruas": "Cininda – Cilangkap", "panjang_m": 1650, "konstruksi": "Rabat beton" },
+      { "ruas": "Cihaseum – Ciakar", "panjang_m": 1200, "konstruksi": "Aspal" },
+      { "ruas": "Rancabungur – Ciroyom", "panjang_m": 1100, "konstruksi": "Rabat beton / aspal" },
+      { "ruas": "Nagrog – Pencut", "panjang_m": 900, "konstruksi": "Aspal / batu" },
+      { "ruas": "Godang – Cipende", "panjang_m": 565, "konstruksi": "Aspal" }
+    ],
+    "jembatan": [
+      { "nama": "Parakantilu Peuntas", "panjang_m": 66, "konstruksi": "Permanen" },
+      { "nama": "Tonjong Parakantilu", "panjang_m": 24, "konstruksi": "Permanen" },
+      { "nama": "Cipicung", "panjang_m": 14, "konstruksi": "Permanen" },
+      { "nama": "Bebedahan Parakantilu", "panjang_m": 13, "konstruksi": "Permanen" },
+      { "nama": "Cikuya Muncang", "panjang_m": 12, "konstruksi": "Permanen" },
+      { "nama": "Cipager Cininda", "panjang_m": 12, "konstruksi": "Permanen" },
+      { "nama": "Sawo Cisindang", "panjang_m": 9, "konstruksi": "Permanen" },
+      { "nama": "Cihaseum", "panjang_m": 6, "konstruksi": "Permanen" },
+      { "nama": "Karamat Ciroyom", "panjang_m": 5, "konstruksi": "Permanen" }
+    ],
+    "dam_pertanian": [
+      { "nama": "Batubelah", "lebar_m": 15, "konstruksi": "Permanen" },
+      { "nama": "Cipager", "lebar_m": 14, "konstruksi": "Batu-batu" },
+      { "nama": "Curug", "lebar_m": 6, "konstruksi": "Permanen" },
+      { "nama": "Ciruum", "lebar_m": 6, "konstruksi": "Permanen" },
+      { "nama": "Cipicung 2", "lebar_m": 6, "konstruksi": "Permanen" },
+      { "nama": "Subah", "lebar_m": 5, "konstruksi": "Permanen" },
+      { "nama": "Cikuya 1", "lebar_m": 5, "konstruksi": "Permanen" },
+      { "nama": "Cikuya 2", "lebar_m": 5, "konstruksi": "Permanen" },
+      { "nama": "Ciroyom", "lebar_m": 5, "konstruksi": "Permanen" },
+      { "nama": "Cipicung 1", "lebar_m": 5, "konstruksi": "Permanen" },
+      { "nama": "Jolok", "lebar_m": 4, "konstruksi": "Permanen" },
+      { "nama": "Cininda", "lebar_m": 4, "konstruksi": "Permanen" },
+      { "nama": "Curug Cikuya", "lebar_m": 4, "konstruksi": "Permanen" }
+    ]
+  },
+  "pemerintahan": {
+    "pimpinan_perangkat": [
+      { "nama": "Drs. Heryanto", "jabatan": "Kepala Desa", "jk": "L" },
+      { "nama": "Cuncun Riswanto", "jabatan": "Sekretaris Desa", "jk": "L" },
+      { "nama": "Dini Agustina", "jabatan": "Kaur TU dan Umum", "jk": "P" },
+      { "nama": "Asep Kurniawan", "jabatan": "Kaur Keuangan", "jk": "L" },
+      { "nama": "Muhammad Iqbal Yasir", "jabatan": "Kaur Perencanaan", "jk": "L" },
+      { "nama": "Andri Andiansah", "jabatan": "Kasi Pemerintahan", "jk": "L" },
+      { "nama": "Rinta Rikarda", "jabatan": "Kasi Kesejahteraan", "jk": "L" },
+      { "nama": "Rani Handayani", "jabatan": "Kasi Pelayanan", "jk": "P" },
+      { "nama": "Lia Nurlianti", "jabatan": "Operator Desa", "jk": "P" },
+      { "nama": "Wulan Sari", "jabatan": "Staf", "jk": "P" },
+      { "nama": "Sobihat", "jabatan": "Staf", "jk": "L" }
+    ],
+    "kepala_wilayah": [
+      { "dusun": "Dusun Muncang", "nama": "Kusnadi", "jk": "L", "rw": 3, "rt": 6 },
+      { "dusun": "Dusun Cipende", "nama": "Davi Jangga Mario", "jk": "L", "rw": 3, "rt": 6 },
+      { "dusun": "Dusun Sindangjaya", "nama": "Reni Lestari", "jk": "P", "rw": 2, "rt": 4 },
+      { "dusun": "Dusun Ciroyom", "nama": "Roby Nursyam P", "jk": "L", "rw": 2, "rt": 5 },
+      { "dusun": "Dusun Parakantilu", "nama": "Pajar Aprian", "jk": "L", "rw": 2, "rt": 3 },
+      { "dusun": "Dusun Cininda", "nama": "Ateng", "jk": "L", "rw": 2, "rt": 3 },
+      { "dusun": "Dusun Cipicung", "nama": "Wisnu Gunawan", "jk": "L", "rw": 1, "rt": 3 },
+      { "dusun": "Dusun Nagrog", "nama": "Doni", "jk": "L", "rw": 2, "rt": 3 },
+      { "dusun": "Dusun Cihaseum", "nama": "Ayu Nurmalasari", "jk": "P", "rw": 1, "rt": 3 }
+    ],
+    "bpd": [
+      { "nama": "Ade Hadiana, S.IP", "jabatan": "Ketua", "jk": "L" },
+      { "nama": "Dede Sutisna", "jabatan": "Wakil Ketua", "jk": "L" },
+      { "nama": "Tantan Tajul Aripin", "jabatan": "Sekretaris", "jk": "L" },
+      { "nama": "Nasrudin Latif, SH", "jabatan": "Anggota", "jk": "L" },
+      { "nama": "Nana Supriatna", "jabatan": "Anggota", "jk": "L" },
+      { "nama": "Hasan Maolana", "jabatan": "Anggota", "jk": "L" },
+      { "nama": "Hasanudin", "jabatan": "Anggota", "jk": "L" },
+      { "nama": "Tita Nurfarida", "jabatan": "Anggota", "jk": "P" },
+      { "nama": "Riskawati", "jabatan": "Anggota", "jk": "P" }
+    ]
+  },
+  "kebijakan_pembangunan": {
+    "misi": [
+      "Mengembangkan pertanian bidang agribisnis, terutama produksi padi, manggis, dan perkebunan.",
+      "Memperluas pemasaran hasil produksi pertanian serta menjalin kerja sama dengan desa-desa tetangga, khususnya wilayah Kecamatan Puspahiang.",
+      "Meningkatkan fasilitas dan sarana ekonomi masyarakat.",
+      "Memfasilitasi peningkatan kesehatan, pendidikan, ekonomi, dan ketenteraman masyarakat secara fisik materiel dan mental spiritual."
+    ],
+    "prioritas": [
+      "Pembinaan peningkatan kapasitas aparatur desa untuk pelayanan masyarakat yang profesional.",
+      "Optimalisasi infrastruktur jalan, jembatan, dan irigasi pertanian.",
+      "Pembangunan sarana dan prasarana pendukung pemasaran hasil desa.",
+      "Pembinaan keterampilan generasi muda agar berdaya saing dalam pemasaran.",
+      "Pemerataan sarana prasarana hasil pembangunan pemerintah beserta fasilitas pelengkapnya."
+    ]
+  }
+}
