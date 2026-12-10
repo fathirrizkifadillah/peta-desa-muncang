@@ -3464,38 +3464,33 @@ a:focus-visible,
   opacity: 0.92 !important;
 }
 
-/* Multiply blend on light basemaps keeps roads & buildings razor-sharp under rich color */
-.atlas-stage:not(.is-satellite) .leaflet-dusunFocus-pane {
-  mix-blend-mode: multiply;
-}
-
+/* 100% Solid Lifted Dusun Piece + Clipped Roads & River drawn cleanly on top */
 .dusun-focus-path {
-  transform-box: fill-box;
-  transform-origin: center center;
-  transform: translateY(0) scale(1);
+  transform: translateY(0);
   transition:
     transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
     filter 340ms cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform, filter;
 }
 
-.dusun-focus-fill.is-lifted {
-  transform: translateY(-7px) scale(1.018);
-}
-
-.dusun-focus-stroke {
+.dusun-focus-fill {
   filter: drop-shadow(0 2px 4px rgba(13, 31, 51, 0.16));
 }
 
-.dusun-focus-stroke.is-lifted {
-  transform: translateY(-7px) scale(1.018);
+.dusun-focus-fill.is-lifted {
+  transform: translateY(-9px);
   filter:
-    drop-shadow(0 14px 18px rgba(13, 31, 51, 0.42))
-    drop-shadow(0 4px 7px rgba(13, 31, 51, 0.26));
+    drop-shadow(0 16px 22px rgba(13, 31, 51, 0.44))
+    drop-shadow(0 5px 9px rgba(13, 31, 51, 0.26));
+}
+
+.dusun-focus-overlay.is-lifted,
+.dusun-focus-stroke.is-lifted {
+  transform: translateY(-9px);
 }
 
 .atlas-stage.has-dusun-focus .dusun-label-text.is-selected {
-  transform: translate(-50%, calc(-50% - 7px)) scale(1.06);
+  transform: translate(-50%, calc(-50% - 9px)) scale(1.06);
   transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms var(--ease-out);
 }
 

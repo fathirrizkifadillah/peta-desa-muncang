@@ -34,6 +34,7 @@
     dusunGroup: null,
     dusunPolygonLayer: null,
     dusunFocusLayer: null,
+    dusunFocusRoadLayer: null,
     dusunFocusStrokeLayer: null,
     dusunBlurVeilEl: null,
     dusunFocusName: null,
@@ -43,7 +44,9 @@
     selectedDusunName: null,
     hoveredDusunName: null,
     riversLayer: null,
+    riversData: null,
     roadsLayer: null,
+    roadsData: null,
     boundaryHaloLayer: null,
     boundaryStrokeLayer: null,
     boundaryBounds: null,
@@ -591,6 +594,7 @@
   }
 
   function renderRivers(geojson) {
+    state.riversData = geojson || null;
     if (state.riversLayer) {
       state.map.removeLayer(state.riversLayer);
       state.riversLayer = null;
@@ -617,6 +621,7 @@
   }
 
   function renderRoads(geojson) {
+    state.roadsData = geojson || null;
     if (state.roadsLayer) {
       state.map.removeLayer(state.roadsLayer);
       state.roadsLayer = null;
@@ -884,7 +889,6 @@
   }
 
   function getDusunFocusStyles(name) {
-    const isSat = state.activeBasemap === "satellite";
     const isThematic = state.thematicMode !== "none";
 
     if (isThematic) {
@@ -897,13 +901,13 @@
           stroke: false,
           fill: true,
           fillColor: fillCol,
-          fillOpacity: isSat ? 0.68 : 0.78
+          fillOpacity: 1
         },
         stroke: {
           fill: false,
           stroke: true,
           color: "#FFFFFF",
-          weight: 3,
+          weight: 3.4,
           dashArray: null,
           opacity: 1
         }
@@ -914,18 +918,162 @@
       fill: {
         stroke: false,
         fill: true,
-        fillColor: isSat ? "#F59E0B" : "#D97706",
-        fillOpacity: isSat ? 0.34 : 0.44
+        fillColor: "#C86D14",
+        fillOpacity: 1
       },
       stroke: {
         fill: false,
         stroke: true,
-        color: isSat ? "#F2AF4A" : "#B45309",
-        weight: 3.2,
+        color: "#FFFFFF",
+        weight: 3.4,
         dashArray: null,
         opacity: 1
       }
     };
+  }
+
+  function clipCoordsToDusun(coords, dusunFeature) {
+    if (!Array.isArray(coords) || coords.length < 2) return [];
+    const inPoly = (pt) => isLocationInDusunFeature({ lng: pt[0], lat: pt[1] }, dusunFeature);
+    const findEdge = (a, b, aIn) => {
+      let lo = 0, hi = 1;
+      for (let k = 0; k < 8; k++) {
+        const mid = (lo + hi) / 2;
+        const m = [a[0] + (b[0] - a[0]) * mid, a[1] + (b[1] - a[1]) * mid];
+        if (inPoly(m) === aIn) lo = mid;
+        else hi = mid;
+      }
+      const t = (lo + hi) / 2;
+      return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+    };
+
+    const segments = [];
+    let current = [];
+
+    for (let i = 0; i < coords.length - 1; i++) {
+      const a = coords[i];
+      const b = coords[i + 1];
+      const aIn = inPoly(a);
+      const bIn = inPoly(b);
+
+      if (aIn && bIn) {
+        if (current.length === 0) current.push(a);
+        current.push(b);
+      } else if (aIn && !bIn) {
+        if (current.length === 0) current.push(a);
+        current.push(findEdge(a, b, true));
+        if (current.length >= 2) segments.push(current);
+        current = [];
+      } else if (!aIn && bIn) {
+        const entry = findEdge(a, b, false);
+        current = [entry, b];
+      }
+    }
+    if (current.length >= 2) segments.push(current);
+    return segments;
+  }
+
+  function clipLinesGeoJsonToDusun(geojson, dusunFeature) {
+    const outFeatures = [];
+    if (!geojson || !Array.isArray(geojson.features)) {
+      return { type: "FeatureCollection", features: outFeatures };
+    }
+    geojson.features.forEach((f) => {
+      const g = f && f.geometry;
+      if (!g) return;
+      const coordSets = g.type === "LineString"
+        ? [g.coordinates]
+        : (g.type === "MultiLineString" ? g.coordinates : []);
+      coordSets.forEach((coords) => {
+        const clipped = clipCoordsToDusun(coords, dusunFeature);
+        clipped.forEach((seg) => {
+          outFeatures.push({
+            type: "Feature",
+            properties: f.properties || {},
+            geometry: { type: "LineString", coordinates: seg }
+          });
+        });
+      });
+    });
+    return { type: "FeatureCollection", features: outFeatures };
+  }
+
+  function buildDusunFocusRoadsLayer(dusunFeature) {
+    const group = L.layerGroup();
+
+    // 1. Clipped Ci Longgan river inside this dusun
+    if (state.riversData) {
+      const clippedRivers = clipLinesGeoJsonToDusun(state.riversData, dusunFeature);
+      if (clippedRivers.features.length > 0) {
+        L.geoJSON(clippedRivers, {
+          pane: "dusunFocusPane",
+          interactive: false,
+          style: {
+            color: "rgba(13, 31, 51, 0.35)",
+            weight: 5.5,
+            opacity: 1,
+            lineCap: "round",
+            lineJoin: "round",
+            className: "dusun-focus-path dusun-focus-overlay"
+          }
+        }).addTo(group);
+        L.geoJSON(clippedRivers, {
+          pane: "dusunFocusPane",
+          interactive: false,
+          style: {
+            color: "#38BDF8",
+            weight: 3.2,
+            opacity: 0.98,
+            lineCap: "round",
+            lineJoin: "round",
+            className: "dusun-focus-path dusun-focus-overlay"
+          }
+        }).addTo(group);
+      }
+    }
+
+    // 2. Clipped OSM village roads inside this dusun (dark casing + crisp white core)
+    if (state.roadsData) {
+      const clippedRoads = clipLinesGeoJsonToDusun(state.roadsData, dusunFeature);
+      if (clippedRoads.features.length > 0) {
+        L.geoJSON(clippedRoads, {
+          pane: "dusunFocusPane",
+          interactive: false,
+          style: (feat) => {
+            const kelas = feat?.properties?.kelas || "residential";
+            const w = kelas === "tertiary" ? 5.2 : (kelas === "unclassified" ? 4.0 : 2.8);
+            return {
+              color: "rgba(20, 43, 68, 0.38)",
+              weight: w,
+              opacity: 1,
+              lineCap: "round",
+              lineJoin: "round",
+              className: "dusun-focus-path dusun-focus-overlay"
+            };
+          }
+        }).addTo(group);
+
+        L.geoJSON(clippedRoads, {
+          pane: "dusunFocusPane",
+          interactive: false,
+          style: (feat) => {
+            const kelas = feat?.properties?.kelas || "residential";
+            const w = kelas === "tertiary" ? 3.2 : (kelas === "unclassified" ? 2.3 : (kelas === "service" ? 1.3 : 1.6));
+            return {
+              color: kelas === "tertiary" ? "#FFFFFF" : "rgba(255, 255, 255, 0.92)",
+              weight: w,
+              opacity: 1,
+              dashArray: kelas === "service" ? "4 3" : null,
+              lineCap: "round",
+              lineJoin: "round",
+              className: "dusun-focus-path dusun-focus-overlay"
+            };
+          }
+        }).addTo(group);
+      }
+    }
+
+    return group;
   }
 
   function clearDusunBlurVeil() {
@@ -1012,6 +1160,10 @@
         state.map.removeLayer(state.dusunFocusLayer);
         state.dusunFocusLayer = null;
       }
+      if (state.dusunFocusRoadLayer) {
+        state.map.removeLayer(state.dusunFocusRoadLayer);
+        state.dusunFocusRoadLayer = null;
+      }
       if (state.dusunFocusStrokeLayer) {
         state.map.removeLayer(state.dusunFocusStrokeLayer);
         state.dusunFocusStrokeLayer = null;
@@ -1033,6 +1185,10 @@
     if (state.dusunFocusLayer) {
       state.map.removeLayer(state.dusunFocusLayer);
       state.dusunFocusLayer = null;
+    }
+    if (state.dusunFocusRoadLayer) {
+      state.map.removeLayer(state.dusunFocusRoadLayer);
+      state.dusunFocusRoadLayer = null;
     }
     if (state.dusunFocusStrokeLayer) {
       state.map.removeLayer(state.dusunFocusStrokeLayer);
@@ -1059,6 +1215,8 @@
       }
     }).addTo(state.map);
 
+    state.dusunFocusRoadLayer = buildDusunFocusRoadsLayer(feature).addTo(state.map);
+
     state.dusunFocusStrokeLayer = L.geoJSON(feature, {
       pane: "dusunFocusStrokePane",
       interactive: false,
@@ -1069,16 +1227,20 @@
       }
     }).addTo(state.map);
 
+    const markLifted = (layer) => {
+      if (!layer) return;
+      if (layer._path) {
+        layer._path.getBoundingClientRect();
+        layer._path.classList.add("is-lifted");
+      } else if (typeof layer.eachLayer === "function") {
+        layer.eachLayer(markLifted);
+      }
+    };
+
     window.requestAnimationFrame(() => {
-      [state.dusunFocusLayer, state.dusunFocusStrokeLayer].forEach((grp) => {
-        if (!grp) return;
-        grp.eachLayer((l) => {
-          if (l._path) {
-            l._path.getBoundingClientRect();
-            l._path.classList.add("is-lifted");
-          }
-        });
-      });
+      markLifted(state.dusunFocusLayer);
+      markLifted(state.dusunFocusRoadLayer);
+      markLifted(state.dusunFocusStrokeLayer);
     });
   }
 
