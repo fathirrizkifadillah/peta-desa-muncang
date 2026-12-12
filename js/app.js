@@ -77,6 +77,12 @@
     suggestMarker: null,
     suggestCorrectionTarget: null, // null = new location, or loc object = correction
 
+    inspectMode: false,
+    inspectLatLng: null,
+    inspectMarker: null,
+    inspectElevationM: null,
+    inspectReqSeq: 0,
+
     toastTimer: null
   };
 
@@ -106,6 +112,7 @@
     toggleRiversCheckbox: document.getElementById("toggleRiversCheckbox"),
     toggleRoadsCheckbox: document.getElementById("toggleRoadsCheckbox"),
     toggleCutoutCheckbox: document.getElementById("toggleCutoutCheckbox"),
+    startInspectBtn: document.getElementById("startInspectBtn"),
     startMeasureDistBtn: document.getElementById("startMeasureDistBtn"),
     startMeasureAreaBtn: document.getElementById("startMeasureAreaBtn"),
     startSuggestBtn: document.getElementById("startSuggestBtn"),
@@ -130,6 +137,11 @@
     suggestUseGpsBtn: document.getElementById("suggestUseGpsBtn"),
     suggestContinueBtn: document.getElementById("suggestContinueBtn"),
     suggestCancelBtn: document.getElementById("suggestCancelBtn"),
+
+    inspectBar: document.getElementById("inspectBar"),
+    inspectBarValue: document.getElementById("inspectBarValue"),
+    inspectUseGpsBtn: document.getElementById("inspectUseGpsBtn"),
+    inspectDoneBtn: document.getElementById("inspectDoneBtn"),
 
     suggestModalBackdrop: document.getElementById("suggestModalBackdrop"),
     suggestModalTitle: document.getElementById("suggestModalTitle"),
@@ -366,6 +378,10 @@
     state.map = map;
 
     map.on("click", (evt) => {
+      if (state.inspectMode) {
+        inspectPointAt(evt.latlng.lat, evt.latlng.lng);
+        return;
+      }
       if (state.suggestMode) {
         setSuggestPoint(evt.latlng.lat, evt.latlng.lng);
         return;
@@ -1398,7 +1414,7 @@
         state.dusunFeaturesByName.set(name, feature);
 
         layer.on("mouseover", () => {
-          if (state.measureMode || state.suggestMode) return;
+          if (state.measureMode || state.suggestMode || state.inspectMode) return;
           setHoveredDusun(name);
         });
 
@@ -1410,6 +1426,10 @@
 
         layer.on("click", (evt) => {
           L.DomEvent.stopPropagation(evt);
+          if (state.inspectMode) {
+            inspectPointAt(evt.latlng.lat, evt.latlng.lng);
+            return;
+          }
           if (state.suggestMode) {
             setSuggestPoint(evt.latlng.lat, evt.latlng.lng);
             return;
@@ -1614,6 +1634,13 @@
       dom.detailSheet.classList.add("is-dusun-view");
       dom.detailBackLabel.textContent = "Kembali ke Peta";
       dom.detailBackBtn.setAttribute("aria-label", "Kembali ke tampilan peta desa");
+      return;
+    }
+
+    if (state.inspectMode && state.inspectLatLng) {
+      dom.detailSheet.classList.add("is-dusun-view");
+      dom.detailBackLabel.textContent = "Selesai Cek Wilayah";
+      dom.detailBackBtn.setAttribute("aria-label", "Selesai cek wilayah dan kembali ke peta");
       return;
     }
 
@@ -1834,6 +1861,10 @@
 
       marker.on("click", (evt) => {
         L.DomEvent.stopPropagation(evt);
+        if (state.inspectMode) {
+          inspectPointAt(evt.latlng.lat, evt.latlng.lng);
+          return;
+        }
         if (state.suggestMode) {
           setSuggestPoint(evt.latlng.lat, evt.latlng.lng);
           return;
@@ -2082,10 +2113,349 @@
   }
 
   /* ========================================================================
+     Cek Wilayah & Kawilku (Point Administrative, Elevation & Nearest Report)
+     ======================================================================== */
+
+  function formatTravelEtaId(meters) {
+    if (!Number.isFinite(meters)) return "";
+    // Rural hillside road winding factor (~1.3x straight line)
+    const roadM = meters * 1.3;
+    if (meters <= 850) {
+      const walkMin = Math.max(1, Math.round(roadM / 66.7));
+      return `± ${walkMin} mnt jalan`;
+    }
+    const motorMin = Math.max(1, Math.round(roadM / 400));
+    return `± ${motorMin} mnt motor`;
+  }
+
+  function findNearestFromPoint(lat, lng, predicate) {
+    let best = null;
+    let bestDist = Infinity;
+    state.locations.forEach((loc) => {
+      if (!predicate(loc)) return;
+      const d = haversineMeters(lat, lng, loc.lat, loc.lng);
+      if (d < bestDist) {
+        bestDist = d;
+        best = loc;
+      }
+    });
+    return best ? { loc: best, dist: bestDist } : null;
+  }
+
+  function createInspectPinIcon() {
+    return L.divIcon({
+      className: "muncang-pin-wrap",
+      iconSize: [34, 34],
+      iconAnchor: [17, 17],
+      html: `
+        <svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+          <circle cx="17" cy="17" r="14" fill="rgba(194, 94, 10, 0.16)" stroke="#C25E0A" stroke-width="2"/>
+          <circle cx="17" cy="17" r="6" fill="#112236" stroke="#FFFFFF" stroke-width="2.2"/>
+          <line x1="17" y1="1.5" x2="17" y2="7" stroke="#C25E0A" stroke-width="2" stroke-linecap="round"/>
+          <line x1="17" y1="27" x2="17" y2="32.5" stroke="#C25E0A" stroke-width="2" stroke-linecap="round"/>
+          <line x1="1.5" y1="17" x2="7" y2="17" stroke="#C25E0A" stroke-width="2" stroke-linecap="round"/>
+          <line x1="27" y1="17" x2="32.5" y2="17" stroke="#C25E0A" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      `
+    });
+  }
+
+  function clearInspectMarker() {
+    if (state.inspectMarker && state.map) {
+      state.map.removeLayer(state.inspectMarker);
+    }
+    state.inspectMarker = null;
+  }
+
+  function startInspectMode(options = {}) {
+    if (state.measureMode) stopMeasurement();
+    if (state.suggestMode) cancelSuggestMode();
+    if (state.zenMode) setZenMode(false);
+    dom.infoModalBackdrop.hidden = true;
+    setOpenPanel(null);
+    closeDetail();
+
+    state.inspectMode = true;
+    state.inspectLatLng = null;
+    state.inspectElevationM = null;
+    clearInspectMarker();
+
+    dom.atlasStage.classList.add("is-inspecting");
+    dom.startInspectBtn?.classList.add("is-active");
+    if (dom.inspectBar) dom.inspectBar.hidden = false;
+    if (dom.inspectBarValue) {
+      dom.inspectBarValue.textContent = "Klik titik di peta atau tekan Posisi Saya";
+    }
+
+    if (options.latLng) {
+      inspectPointAt(options.latLng.lat, options.latLng.lng);
+    }
+  }
+
+  function stopInspectMode(options = {}) {
+    state.inspectMode = false;
+    state.inspectLatLng = null;
+    state.inspectElevationM = null;
+    state.inspectReqSeq += 1;
+    clearInspectMarker();
+
+    dom.atlasStage.classList.remove("is-inspecting");
+    dom.startInspectBtn?.classList.remove("is-active");
+    if (dom.inspectBar) dom.inspectBar.hidden = true;
+
+    if (options.closeCard && !state.selectedId && !state.selectedDusunName) {
+      setSheetExpanded(false);
+      dom.detailSheet.hidden = true;
+      dom.detailSheet.classList.remove("is-dusun-view");
+      dom.atlasStamp.hidden = false;
+      renderThematicLegend();
+    }
+  }
+
+  async function fetchPointElevation(lat, lng, seq) {
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = controller ? window.setTimeout(() => controller.abort(), 3500) : null;
+    try {
+      const url = `https://api.open-meteo.com/v1/elevation?latitude=${lat.toFixed(5)}&longitude=${lng.toFixed(5)}`;
+      const res = await fetch(url, controller ? { signal: controller.signal } : undefined);
+      if (!res.ok) return;
+      const data = await res.json();
+      const val = Array.isArray(data.elevation) ? Number(data.elevation[0]) : NaN;
+      if (!Number.isFinite(val) || seq !== state.inspectReqSeq || !state.inspectMode) return;
+
+      const rounded = Math.round(val);
+      state.inspectElevationM = rounded;
+      const valEl = document.getElementById("inspectElevVal");
+      const noteEl = document.getElementById("inspectElevNote");
+      if (valEl) valEl.textContent = `${formatNumberId(rounded, 0)} mdpl`;
+      if (noteEl) noteEl.textContent = "Copernicus DEM 90m (titik ini)";
+    } catch (_err) {
+      const noteEl = document.getElementById("inspectElevNote");
+      if (noteEl && seq === state.inspectReqSeq) {
+        noteEl.textContent = "Rata-rata dusun (Copernicus DEM)";
+      }
+    } finally {
+      if (timer) window.clearTimeout(timer);
+    }
+  }
+
+  function inspectPointAt(lat, lng) {
+    if (!state.map) return;
+    const seq = ++state.inspectReqSeq;
+    state.inspectMode = true;
+    state.inspectLatLng = L.latLng(lat, lng);
+    state.inspectElevationM = null;
+    state.selectedId = null;
+    state.selectedDusunName = null;
+    state.returnToDusunName = null;
+    clearNearestLine();
+    setOpenPanel(null);
+    refreshDusunStyles();
+    refreshMarkerStyles();
+
+    dom.atlasStage.classList.add("is-inspecting");
+    dom.startInspectBtn?.classList.add("is-active");
+    if (dom.inspectBar) dom.inspectBar.hidden = true;
+
+    clearInspectMarker();
+    state.inspectMarker = L.marker([lat, lng], {
+      icon: createInspectPinIcon(),
+      zIndexOffset: 760,
+      interactive: false
+    }).addTo(state.map);
+
+    const inVillage = isPointInVillageBoundary(lat, lng);
+    const dusunName = inVillage ? detectDusunAtLatLng(lat, lng) : null;
+    const dusunFeature = dusunName ? state.dusunFeaturesByName.get(dusunName) : null;
+    const props = dusunFeature ? (dusunFeature.properties || {}) : null;
+    const pop = props ? getDusunPopInfo(props) : null;
+    const coordStr = formatCoords(lat, lng);
+
+    const nearestKantor = findNearestFromPoint(lat, lng, (loc) => loc.id === CFG.villageCenterRefId);
+    const nearestHealth = findNearestFromPoint(lat, lng, (loc) => loc.kategori === "kesehatan");
+    const nearestSchool = findNearestFromPoint(lat, lng, (loc) => loc.kategori === "pendidikan");
+    const nearestMosque = findNearestFromPoint(lat, lng, (loc) => loc.kategori === "keagamaan");
+    const nearestRows = [
+      nearestKantor ? { role: "Kantor Pemerintahan Desa", ...nearestKantor } : null,
+      nearestHealth ? { role: "Fasilitas Kesehatan Terdekat", ...nearestHealth } : null,
+      nearestSchool ? { role: "Sekolah / Madrasah Terdekat", ...nearestSchool } : null,
+      nearestMosque ? { role: "Masjid Terdekat", ...nearestMosque } : null
+    ].filter(Boolean);
+
+    const heroKicker = inVillage
+      ? "Dalam Wilayah Desa Muncang (Batas BIG 2023)"
+      : "Di Luar Batas Administrasi Desa Muncang";
+    const heroTitle = dusunName
+      ? dusunName
+      : (inVillage ? "Wilayah Desa Muncang" : "Luar Wilayah Desa Muncang");
+    const heroSub = props
+      ? `Kepala Wilayah: ${props.kawil || "-"} · ${props.jumlah_rw || "-"} RW, ${props.jumlah_rt || "-"} RT`
+      : (nearestKantor
+          ? `± ${formatDistanceId(nearestKantor.dist)} dari Kantor Desa Muncang`
+          : "Kec. Sodonghilir, Kab. Tasikmalaya");
+
+    const initElevVal = props && Number.isFinite(props.elevasi_rata_mdpl)
+      ? `± ${props.elevasi_rata_mdpl} mdpl`
+      : "Memuat...";
+    const initElevNote = props && Number.isFinite(props.elevasi_rata_mdpl)
+      ? "Mengambil elevasi titik eksak..."
+      : "Copernicus DEM 90m";
+
+    const kantorDistStr = nearestKantor ? `± ${formatDistanceId(nearestKantor.dist)}` : "-";
+    const kantorEtaStr = nearestKantor ? formatTravelEtaId(nearestKantor.dist) : "Jarak garis lurus";
+
+    const metricsHtml = props
+      ? `
+        <dl class="dusun-metrics-grid">
+          <div class="dusun-metric-cell">
+            <dt>Ketinggian Tanah</dt>
+            <dd><span id="inspectElevVal">${escapeHtml(initElevVal)}</span><span class="dusun-metric-note" id="inspectElevNote">${escapeHtml(initElevNote)}</span></dd>
+          </div>
+          <div class="dusun-metric-cell">
+            <dt>Ke Kantor Desa</dt>
+            <dd>${escapeHtml(kantorDistStr)}<span class="dusun-metric-note">${escapeHtml(kantorEtaStr)}</span></dd>
+          </div>
+          <div class="dusun-metric-cell">
+            <dt>Penduduk Dusun</dt>
+            <dd>${escapeHtml(pop && pop.jiwa != null ? `${pop.isEstimate ? "± " : ""}${formatNumberId(pop.jiwa, 0)} jiwa` : "-")}<span class="dusun-metric-note">${escapeHtml(pop && pop.kepadatan != null ? `${pop.isEstimate ? "± " : ""}${formatNumberId(pop.kepadatan, 0)} /km²` : "Profil Desa 2026")}</span></dd>
+          </div>
+          <div class="dusun-metric-cell">
+            <dt>Rentang Elevasi Dusun</dt>
+            <dd>${escapeHtml(Number.isFinite(props.elevasi_min_mdpl) && Number.isFinite(props.elevasi_max_mdpl) ? `${props.elevasi_min_mdpl}–${props.elevasi_max_mdpl} mdpl` : "-")}<span class="dusun-metric-note">${escapeHtml(Number.isFinite(props.luas_km2) ? `Luas ${formatNumberId(props.luas_km2, 2)} km²` : "Copernicus DEM")}</span></dd>
+          </div>
+        </dl>
+      `
+      : `
+        <dl class="dusun-metrics-grid">
+          <div class="dusun-metric-cell">
+            <dt>Ketinggian Tanah</dt>
+            <dd><span id="inspectElevVal">${escapeHtml(initElevVal)}</span><span class="dusun-metric-note" id="inspectElevNote">${escapeHtml(initElevNote)}</span></dd>
+          </div>
+          <div class="dusun-metric-cell">
+            <dt>Ke Kantor Desa</dt>
+            <dd>${escapeHtml(kantorDistStr)}<span class="dusun-metric-note">${escapeHtml(kantorEtaStr)}</span></dd>
+          </div>
+        </dl>
+      `;
+
+    const nearestListHtml = nearestRows.length
+      ? `<ul class="inspect-nearest-list">
+          ${nearestRows.map((item) => `
+            <li class="inspect-nearest-item">
+              <button type="button" class="inspect-nearest-btn" data-inspect-loc-id="${escapeHtml(item.loc.id)}">
+                <span class="inspect-nearest-left">
+                  <span class="inspect-nearest-role">${escapeHtml(item.role)}</span>
+                  <span class="inspect-nearest-name">${escapeHtml(item.loc.nama)}</span>
+                </span>
+                <span class="inspect-nearest-right">
+                  <span class="inspect-nearest-dist">± ${escapeHtml(formatDistanceId(item.dist))}</span>
+                  <span class="inspect-nearest-eta">${escapeHtml(formatTravelEtaId(item.dist))}</span>
+                </span>
+              </button>
+            </li>
+          `).join("")}
+        </ul>`
+      : "";
+
+    dom.detailContent.innerHTML = `
+      <div class="inspect-hero${inVillage ? "" : " is-outside"}">
+        <span class="inspect-hero-kicker">${escapeHtml(heroKicker)}</span>
+        <h2 class="inspect-hero-title">${escapeHtml(heroTitle)}</h2>
+        <p class="inspect-hero-sub">${escapeHtml(heroSub)}</p>
+        <p class="inspect-coords-line">Koordinat: ${escapeHtml(coordStr)}</p>
+      </div>
+
+      ${metricsHtml}
+
+      <div class="detail-body">
+        <h3 class="dusun-loc-heading">Fasilitas Terdekat dari Titik Ini</h3>
+        ${nearestListHtml}
+
+        <div class="inspect-actions">
+          ${dusunName ? `<button type="button" class="btn-primary" id="inspectOpenDusunBtn">Lihat Profil ${escapeHtml(dusunName)}</button>` : ""}
+          <div class="inspect-actions-row">
+            <button type="button" class="btn-outline" id="inspectCopySummaryBtn">Salin Info Wilayah</button>
+            <button type="button" class="btn-outline" id="inspectGpsBtn">Cek Posisi GPS</button>
+          </div>
+          <button type="button" class="detail-correct-btn" id="inspectSuggestHereBtn">Usulkan lokasi baru tepat di titik ini</button>
+        </div>
+
+        <p class="inspect-tip">
+          Klik titik lain di peta kapan saja untuk mengecek dusun, Kepala Wilayah, ketinggian tanah, dan fasilitas terdekatnya.
+        </p>
+      </div>
+    `;
+
+    document.getElementById("inspectOpenDusunBtn")?.addEventListener("click", () => {
+      if (!dusunName) return;
+      stopInspectMode();
+      selectDusun(dusunName);
+    });
+
+    document.getElementById("inspectCopySummaryBtn")?.addEventListener("click", () => {
+      const elevSummary = state.inspectElevationM != null
+        ? `${state.inspectElevationM} mdpl`
+        : (props && Number.isFinite(props.elevasi_rata_mdpl) ? `± ${props.elevasi_rata_mdpl} mdpl` : "-");
+      const lines = [
+        "CEK WILAYAH — PETA DIGITAL DESA MUNCANG",
+        `Wilayah: ${dusunName ? `${dusunName}, Desa Muncang, Kec. Sodonghilir` : (inVillage ? "Desa Muncang, Kec. Sodonghilir" : "Di luar batas Desa Muncang (BIG 2023)")}`,
+        props && props.kawil ? `Kepala Wilayah: ${props.kawil} (${props.jumlah_rw} RW, ${props.jumlah_rt} RT)` : null,
+        `Ketinggian: ${elevSummary}`,
+        `Koordinat: ${coordStr}`,
+        nearestKantor ? `Jarak ke Kantor Desa: ± ${formatDistanceId(nearestKantor.dist)} (${formatTravelEtaId(nearestKantor.dist)})` : null,
+        nearestSchool ? `Sekolah Terdekat: ${nearestSchool.loc.nama} (± ${formatDistanceId(nearestSchool.dist)})` : null,
+        `Google Maps: https://maps.google.com/?q=${lat.toFixed(6)},${lng.toFixed(6)}`
+      ].filter(Boolean).join("\n");
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(lines)
+          .then(() => showToast("Info wilayah & Kawil disalin."))
+          .catch(() => showToast("Gagal menyalin info wilayah."));
+      } else {
+        showToast(`${heroTitle} — ${coordStr}`);
+      }
+    });
+
+    document.getElementById("inspectGpsBtn")?.addEventListener("click", () => {
+      locateUser((gLat, gLng) => {
+        inspectPointAt(gLat, gLng);
+      });
+    });
+
+    document.getElementById("inspectSuggestHereBtn")?.addEventListener("click", () => {
+      stopInspectMode();
+      startSuggestMode({ initialLatLng: L.latLng(lat, lng), suggestedDusun: dusunName });
+    });
+
+    dom.detailContent.querySelectorAll("button[data-inspect-loc-id]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const locId = btn.getAttribute("data-inspect-loc-id");
+        stopInspectMode();
+        if (!state.showPins) {
+          state.showPins = true;
+          syncAll();
+        }
+        selectLocation(locId, { panToMarker: true });
+      });
+    });
+
+    updateDetailSheetBar();
+    setSheetExpanded(false);
+    dom.detailContent.scrollTop = 0;
+    dom.detailSheet.hidden = false;
+    dom.atlasStamp.hidden = true;
+    dom.thematicLegend.hidden = true;
+
+    flyToLocationWithSheetOffset({ lat, lng });
+    fetchPointElevation(lat, lng, seq);
+  }
+
+  /* ========================================================================
      Distance & Area Measurement Tool
      ======================================================================== */
 
   function startMeasurement(mode) {
+    if (state.inspectMode) stopInspectMode();
     if (state.suggestMode) cancelSuggestMode();
     state.measureMode = mode;
     state.measurePoints = [];
@@ -2213,6 +2583,7 @@
   }
 
   function startSuggestMode(options = {}) {
+    if (state.inspectMode) stopInspectMode();
     if (state.measureMode) stopMeasurement();
     if (state.zenMode) setZenMode(false);
     dom.infoModalBackdrop.hidden = true;
@@ -2720,6 +3091,7 @@
   }
 
   function enterPrintMode() {
+    if (state.inspectMode) stopInspectMode();
     if (state.measureMode) stopMeasurement();
     if (state.suggestMode) cancelSuggestMode();
     if (state.zenMode) setZenMode(false);
@@ -3116,6 +3488,7 @@
   }
 
   function closeDetail(options = {}) {
+    if (state.inspectMode) stopInspectMode();
     const hadDusunContext = Boolean(state.selectedDusunName || state.returnToDusunName);
     state.selectedId = null;
     state.selectedDusunName = null;
@@ -3211,7 +3584,17 @@
         if (typeof callbackOnSuccess === "function") {
           callbackOnSuccess(latitude, longitude);
         } else {
-          showToast("Lokasi Anda aktif — daftar diurutkan dari terdekat.");
+          const gpsDusun = isPointInVillageBoundary(latitude, longitude)
+            ? detectDusunAtLatLng(latitude, longitude)
+            : null;
+          const gpsProps = gpsDusun ? state.dusunFeaturesByName.get(gpsDusun)?.properties : null;
+          if (gpsDusun && gpsProps && gpsProps.kawil) {
+            showToast(`Posisi Anda: ${gpsDusun} (Kawil: ${gpsProps.kawil}).`);
+          } else if (gpsDusun) {
+            showToast(`Posisi Anda di ${gpsDusun}, Desa Muncang.`);
+          } else {
+            showToast("Lokasi Anda aktif — daftar diurutkan dari terdekat.");
+          }
         }
       },
       (err) => {
@@ -3450,6 +3833,20 @@
       showToast("File GeoJSON usulan berhasil diunduh.");
     });
 
+    // Cek Wilayah & Kawil events
+    dom.startInspectBtn?.addEventListener("click", () => {
+      if (state.inspectMode) stopInspectMode({ closeCard: true });
+      else startInspectMode();
+    });
+    dom.inspectUseGpsBtn?.addEventListener("click", () => {
+      locateUser((lat, lng) => {
+        inspectPointAt(lat, lng);
+      });
+    });
+    dom.inspectDoneBtn?.addEventListener("click", () => {
+      stopInspectMode({ closeCard: true });
+    });
+
     // Cartographic Print Mode events
     dom.openPrintModeBtn.addEventListener("click", enterPrintMode);
     dom.infoPrintBtn.addEventListener("click", enterPrintMode);
@@ -3582,6 +3979,7 @@
         else if (!dom.infoModalBackdrop.hidden) dom.infoModalBackdrop.hidden = true;
         else if (state.printMode) exitPrintMode();
         else if (state.suggestMode) cancelSuggestMode();
+        else if (state.inspectMode) stopInspectMode({ closeCard: true });
         else if (state.measureMode) stopMeasurement();
         else if (!dom.detailSheet.hidden) closeDetail({ resetView: Boolean(state.selectedDusunName) });
         else if (state.openPanel) setOpenPanel(null);

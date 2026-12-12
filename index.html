@@ -248,6 +248,17 @@
         <!-- Map Tools & Civic Actions -->
         <div class="popover-tools">
           <span class="popover-tools-label">Alat &amp; Aksi Peta</span>
+          <button type="button" class="tool-choice-btn is-featured" id="startInspectBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <circle cx="12" cy="12" r="2.5"></circle>
+              <line x1="12" y1="2" x2="12" y2="5"></line>
+              <line x1="12" y1="19" x2="12" y2="22"></line>
+              <line x1="2" y1="12" x2="5" y2="12"></line>
+              <line x1="19" y1="12" x2="22" y2="12"></line>
+            </svg>
+            <span>Cek Wilayah &amp; Kawil (Klik Peta / GPS)</span>
+          </button>
           <div class="popover-tools-row">
             <button type="button" class="tool-choice-btn" id="startMeasureDistBtn">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -465,6 +476,18 @@
         <button type="button" class="measure-btn" id="suggestUseGpsBtn">GPS Saya</button>
         <button type="button" class="measure-btn is-primary" id="suggestContinueBtn" disabled>Lanjut</button>
         <button type="button" class="measure-btn" id="suggestCancelBtn">Batal</button>
+      </div>
+    </div>
+
+    <!-- Cek Wilayah & Kawil Floating Prompt Bar -->
+    <div class="measure-bar inspect-bar" id="inspectBar" role="region" aria-label="Cek wilayah dan Kepala Wilayah" hidden>
+      <div class="measure-readout">
+        <span class="measure-mode">Cek Wilayah &amp; Kawil</span>
+        <strong class="measure-value" id="inspectBarValue">Klik titik di peta atau tekan Posisi Saya</strong>
+      </div>
+      <div class="measure-actions">
+        <button type="button" class="measure-btn is-primary" id="inspectUseGpsBtn">Posisi Saya</button>
+        <button type="button" class="measure-btn" id="inspectDoneBtn">Selesai</button>
       </div>
     </div>
 

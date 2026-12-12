@@ -3631,6 +3631,170 @@ a:focus-visible,
   transition: transform 280ms var(--ease-out), opacity 160ms var(--ease-out);
 }
 
+.tool-choice-btn.is-featured {
+  width: 100%;
+  margin-bottom: 6px;
+  background: var(--surface-muted);
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
+
+.tool-choice-btn.is-featured:hover {
+  background: var(--accent-wash);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.tool-choice-btn.is-featured.is-active {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #ffffff;
+}
+
+.atlas-stage.is-inspecting .map-canvas,
+.atlas-stage.is-inspecting .leaflet-interactive.dusun-block-path {
+  cursor: crosshair;
+}
+
+/* Cek Wilayah & Kawil Result Card */
+.inspect-hero {
+  padding: 14px 16px 15px;
+  background: var(--brand);
+  color: #ffffff;
+}
+
+.inspect-hero.is-outside {
+  background: #3d4b5c;
+}
+
+.inspect-hero-kicker {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: #f2af4a;
+  letter-spacing: 0.01em;
+  margin-bottom: 3px;
+}
+
+.inspect-hero.is-outside .inspect-hero-kicker {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.inspect-hero-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.22;
+  color: #ffffff;
+}
+
+.inspect-hero-sub {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.inspect-coords-line {
+  margin: 6px 0 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.68);
+  font-variant-numeric: tabular-nums;
+}
+
+.inspect-nearest-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--border);
+}
+
+.inspect-nearest-item {
+  border-bottom: 1px solid var(--border);
+}
+
+.inspect-nearest-btn {
+  width: 100%;
+  min-height: 52px;
+  padding: 9px 6px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-radius: 6px;
+}
+
+.inspect-nearest-btn:hover {
+  background: var(--surface-muted);
+}
+
+.inspect-nearest-left {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.inspect-nearest-role {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.inspect-nearest-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.inspect-nearest-right {
+  flex: 0 0 auto;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.inspect-nearest-dist {
+  display: block;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.inspect-nearest-eta {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.inspect-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.inspect-actions-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.inspect-tip {
+  margin: 12px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
