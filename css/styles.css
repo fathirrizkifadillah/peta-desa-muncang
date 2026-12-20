@@ -3195,6 +3195,14 @@ a:focus-visible,
   background: var(--surface);
 }
 
+.info-install-btn {
+  grid-column: 1 / -1;
+}
+
+.info-install-btn[hidden] {
+  display: none;
+}
+
 .dossier-lead {
   margin: 0 0 12px;
   font-size: 13px;

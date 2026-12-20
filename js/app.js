@@ -83,6 +83,8 @@
     inspectElevationM: null,
     inspectReqSeq: 0,
 
+    deferredInstallPrompt: null,
+
     toastTimer: null
   };
 
@@ -186,6 +188,8 @@
     infoDataStatusText: document.getElementById("infoDataStatusText"),
     infoSuggestBtn: document.getElementById("infoSuggestBtn"),
     infoPrintBtn: document.getElementById("infoPrintBtn"),
+    installPwaBtn: document.getElementById("installPwaBtn"),
+    installPwaLabel: document.getElementById("installPwaLabel"),
     dossierTabs: document.getElementById("dossierTabs"),
     dossierScrollBody: document.getElementById("dossierScrollBody"),
     dossierPanelSummary: document.getElementById("dossierPanelSummary"),
@@ -3995,6 +3999,98 @@
         if (state.printMode) updatePrintScaleBar();
       }
     });
+
+    initPwaLifecycle();
+  }
+
+  function isStandalonePwa() {
+    return (
+      (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+      window.navigator.standalone === true
+    );
+  }
+
+  function syncInstallButton() {
+    if (!dom.installPwaBtn) return;
+    if (isStandalonePwa()) {
+      dom.installPwaBtn.hidden = true;
+      return;
+    }
+    dom.installPwaBtn.hidden = false;
+    if (dom.installPwaLabel) {
+      dom.installPwaLabel.textContent = state.deferredInstallPrompt
+        ? "Pasang Aplikasi (Siap Instal)"
+        : "Pasang Aplikasi di HP";
+    }
+  }
+
+  function initPwaLifecycle() {
+    syncInstallButton();
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      state.deferredInstallPrompt = e;
+      syncInstallButton();
+    });
+
+    window.addEventListener("appinstalled", () => {
+      state.deferredInstallPrompt = null;
+      if (dom.installPwaBtn) dom.installPwaBtn.hidden = true;
+      showToast("Aplikasi Peta Desa Muncang berhasil dipasang.");
+    });
+
+    dom.installPwaBtn?.addEventListener("click", async () => {
+      if (state.deferredInstallPrompt) {
+        const promptEvt = state.deferredInstallPrompt;
+        state.deferredInstallPrompt = null;
+        promptEvt.prompt();
+        try {
+          const choice = await promptEvt.userChoice;
+          if (choice && choice.outcome === "accepted") {
+            dom.infoModalBackdrop.hidden = true;
+          }
+        } catch (_err) {
+          // Ignore prompt dismissal errors
+        }
+        syncInstallButton();
+        return;
+      }
+
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent || "");
+      showToast(
+        isIos
+          ? "Di Safari iOS: ketuk Bagikan (kotak panah atas) lalu pilih Tambah ke Layar Utama."
+          : "Di browser HP: buka menu titik tiga lalu pilih Tambah ke Layar Utama / Instal aplikasi."
+      );
+    });
+
+    window.addEventListener("offline", () => {
+      showToast("Sedang offline — batas 9 dusun & 41 lokasi tetap tersimpan di aplikasi.");
+    });
+
+    window.addEventListener("online", () => {
+      showToast("Koneksi internet tersambung kembali.");
+    });
+
+    if ("serviceWorker" in navigator && (window.location.protocol === "https:" || window.location.protocol === "http:")) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js")
+          .then((reg) => {
+            reg.addEventListener("updatefound", () => {
+              const worker = reg.installing;
+              if (!worker) return;
+              worker.addEventListener("statechange", () => {
+                if (worker.state === "installed" && navigator.serviceWorker.controller) {
+                  showToast("Versi peta terbaru siap — muat ulang halaman untuk memperbarui.");
+                }
+              });
+            });
+          })
+          .catch(() => {
+            // Keep app functional even if SW fails in restricted browsers
+          });
+      });
+    }
   }
 
   document.addEventListener("DOMContentLoaded", () => {

@@ -6,9 +6,13 @@
   <title>Peta Digital Desa Muncang — Sodonghilir, Tasikmalaya</title>
   <meta name="description" content="Peta interaktif Desa Muncang, Kecamatan Sodonghilir, Kabupaten Tasikmalaya. Peta tematik 9 dusun, topografi, jaringan jalan, aliran sungai, dan fasilitas desa.">
   <meta name="theme-color" content="#142B44">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Peta Muncang">
   <link rel="icon" type="image/svg+xml" href="assets/icon-muncang.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -620,6 +624,14 @@
       <div class="info-modal-footer">
         <button type="button" class="btn-outline" id="infoSuggestBtn">Usulkan Lokasi</button>
         <button type="button" class="btn-primary" id="infoPrintBtn">Cetak Peta PDF</button>
+        <button type="button" class="btn-outline info-install-btn" id="installPwaBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="7" y="2" width="10" height="20" rx="2"></rect>
+            <line x1="12" y1="7" x2="12" y2="14"></line>
+            <polyline points="9 11 12 14 15 11"></polyline>
+          </svg>
+          <span id="installPwaLabel">Pasang Aplikasi di HP</span>
+        </button>
       </div>
     </div>
   </div>
