@@ -6,14 +6,16 @@ Sistem Informasi Geografis (Web GIS) berbasis web untuk **Desa Muncang, Kecamata
 
 ```text
 peta-desa-muncang/
-├── index.html                        # Halaman utama Web GIS publik
+├── index.html                        # Halaman utama Web GIS publik (dukungan PWA)
 ├── kelola.html                       # Pengelola data GeoJSON (dilindungi sandi, tidak ditautkan di publik)
+├── manifest.webmanifest              # Manifest aplikasi web progresif (PWA)
+├── sw.js                             # Service Worker offline-first (precache shell, data & tile peta)
 ├── css/
 │   ├── styles.css                    # Gaya responsif desktop, mobile & cetak A4/A3 kartografi
 │   └── kelola.css                    # Gaya halaman pengelola data
 ├── js/
 │   ├── config.js                     # Konfigurasi basemap (OSM/Topo/Satelit), kategori, tematik & WA admin
-│   ├── app.js                        # Logika peta interaktif Leaflet, tematik, terdekat, usulan & cetak PDF
+│   ├── app.js                        # Logika peta interaktif Leaflet, tematik, Cek Wilayah, usulan & cetak PDF
 │   └── kelola.js                     # Editor GeoJSON statis (auto-dusun, pratinjau foto, gabung usulan)
 ├── vendor/
 │   └── leaflet/                      # Salinan aset Leaflet 1.9.4 (lokal, tanpa CDN)
@@ -21,11 +23,15 @@ peta-desa-muncang/
 │   ├── batas-desa-muncang.geojson    # Poligon batas administrasi desa (BIG Verifikasi Teknis 2023)
 │   ├── batas-dusun-muncang.geojson   # 9 dusun (OSM 2018 selaras BIG 2023) + Kawil, RW/RT, pendidikan/kesehatan 2026 & DEM
 │   ├── profil-desa-muncang.json      # Profil Desa Muncang Tahun 2026 (demografi, BUMDesa, potensi, infrastruktur, perangkat & BPD)
-│   ├── jalan-muncang.geojson         # Jaringan jalan desa 21,42 km (OSM v0.6 dipotong batas BIG 2023)
-│   ├── sungai-muncang.geojson        # Aliran Sungai Ci Longgan 3,50 km (OSM v0.6 dipotong batas BIG 2023)
-│   └── lokasi-desa.geojson           # 33+ titik fasilitas, sekolah, masjid, UMKM, wisata & infrastruktur
+│   ├── jalan-muncang.geojson         # Jaringan jalan desa 21,37 km geodesik WGS84 (OSM v0.6 dipotong batas BIG 2023)
+│   ├── sungai-muncang.geojson        # Aliran Sungai Ci Longgan 3,50 km geodesik WGS84 (OSM v0.6 dipotong batas BIG 2023)
+│   └── lokasi-desa.geojson           # 41 titik fasilitas, sekolah, masjid, ekonomi/UMKM, wisata & infrastruktur
 ├── assets/
-│   ├── icon-muncang.svg              # Ikon & emblem peta
+│   ├── icon-muncang.svg              # Ikon & emblem peta vektor
+│   ├── icon-192.png                  # Ikon PWA 192x192
+│   ├── icon-512.png                  # Ikon PWA 512x512
+│   ├── icon-maskable-512.png         # Ikon PWA maskable Android 512x512
+│   ├── apple-touch-icon.png          # Ikon layar utama iOS 180x180
 │   ├── qr-peta-muncang.svg           # QR Code statis vektor menuju peta-muncang.vedora.my.id
 │   └── foto/                         # Foto lapangan terkompresi (.webp / .jpg)
 └── README.md
@@ -51,8 +57,8 @@ Semua titik lokasi disimpan di `data/lokasi-desa.geojson` dalam format GeoJSON s
 
 Untuk pengelola data (tim KKN / perangkat desa), tersedia alat bantu visual terpisah pada halaman `kelola.html` (dilindungi kata sandi dan tidak ditautkan di tampilan publik). File usulan lokasi `.geojson` yang dikirim warga lewat fitur **Usulkan Lokasi** dapat langsung dimuat lewat tombol **Impor** di `kelola.html` untuk digabungkan ke daftar lokasi tanpa menimpa data lama. Perubahan baru akan tampil di website setelah file `data/lokasi-desa.geojson` hasil ekspor diunggah ke repository GitHub oleh pemegang akses.
 
-### Mengaktifkan Peta Tematik Kependudukan & Nomor WA Admin
-- **Data Penduduk per Dusun:** Isi angka resmi dari Pemerintah Desa pada properti `penduduk` (dan `kk`) untuk masing-masing dusun di `data/batas-dusun-muncang.geojson`. Begitu terisi, opsi peta tematik **Penduduk** akan otomatis muncul di menu Filter.
+### Memperbarui Data Sensus Penduduk per Dusun & Nomor WA Admin
+- **Data Penduduk per Dusun:** Mode peta tematik **Penduduk** dan **Kepadatan** saat ini sudah aktif menggunakan estimasi proporsional dari 5.887 jiwa / 36 RT resmi Profil Desa 2026. Untuk menggantinya dengan sensus pasti per dusun, isi properti `penduduk` (dan `kk`) pada masing-masing dusun di `data/batas-dusun-muncang.geojson`; tampilan otomatis beralih dari label estimasi (`±`) ke angka pasti.
 - **Nomor WhatsApp Pengelola:** Isi `adminWhatsapp` di `js/config.js` (format `628xxx`) agar tombol **Kirim via WhatsApp** pada fitur **Usulkan Lokasi** langsung menuju chat admin desa/tim KKN.
 
 ### Skema Atribut Setiap Titik (`properties`)

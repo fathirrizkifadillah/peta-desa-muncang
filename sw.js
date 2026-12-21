@@ -4,7 +4,7 @@
    GeoJSON/JSON Desa Muncang agar tetap berjalan saat sinyal desa lemah/offline.
    ========================================================================== */
 
-const VERSION = "v1";
+const VERSION = "v2";
 const SHELL_CACHE = `muncang-shell-${VERSION}`;
 const DATA_CACHE = `muncang-data-${VERSION}`;
 const TILE_CACHE = `muncang-tiles-${VERSION}`;

@@ -2,8 +2,9 @@
   "type": "FeatureCollection",
   "name": "lokasi_desa_muncang",
   "metadata": {
-    "status": "terverifikasi-osm-kemendikdasmen",
-    "catatan": "Seluruh 33 titik pada file ini berasal dari footprint bangunan & jembatan tercatat OpenStreetMap serta referensi Kemendikdasmen (tanpa titik perkiraan/tebakan). Kategori UMKM & Pariwisata akan dilengkapi dari survei lapangan KKN."
+    "status": "terverifikasi-referensi-publik-dan-profil-2026",
+    "total_features": 41,
+    "catatan": "41 titik lokasi desa (40 referensi publik tercatat dari OpenStreetMap, Kemendikdasmen, Google Maps & Profil Desa Muncang 2026; 1 titik estimasi pra-KKN untuk BUM Desa Mekar Mandiri). Verifikasi GPS lapangan, foto fasilitas, serta pelengkapan Posyandu/PAUD/UMKM akan diperbarui bersama Pemerintah Desa Muncang."
   },
   "features": [
     {

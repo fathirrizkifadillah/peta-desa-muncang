@@ -2850,7 +2850,7 @@
     dom.printMetaContent.innerHTML = `
       Profil Desa Muncang 2026 (9 Dusun, 18 RW, 36 RT; 5.887 jiwa, 2.002 KK; luas profil 926,5 ha).
       Batas Administrasi: BIG Verifikasi Teknis 2023 (BA 31.2/PBW/IGD.04.05/8/2023, poligon 8,97 km²).
-      Jalan (21,42 km), Sungai Ci Longgan (3,50 km), Elevasi Copernicus DEM (250–731 mdpl). Peta dasar: ${escapeHtml(basemapLabel)}.
+      Jalan (21,37 km), Sungai Ci Longgan (3,50 km), Elevasi Copernicus DEM (250–731 mdpl). Peta dasar: ${escapeHtml(basemapLabel)}.
       Dicetak ${escapeHtml(dateStr)} — KKN Universitas Siliwangi &amp; Pemerintah Desa Muncang.
     `;
   }
