@@ -14,11 +14,15 @@ peta-desa-muncang/
 │   ├── styles.css                    # Gaya responsif desktop, mobile & cetak A4/A3 kartografi
 │   └── kelola.css                    # Gaya halaman pengelola data
 ├── js/
-│   ├── config.js                     # Konfigurasi basemap (OSM/Topo/Satelit), kategori, tematik & WA admin
+│   ├── config.js                     # Konfigurasi basemap (OSM/Topo/Satelit), kategori, tematik, WA & Worker URL
 │   ├── app.js                        # Logika peta interaktif Leaflet, tematik, Cek Wilayah, usulan & cetak PDF
-│   └── kelola.js                     # Editor GeoJSON statis (auto-dusun, pratinjau foto, gabung usulan)
+│   └── kelola.js                     # Dasbor pengelola 4-tab (Lokasi+Foto WebP, 9 Dusun, Profil & Publikasi 1-Klik)
 ├── vendor/
 │   └── leaflet/                      # Salinan aset Leaflet 1.9.4 (lokal, tanpa CDN)
+├── worker/
+│   ├── index.js                      # Cloudflare Worker gratis (Rp 0, 0 auto-pause) untuk auto-publish atomik ke GitHub
+│   ├── wrangler.toml                 # Konfigurasi deploy Wrangler Cloudflare Workers (tanpa secret)
+│   └── README.md                     # Panduan pasang Cloudflare Worker & Fine-Grained Token (± 5 menit)
 ├── data/
 │   ├── batas-desa-muncang.geojson    # Poligon batas administrasi desa (BIG Verifikasi Teknis 2023)
 │   ├── batas-dusun-muncang.geojson   # 9 dusun (OSM 2018 selaras BIG 2023) + Kawil, RW/RT, pendidikan/kesehatan 2026 & DEM
@@ -55,7 +59,9 @@ Lalu buka alamat lokal yang ditampilkan di browser (misalnya `http://localhost:8
 
 Semua titik lokasi disimpan di `data/lokasi-desa.geojson` dalam format GeoJSON standar (`EPSG:4326` / WGS 84). Kode website tidak perlu diubah saat menambah atau mengedit lokasi.
 
-Untuk pengelola data (tim KKN / perangkat desa), tersedia alat bantu visual terpisah pada halaman `kelola.html` (dilindungi kata sandi dan tidak ditautkan di tampilan publik). File usulan lokasi `.geojson` yang dikirim warga lewat fitur **Usulkan Lokasi** dapat langsung dimuat lewat tombol **Impor** di `kelola.html` untuk digabungkan ke daftar lokasi tanpa menimpa data lama. Perubahan baru akan tampil di website setelah file `data/lokasi-desa.geojson` hasil ekspor diunggah ke repository GitHub oleh pemegang akses.
+Untuk pengelola data (tim KKN / Operator Desa), tersedia dasbor visual terpisah pada halaman `kelola.html` (dilindungi kata sandi dan tidak ditautkan di tampilan publik) yang mencakup 4 tab: **Lokasi** (dengan kompresi foto lapangan WebP otomatis), **9 Dusun** (Kawil, RW/RT, sensus penduduk & sarana), **Profil Desa**, serta **Publikasi**.
+
+Agar Operator Desa dapat menekan **Publikasikan ke Website** dalam 1 klik tanpa menyentuh GitHub (Rp 0/bulan, tanpa *auto-pause*), pasang Cloudflare Worker di folder `worker/` mengikuti panduan pada [worker/README.md](worker/README.md) lalu isi `adminApiUrl` pada `js/config.js`. Bila Worker belum dipasang atau sedang offline, seluruh file tetap dapat diunduh manual dari tab **Publikasi**.
 
 ### Memperbarui Data Sensus Penduduk per Dusun & Nomor WA Admin
 - **Data Penduduk per Dusun:** Mode peta tematik **Penduduk** dan **Kepadatan** saat ini sudah aktif menggunakan estimasi proporsional dari 5.887 jiwa / 36 RT resmi Profil Desa 2026. Untuk menggantinya dengan sensus pasti per dusun, isi properti `penduduk` (dan `kk`) pada masing-masing dusun di `data/batas-dusun-muncang.geojson`; tampilan otomatis beralih dari label estimasi (`±`) ke angka pasti.

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Pengelola Data Lokasi — Peta Digital Desa Muncang</title>
+  <title>Dasbor Pengelola — Peta Digital Desa Muncang</title>
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#142B44">
   <link rel="icon" type="image/svg+xml" href="assets/icon-muncang.svg">
@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="css/kelola.css">
 </head>
 <body>
-  <!-- Password Gate Screen (shown before editor unlocks) -->
+  <!-- Password Gate Screen -->
   <div class="auth-gate" id="authGate">
     <div class="auth-card" role="region" aria-labelledby="authTitle">
       <div class="auth-emblem" aria-hidden="true">
@@ -36,12 +36,13 @@
           />
         </svg>
       </div>
-      <h1 class="auth-title" id="authTitle">Akses Pengelola Data</h1>
-      <p class="auth-subtitle">Masukkan kata sandi pengelola untuk membuka editor lokasi Peta Digital Desa Muncang.</p>
+      <h1 class="auth-title" id="authTitle">Dasbor Pengelola Peta</h1>
+      <p class="auth-subtitle" id="authSubtitle">Masuk sebagai Operator Desa atau tim pengelola untuk memperbarui lokasi, data 9 dusun, foto lapangan, dan Profil Desa Muncang.</p>
+      <p class="auth-mode-note" id="authModeNote" hidden></p>
 
       <form id="authForm" class="auth-form" novalidate>
         <div class="form-group">
-          <label for="authPasswordInput">Kata Sandi</label>
+          <label for="authPasswordInput">Kata sandi pengelola</label>
           <div class="password-wrap">
             <input
               type="password"
@@ -62,196 +63,493 @@
 
         <p class="form-error" id="authErrorMsg" role="alert" hidden></p>
 
-        <button type="submit" class="btn-primary auth-submit-btn">Buka Pengelola Data</button>
+        <button type="submit" class="btn-primary auth-submit-btn" id="authSubmitBtn">Masuk Pengelola</button>
       </form>
 
       <a href="index.html" class="auth-back-link">Kembali ke Peta Publik</a>
     </div>
   </div>
 
+  <!-- Main Admin Desk -->
   <div class="editor-shell" id="editorShell" hidden>
-    <!-- Left Workspace Rail -->
-    <aside class="editor-rail" aria-label="Formulir dan daftar pengelola data lokasi">
+    <aside class="editor-rail" aria-label="Panel pengelola data Desa Muncang">
       <header class="editor-header">
         <div class="header-top">
           <a href="index.html" class="back-link">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="15 18 9 12 15 6"></polyline>
             </svg>
             <span>Peta Publik</span>
           </a>
+
           <div class="header-top-right">
-            <span class="dirty-badge" id="dirtyBadge" hidden>Ada perubahan</span>
-            <button type="button" class="lock-btn" id="lockEditorBtn" title="Kunci halaman pengelola">Kunci</button>
+            <button type="button" class="conn-pill" id="connStatusPill" title="Lihat pengaturan publikasi">
+              <span class="conn-dot" aria-hidden="true"></span>
+              <span id="connStatusLabel">Mode lokal</span>
+            </button>
+            <button type="button" class="lock-btn" id="lockEditorBtn" title="Keluar & kunci halaman pengelola">Keluar</button>
           </div>
         </div>
 
-        <h1 class="editor-title">Pengelola Data Desa Muncang</h1>
-        <p class="editor-subtitle">Tambah, geser, atau perbarui titik lokasi lalu ekspor ke file <code>lokasi-desa.geojson</code>.</p>
+        <h1 class="editor-title">Dasbor Peta Desa Muncang</h1>
 
-        <div class="export-bar">
-          <button type="button" class="btn-primary" id="downloadGeojsonBtn">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-              <polyline points="7 10 12 15 17 10"></polyline>
-              <line x1="12" y1="15" x2="12" y2="3"></line>
-            </svg>
-            <span>Unduh GeoJSON</span>
+        <div class="publish-bar">
+          <span class="pending-summary" id="pendingSummary">Semua data sinkron dengan file saat ini.</span>
+          <button type="button" class="btn-primary publish-cta" id="headerPublishBtn" disabled>
+            <span id="headerPublishLabel">Publikasikan</span>
           </button>
-          <button type="button" class="btn-outline" id="copyGeojsonBtn">Salin JSON</button>
-          <label class="btn-outline import-label" for="importFileInput" title="Muat file GeoJSON dari komputer">
-            <span>Impor</span>
-            <input type="file" id="importFileInput" accept=".geojson,.json,application/geo+json,application/json" hidden>
-          </label>
         </div>
       </header>
 
-      <!-- Mode Tabs -->
-      <div class="editor-tabs" role="tablist" aria-label="Navigasi editor">
-        <button type="button" class="editor-tab is-active" role="tab" id="tabList" aria-selected="true" aria-controls="panelList">
-          Daftar Titik
+      <!-- 4-Tab Navigation -->
+      <nav class="editor-tabs" role="tablist" aria-label="Bagian dasbor pengelola">
+        <button type="button" class="editor-tab is-active" role="tab" id="tabLokasi" aria-selected="true" aria-controls="panelLokasi">
+          <span>Lokasi</span>
           <span class="tab-pill" id="listCountBadge">0</span>
         </button>
-        <button type="button" class="editor-tab" role="tab" id="tabForm" aria-selected="false" aria-controls="panelForm">
-          <span id="formTabLabel">Tambah / Edit</span>
+        <button type="button" class="editor-tab" role="tab" id="tabDusun" aria-selected="false" aria-controls="panelDusun">
+          <span>9 Dusun</span>
         </button>
-      </div>
+        <button type="button" class="editor-tab" role="tab" id="tabProfil" aria-selected="false" aria-controls="panelProfil">
+          <span>Profil</span>
+        </button>
+        <button type="button" class="editor-tab" role="tab" id="tabPublikasi" aria-selected="false" aria-controls="panelPublikasi">
+          <span>Publikasi</span>
+          <span class="tab-dirty-dot" id="publikasiDirtyDot" hidden aria-hidden="true"></span>
+        </button>
+      </nav>
 
       <!-- Scrollable Workspace Body -->
-      <div class="editor-body">
-        <!-- Panel 1: Existing Points List -->
-        <section id="panelList" role="tabpanel" aria-labelledby="tabList">
-          <div class="list-toolbar">
-            <label for="listSearchInput" class="sr-only">Cari titik lokasi</label>
-            <input type="search" id="listSearchInput" class="field-input" placeholder="Cari nama atau kampung...">
-            <button type="button" class="btn-accent" id="newPointBtn">+ Titik Baru</button>
+      <div class="editor-body" id="editorBody">
+        <!-- TAB 1: LOKASI DESA -->
+        <section id="panelLokasi" role="tabpanel" aria-labelledby="tabLokasi">
+          <div id="lokasiListView">
+            <div class="list-toolbar">
+              <label for="listSearchInput" class="sr-only">Cari titik lokasi</label>
+              <input type="search" id="listSearchInput" class="field-input" placeholder="Cari nama, kampung, atau dusun...">
+              <button type="button" class="btn-accent" id="newPointBtn">+ Titik Baru</button>
+            </div>
+
+            <div class="list-subbar">
+              <label for="listCategoryFilter" class="sr-only">Filter kategori</label>
+              <select id="listCategoryFilter" class="field-input field-select-compact"></select>
+              <label class="btn-outline btn-compact import-label" for="quickImportInput" title="Gabungkan file usulan warga (.geojson)">
+                <span>Impor Usulan</span>
+                <input type="file" id="quickImportInput" accept=".geojson,.json,application/geo+json,application/json" hidden>
+              </label>
+            </div>
+
+            <ul class="point-list" id="pointList"></ul>
+            <p class="list-empty" id="listEmptyMsg" hidden>Tidak ada titik yang cocok dengan filter saat ini.</p>
           </div>
 
-          <ul class="point-list" id="pointList"></ul>
-          <p class="list-empty" id="listEmptyMsg" hidden>Tidak ada titik yang cocok dengan pencarian.</p>
+          <div id="lokasiFormView" hidden>
+            <div class="subview-head">
+              <button type="button" class="subview-back" id="backToListBtn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+                <span>Daftar Lokasi</span>
+              </button>
+              <h2 class="subview-title" id="formViewTitle">Titik Lokasi Baru</h2>
+            </div>
 
-          <details class="guide-box">
-            <summary>Cara menerapkan perubahan ke website (3 langkah)</summary>
-            <ol>
-              <li>Tambah atau edit titik lokasi pada halaman ini (klik peta untuk memilih koordinat, lalu klik <strong>Simpan Titik</strong>).</li>
-              <li>Klik tombol <strong>Unduh GeoJSON</strong> untuk menyimpan file <code>lokasi-desa.geojson</code> baru.</li>
-              <li>Buka repository GitHub proyek → masuk ke folder <code>data/</code> → ganti isi file <code>lokasi-desa.geojson</code> dan commit. Website akan otomatis terbarui dalam 1–2 menit.</li>
-            </ol>
-          </details>
+            <div class="coord-hint-box">
+              Klik langsung pada peta (atau geser pin oranye di citra satelit) untuk menentukan posisi titik secara akurat.
+            </div>
+
+            <div class="outside-warning" id="outsideWarning" role="alert" hidden>
+              Koordinat berada di luar batas poligon BIG Desa Muncang. Periksa kembali posisi pin pada peta.
+            </div>
+
+            <form id="locationForm" class="loc-form" novalidate>
+              <input type="hidden" id="fieldId">
+
+              <div class="form-group">
+                <label for="fieldNama">Nama lokasi <span class="req">*</span></label>
+                <input type="text" id="fieldNama" class="field-input" required placeholder="Contoh: Posyandu Melati Cipende">
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="fieldKategori">Kategori <span class="req">*</span></label>
+                  <select id="fieldKategori" class="field-input" required></select>
+                </div>
+                <div class="form-group">
+                  <label for="fieldStatus">Status data</label>
+                  <select id="fieldStatus" class="field-input">
+                    <option value="terverifikasi_lapangan">Terverifikasi Lapangan</option>
+                    <option value="publik_tercatat">Data Referensi Resmi</option>
+                    <option value="estimasi_pra_kkn">Titik Estimasi Pra-KKN</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="fieldSubkategori">Jenis / subkategori</label>
+                  <input type="text" id="fieldSubkategori" class="field-input" placeholder="Contoh: Posyandu / Meubel">
+                </div>
+                <div class="form-group">
+                  <label for="fieldDusun">Kampung / Dusun</label>
+                  <input type="text" id="fieldDusun" class="field-input" placeholder="Contoh: Kp. Cipende (Dusun Cipende)">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <div class="label-inline">
+                  <label for="fieldLat">Koordinat WGS 84 <span class="req">*</span></label>
+                  <button type="button" class="mini-link-btn" id="useMyGpsBtn">Ambil GPS saya</button>
+                </div>
+                <div class="form-row-2">
+                  <input type="number" step="any" id="fieldLat" class="field-input is-tabular" required placeholder="Lintang (-7.4580)">
+                  <input type="number" step="any" id="fieldLng" class="field-input is-tabular" required placeholder="Bujur (108.0828)">
+                </div>
+                <span class="detected-dusun-hint" id="detectedDusunHint" hidden></span>
+              </div>
+
+              <div class="form-group">
+                <label for="fieldAlamat">Alamat lengkap</label>
+                <input type="text" id="fieldAlamat" class="field-input" placeholder="Kp. ..., RT/RW, Desa Muncang, Kec. Sodonghilir">
+              </div>
+
+              <div class="form-group">
+                <label for="fieldDeskripsi">Deskripsi singkat</label>
+                <textarea id="fieldDeskripsi" class="field-input field-textarea" rows="3" placeholder="Layanan, produk unggulan, atau patokan menuju lokasi..."></textarea>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="fieldKontak">WhatsApp / telepon</label>
+                  <input type="text" id="fieldKontak" class="field-input is-tabular" placeholder="0812xxxxxxxx">
+                </div>
+                <div class="form-group">
+                  <label for="fieldJam">Jam operasional</label>
+                  <input type="text" id="fieldJam" class="field-input" placeholder="Senin–Jumat, 08.00–15.00">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <div class="label-inline">
+                  <label for="fieldFoto">Foto lapangan</label>
+                  <button type="button" class="mini-link-btn is-danger" id="clearPhotoBtn" hidden>Hapus foto</button>
+                </div>
+                <div class="photo-upload-row">
+                  <label class="btn-outline photo-picker-btn" for="photoFileInput">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                      <circle cx="8.5" cy="10.5" r="1.5"></circle>
+                      <polyline points="21 15 16 10 5 19"></polyline>
+                    </svg>
+                    <span>Pilih Foto (Otomatis Kompres WebP)</span>
+                    <input type="file" id="photoFileInput" accept="image/*" hidden>
+                  </label>
+                </div>
+                <input type="text" id="fieldFoto" class="field-input" placeholder="assets/foto/nama-lokasi.webp (terisi otomatis)">
+                <div class="photo-preview-wrap" id="photoPreviewWrap" hidden>
+                  <img src="" alt="Pratinjau foto lokasi" id="photoPreviewImg" class="photo-preview-img">
+                  <span class="photo-preview-status" id="photoPreviewStatus"></span>
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="fieldSumber">Sumber data</label>
+                  <input type="text" id="fieldSumber" class="field-input" placeholder="Survei Lapangan / Operator Desa">
+                </div>
+                <div class="form-group">
+                  <label for="fieldTanggal">Tanggal survei</label>
+                  <input type="date" id="fieldTanggal" class="field-input is-tabular">
+                </div>
+              </div>
+
+              <p class="form-error" id="formErrorMsg" role="alert" hidden></p>
+
+              <div class="form-actions">
+                <button type="submit" class="btn-primary" id="savePointBtn">Simpan Draf Titik</button>
+                <button type="button" class="btn-outline" id="cancelFormBtn">Batal</button>
+                <button type="button" class="btn-danger" id="deletePointBtn" hidden>Hapus</button>
+              </div>
+            </form>
+          </div>
         </section>
 
-        <!-- Panel 2: Add / Edit Point Form -->
-        <section id="panelForm" role="tabpanel" aria-labelledby="tabForm" hidden>
-          <div class="coord-hint-box" id="coordHintBox">
-            Klik langsung pada peta (atau geser pin oranye) untuk menentukan titik koordinat secara akurat di atas citra satelit.
+        <!-- TAB 2: DATA 9 DUSUN -->
+        <section id="panelDusun" role="tabpanel" aria-labelledby="tabDusun" hidden>
+          <div id="dusunListView">
+            <div class="coord-hint-box">
+              Pilih dusun dari daftar atau klik langsung poligon dusun di peta untuk memperbarui nama Kepala Wilayah, RW/RT, sensus penduduk pasti, dan jumlah sarana pendidikan/kesehatan.
+            </div>
+            <ul class="dusun-list" id="dusunList"></ul>
           </div>
 
-          <div class="outside-warning" id="outsideWarning" role="alert" hidden>
-            Koordinat berada di luar batas poligon Desa Muncang. Periksa kembali posisi pin pada peta.
+          <div id="dusunFormView" hidden>
+            <div class="subview-head">
+              <button type="button" class="subview-back" id="backToDusunListBtn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+                <span>Daftar 9 Dusun</span>
+              </button>
+              <h2 class="subview-title" id="dusunFormTitle">Dusun</h2>
+            </div>
+
+            <div class="spatial-meta-grid" id="dusunSpatialMeta"></div>
+
+            <form id="dusunForm" class="loc-form" novalidate>
+              <div class="form-group">
+                <label for="dusunFieldKawil">Kepala Wilayah (Kawil) <span class="req">*</span></label>
+                <input type="text" id="dusunFieldKawil" class="field-input" required>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="dusunFieldRw">Jumlah RW</label>
+                  <input type="number" min="0" id="dusunFieldRw" class="field-input is-tabular" required>
+                </div>
+                <div class="form-group">
+                  <label for="dusunFieldRt">Jumlah RT</label>
+                  <input type="number" min="0" id="dusunFieldRt" class="field-input is-tabular" required>
+                </div>
+              </div>
+
+              <fieldset class="field-group-box">
+                <legend>Sensus Penduduk Pasti (opsional)</legend>
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="dusunFieldPenduduk">Jumlah jiwa pasti</label>
+                    <input type="number" min="0" id="dusunFieldPenduduk" class="field-input is-tabular" placeholder="Kosong = estimasi RT">
+                  </div>
+                  <div class="form-group">
+                    <label for="dusunFieldKk">Jumlah KK pasti</label>
+                    <input type="number" min="0" id="dusunFieldKk" class="field-input is-tabular" placeholder="Kosong = estimasi RT">
+                  </div>
+                </div>
+                <p class="field-helper" id="dusunPopHelper"></p>
+              </fieldset>
+
+              <fieldset class="field-group-box">
+                <legend>Sarana Pendidikan Resmi (unit)</legend>
+                <div class="compact-num-grid">
+                  <div class="form-group">
+                    <label for="dusunEduPaud">PAUD/RA</label>
+                    <input type="number" min="0" id="dusunEduPaud" class="field-input is-tabular">
+                  </div>
+                  <div class="form-group">
+                    <label for="dusunEduMda">MDA/TKA</label>
+                    <input type="number" min="0" id="dusunEduMda" class="field-input is-tabular">
+                  </div>
+                  <div class="form-group">
+                    <label for="dusunEduSd">SD/MI</label>
+                    <input type="number" min="0" id="dusunEduSd" class="field-input is-tabular">
+                  </div>
+                  <div class="form-group">
+                    <label for="dusunEduSltp">SLTP/MTs</label>
+                    <input type="number" min="0" id="dusunEduSltp" class="field-input is-tabular">
+                  </div>
+                  <div class="form-group">
+                    <label for="dusunEduSmk">SMK</label>
+                    <input type="number" min="0" id="dusunEduSmk" class="field-input is-tabular">
+                  </div>
+                </div>
+              </fieldset>
+
+              <fieldset class="field-group-box">
+                <legend>Sarana Kesehatan Resmi (unit)</legend>
+                <div class="compact-num-grid">
+                  <div class="form-group">
+                    <label for="dusunHltPosyandu">Posyandu</label>
+                    <input type="number" min="0" id="dusunHltPosyandu" class="field-input is-tabular">
+                  </div>
+                  <div class="form-group">
+                    <label for="dusunHltPustu">Pustu</label>
+                    <input type="number" min="0" id="dusunHltPustu" class="field-input is-tabular">
+                  </div>
+                  <div class="form-group">
+                    <label for="dusunHltBidan">Bidan</label>
+                    <input type="number" min="0" id="dusunHltBidan" class="field-input is-tabular">
+                  </div>
+                  <div class="form-group">
+                    <label for="dusunHltParaji">Paraji</label>
+                    <input type="number" min="0" id="dusunHltParaji" class="field-input is-tabular">
+                  </div>
+                </div>
+              </fieldset>
+
+              <p class="form-error" id="dusunFormError" role="alert" hidden></p>
+
+              <div class="form-actions">
+                <button type="submit" class="btn-primary">Simpan Data Dusun</button>
+                <button type="button" class="btn-outline" id="cancelDusunBtn">Batal</button>
+              </div>
+            </form>
           </div>
+        </section>
 
-          <form id="locationForm" class="loc-form" novalidate>
-            <input type="hidden" id="fieldId">
-
-            <div class="form-group">
-              <label for="fieldNama">Nama Lokasi <span class="req">*</span></label>
-              <input type="text" id="fieldNama" class="field-input" required placeholder="Contoh: Kantor Desa Muncang">
-            </div>
-
-            <div class="form-row-2">
-              <div class="form-group">
-                <label for="fieldKategori">Kategori <span class="req">*</span></label>
-                <select id="fieldKategori" class="field-input" required></select>
-              </div>
-              <div class="form-group">
-                <label for="fieldStatus">Status Data</label>
-                <select id="fieldStatus" class="field-input">
-                  <option value="terverifikasi_lapangan">Terverifikasi Lapangan</option>
-                  <option value="publik_tercatat">Data Referensi Resmi</option>
-                  <option value="estimasi_pra_kkn">Titik Estimasi Pra-KKN</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="form-row-2">
-              <div class="form-group">
-                <label for="fieldSubkategori">Subkategori / Jenis</label>
-                <input type="text" id="fieldSubkategori" class="field-input" placeholder="Contoh: Masjid Jami / Warung">
-              </div>
-              <div class="form-group">
-                <label for="fieldDusun">Kampung / Dusun</label>
-                <input type="text" id="fieldDusun" class="field-input" placeholder="Contoh: Kp. Parakantilu">
-              </div>
-            </div>
-
-            <div class="form-group">
-              <div class="label-inline">
-                <label for="fieldLat">Koordinat (WGS 84) <span class="req">*</span></label>
-                <button type="button" class="mini-link-btn" id="useMyGpsBtn">Ambil dari GPS saya</button>
+        <!-- TAB 3: PROFIL DESA -->
+        <section id="panelProfil" role="tabpanel" aria-labelledby="tabProfil" hidden>
+          <form id="profilForm" class="loc-form" novalidate>
+            <fieldset class="field-group-box">
+              <legend>Identitas &amp; Pimpinan Desa</legend>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="profKades">Kepala Desa <span class="req">*</span></label>
+                  <input type="text" id="profKades" class="field-input" required>
+                </div>
+                <div class="form-group">
+                  <label for="profSekdes">Sekretaris Desa <span class="req">*</span></label>
+                  <input type="text" id="profSekdes" class="field-input" required>
+                </div>
               </div>
               <div class="form-row-2">
-                <input type="number" step="any" id="fieldLat" class="field-input is-tabular" required placeholder="Lintang (-7.4580)">
-                <input type="number" step="any" id="fieldLng" class="field-input is-tabular" required placeholder="Bujur (108.0828)">
+                <div class="form-group">
+                  <label for="profTahun">Tahun Profil</label>
+                  <input type="number" min="2020" max="2099" id="profTahun" class="field-input is-tabular">
+                </div>
+                <div class="form-group">
+                  <label for="profPeriodeDemo">Periode Demografi</label>
+                  <input type="text" id="profPeriodeDemo" class="field-input" placeholder="Akhir Tahun 2025">
+                </div>
               </div>
-              <span class="detected-dusun-hint" id="detectedDusunHint" hidden></span>
-            </div>
+            </fieldset>
 
-            <div class="form-group">
-              <label for="fieldAlamat">Alamat Lengkap</label>
-              <input type="text" id="fieldAlamat" class="field-input" placeholder="Kp. ..., RT/RW, Desa Muncang, Kec. Sodonghilir">
-            </div>
-
-            <div class="form-group">
-              <label for="fieldDeskripsi">Deskripsi Singkat</label>
-              <textarea id="fieldDeskripsi" class="field-input field-textarea" rows="3" placeholder="Informasi singkat mengenai fasilitas, layanan, atau produk UMKM..."></textarea>
-            </div>
-
-            <div class="form-row-2">
-              <div class="form-group">
-                <label for="fieldKontak">Nomor WhatsApp / Telepon</label>
-                <input type="text" id="fieldKontak" class="field-input is-tabular" placeholder="0812xxxxxxxx">
+            <fieldset class="field-group-box">
+              <legend>Kependudukan Desa</legend>
+              <div class="compact-num-grid is-3">
+                <div class="form-group">
+                  <label for="profLaki">Laki-laki</label>
+                  <input type="number" min="0" id="profLaki" class="field-input is-tabular">
+                </div>
+                <div class="form-group">
+                  <label for="profPerempuan">Perempuan</label>
+                  <input type="number" min="0" id="profPerempuan" class="field-input is-tabular">
+                </div>
+                <div class="form-group">
+                  <label for="profKk">Kepala Keluarga</label>
+                  <input type="number" min="0" id="profKk" class="field-input is-tabular">
+                </div>
               </div>
-              <div class="form-group">
-                <label for="fieldJam">Jam Operasional</label>
-                <input type="text" id="fieldJam" class="field-input" placeholder="Senin–Sabtu, 08.00–16.00">
-              </div>
-            </div>
+              <p class="computed-strip is-tabular" id="profDemoComputed"></p>
+            </fieldset>
 
-            <div class="form-group">
-              <label for="fieldFoto">Path File Foto (opsional)</label>
-              <input type="text" id="fieldFoto" class="field-input" placeholder="assets/foto/nama-file.webp">
-              <span class="field-helper">Simpan foto terkompresi (.webp/.jpg ~70 KB) ke folder <code>assets/foto/</code> di repository.</span>
-              <div class="photo-preview-wrap" id="photoPreviewWrap" hidden>
-                <img src="" alt="Pratinjau foto lokasi" id="photoPreviewImg" class="photo-preview-img">
-                <span class="photo-preview-status" id="photoPreviewStatus"></span>
+            <fieldset class="field-group-box">
+              <legend>Penggunaan Lahan (hektare)</legend>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="profDaratHa">Tanah darat (ha)</label>
+                  <input type="number" step="0.1" min="0" id="profDaratHa" class="field-input is-tabular">
+                </div>
+                <div class="form-group">
+                  <label for="profSawahHa">Tanah sawah (ha)</label>
+                  <input type="number" step="0.1" min="0" id="profSawahHa" class="field-input is-tabular">
+                </div>
+                <div class="form-group">
+                  <label for="profPerumahanHa">Perumahan (ha)</label>
+                  <input type="number" step="0.1" min="0" id="profPerumahanHa" class="field-input is-tabular">
+                </div>
+                <div class="form-group">
+                  <label for="profLainHa">Lain-lain (ha)</label>
+                  <input type="number" step="0.1" min="0" id="profLainHa" class="field-input is-tabular">
+                </div>
               </div>
-            </div>
+              <p class="computed-strip is-tabular" id="profLuasComputed"></p>
+            </fieldset>
 
-            <div class="form-row-2">
-              <div class="form-group">
-                <label for="fieldSumber">Sumber Data</label>
-                <input type="text" id="fieldSumber" class="field-input" placeholder="Survei Lapangan KKN UNSIL">
-              </div>
-              <div class="form-group">
-                <label for="fieldTanggal">Tanggal Survei</label>
-                <input type="date" id="fieldTanggal" class="field-input is-tabular">
-              </div>
-            </div>
+            <fieldset class="field-group-box">
+              <legend>Perangkat Desa (di luar 9 Kawil)</legend>
+              <div class="staff-rows" id="perangkatRows"></div>
+              <button type="button" class="btn-outline btn-compact" id="addPerangkatBtn">+ Tambah Perangkat</button>
+            </fieldset>
 
-            <p class="form-error" id="formErrorMsg" role="alert" hidden></p>
+            <fieldset class="field-group-box">
+              <legend>Badan Permusyawaratan Desa (BPD)</legend>
+              <div class="staff-rows" id="bpdRows"></div>
+              <button type="button" class="btn-outline btn-compact" id="addBpdBtn">+ Tambah Anggota BPD</button>
+            </fieldset>
+
+            <p class="form-error" id="profilFormError" role="alert" hidden></p>
 
             <div class="form-actions">
-              <button type="submit" class="btn-primary" id="savePointBtn">Simpan Titik</button>
-              <button type="button" class="btn-outline" id="cancelFormBtn">Batal</button>
-              <button type="button" class="btn-danger" id="deletePointBtn" hidden>Hapus</button>
+              <button type="submit" class="btn-primary">Simpan Draf Profil</button>
             </div>
           </form>
+        </section>
+
+        <!-- TAB 4: PUBLIKASI, WORKER & RIWAYAT -->
+        <section id="panelPublikasi" role="tabpanel" aria-labelledby="tabPublikasi" hidden>
+          <div class="pub-receipt" id="publishReceipt" role="status" hidden></div>
+
+          <section class="pub-section">
+            <h2 class="pub-heading">Perubahan Siap Dipublikasikan</h2>
+            <p class="pub-empty-note" id="pendingEmptyNote">Belum ada perubahan draf. Edit lokasi, data 9 dusun, atau profil desa terlebih dahulu.</p>
+            <ul class="pending-list" id="pendingFileList"></ul>
+
+            <div id="pubCommitBox" hidden>
+              <div class="form-group">
+                <label for="publishNoteInput">Catatan pembaruan (muncul di riwayat)</label>
+                <input type="text" id="publishNoteInput" class="field-input" maxlength="120" placeholder="Contoh: Tambah Posyandu Cipende & foto Kantor Desa">
+              </div>
+              <div class="form-actions">
+                <button type="button" class="btn-accent" id="publishNowBtn">Publikasikan ke Website</button>
+                <button type="button" class="btn-outline" id="discardDraftBtn">Batalkan Draf</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="pub-section">
+            <h2 class="pub-heading">Koneksi Publikasi Langsung (Cloudflare Worker)</h2>
+            <p class="field-helper">
+              Gratis Rp 0/bulan dan tidak pernah auto-pause. Pasang <code>worker/index.js</code> sekali di Cloudflare, lalu tempel URL-nya di <code>js/config.js</code> (atau uji di sini terlebih dahulu).
+            </p>
+            <div class="form-group">
+              <label for="workerUrlInput">URL Cloudflare Worker</label>
+              <input type="url" id="workerUrlInput" class="field-input" placeholder="https://peta-muncang-admin-api.akun.workers.dev">
+            </div>
+            <div class="pub-btn-row">
+              <button type="button" class="btn-primary btn-compact" id="saveWorkerUrlBtn">Simpan &amp; Uji Koneksi</button>
+              <button type="button" class="btn-outline btn-compact" id="clearWorkerUrlBtn">Gunakan Bawaan</button>
+            </div>
+            <p class="worker-status-msg" id="workerTestStatus" hidden></p>
+          </section>
+
+          <section class="pub-section">
+            <div class="pub-head-row">
+              <h2 class="pub-heading">Riwayat Publikasi GitHub</h2>
+              <button type="button" class="mini-link-btn" id="refreshHistoryBtn">Muat ulang</button>
+            </div>
+            <p class="field-helper" id="commitHistoryNote">Hubungkan Cloudflare Worker untuk melihat riwayat publikasi secara langsung.</p>
+            <ul class="commit-list" id="commitHistoryList"></ul>
+          </section>
+
+          <section class="pub-section">
+            <h2 class="pub-heading">Cadangan &amp; Ekspor Manual</h2>
+            <p class="field-helper">Bila sedang offline atau belum memasang Worker, semua data tetap dapat diunduh sebagai file JSON/GeoJSON untuk diunggah manual ke GitHub.</p>
+            <div class="backup-grid">
+              <button type="button" class="btn-outline btn-compact" id="dlLokasiBtn">Unduh Lokasi (.geojson)</button>
+              <button type="button" class="btn-outline btn-compact" id="dlDusunBtn">Unduh 9 Dusun (.geojson)</button>
+              <button type="button" class="btn-outline btn-compact" id="dlProfilBtn">Unduh Profil (.json)</button>
+              <button type="button" class="btn-outline btn-compact" id="copyGeojsonBtn">Salin JSON Lokasi</button>
+            </div>
+            <label class="btn-outline btn-compact import-label import-full" for="importFileInput">
+              <span>Impor / Gabungkan Usulan Warga (.geojson)</span>
+              <input type="file" id="importFileInput" accept=".geojson,.json,application/geo+json,application/json" hidden>
+            </label>
+
+            <details class="guide-box">
+              <summary>Panduan singkat untuk Operator Desa</summary>
+              <ol>
+                <li>Ubah titik lokasi, foto lapangan, nama Kawil, atau angka penduduk di tab <strong>Lokasi</strong>, <strong>9 Dusun</strong>, dan <strong>Profil</strong>.</li>
+                <li>Tekan tombol <strong>Publikasikan</strong> di bagian atas, tulis catatan singkat, lalu konfirmasi.</li>
+                <li>Semua perubahan masuk ke GitHub dalam 1 commit otomatis dan tayang di website publik dalam ±1 menit.</li>
+              </ol>
+            </details>
+          </section>
         </section>
       </div>
     </aside>
 
-    <!-- Right Interactive Picking Map -->
-    <main class="editor-map-stage" aria-label="Peta penentuan koordinat lokasi">
+    <!-- Right Interactive Map -->
+    <main class="editor-map-stage" aria-label="Peta interaktif penentuan koordinat dan pemilihan dusun">
       <div id="editorMap" class="editor-map"></div>
 
       <div class="editor-map-controls">
@@ -265,6 +563,32 @@
 
       <div class="editor-toast" id="editorToast" role="status" aria-live="polite" hidden></div>
     </main>
+  </div>
+
+  <!-- Publish Confirmation Modal -->
+  <div class="modal-backdrop" id="publishModalBackdrop" hidden>
+    <div class="publish-modal" role="dialog" aria-modal="true" aria-labelledby="publishModalTitle">
+      <div class="publish-modal-head">
+        <h2 id="publishModalTitle">Publikasikan Perubahan ke Website</h2>
+        <button type="button" class="modal-close-btn" id="closePublishModalBtn" aria-label="Tutup dialog publikasi">×</button>
+      </div>
+      <div class="publish-modal-body">
+        <p class="field-helper">File berikut akan disimpan ke repository GitHub dalam satu commit atomik dan langsung memperbarui peta publik:</p>
+        <ul class="pending-list" id="modalPendingList"></ul>
+
+        <div class="form-group">
+          <label for="modalCommitNote">Catatan pembaruan</label>
+          <input type="text" id="modalCommitNote" class="field-input" maxlength="120" placeholder="Jelaskan perubahan singkat...">
+        </div>
+
+        <p class="form-error" id="modalPublishError" role="alert" hidden></p>
+
+        <div class="form-actions">
+          <button type="button" class="btn-accent" id="confirmPublishBtn">Publikasikan Sekarang</button>
+          <button type="button" class="btn-outline" id="cancelPublishModalBtn">Batal</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script src="vendor/leaflet/leaflet.js"></script>

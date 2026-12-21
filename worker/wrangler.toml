@@ -1,0 +1,15 @@
+name = "peta-muncang-admin-api"
+main = "index.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+GITHUB_OWNER = "fathirrizkifadillah"
+GITHUB_REPO = "peta-desa-muncang"
+GITHUB_BRANCH = "main"
+ALLOWED_ORIGINS = "https://peta-muncang.vedora.my.id,http://localhost:8080,http://127.0.0.1:8080,http://localhost:3000,http://127.0.0.1:3000"
+
+# JANGAN TULIS RAHASIA DI FILE INI!
+# Daftarkan secret secara aman lewat CLI Wrangler atau Dashboard Cloudflare:
+#   npx wrangler secret put GITHUB_TOKEN
+#   npx wrangler secret put ADMIN_PASSWORD_HASH
+#   npx wrangler secret put SESSION_SECRET
