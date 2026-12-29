@@ -5,28 +5,11 @@
 
 window.MUNCANG_CONFIG = {
   publicUrl: "https://peta-muncang.vedora.my.id/",
-  // Opsional: isi URL Cloudflare Worker setelah deploy (lihat worker/README.md)
-  // untuk mengaktifkan publikasi 1-klik langsung ke GitHub dari halaman kelola.html.
-  // Contoh: "https://peta-muncang-admin-api.<subdomain>.workers.dev"
-  adminApiUrl: "",
   villageCenterRefId: "gov-kantor-desa-muncang",
-  // Endpoint Cloudflare Worker untuk publikasi otomatis 1-klik dari kelola.html ke GitHub.
-  // Contoh: "https://peta-muncang-admin-api.<subdomain>.workers.dev"
-  // Kosongkan ("") jika hanya memakai mode unduh GeoJSON manual (lihat panduan di worker/README.md).
-  adminApiUrl: "",
-  // Opsional: isi nomor WhatsApp admin desa / KKN (format 628xxx) agar Usulkan Lokasi
-  // langsung mengarah ke chat admin. Jika kosong, pengguna bebas memilih kontak tujuan di WhatsApp.
-  adminWhatsapp: "",
-  // Opsional (Gratis Rp 0): URL Cloudflare Worker dari folder worker/ agar kelola.html
-  // bisa mempublikasikan lokasi, data 9 dusun, profil desa & foto lapangan dalam 1 klik ke GitHub.
-  // Contoh: "https://peta-muncang-admin-api.<akun>.workers.dev"
-  adminApiUrl: "",
-  // URL Cloudflare Worker untuk publikasi otomatis 1-klik dari kelola.html ke GitHub
-  // (lihat panduan 5 menit di folder worker/README.md). Kosongkan untuk mode unduh manual.
-  adminApiUrl: "",
-  // Opsional: isi URL Cloudflare Worker (lihat folder worker/README.md) agar halaman admin
-  // kelola.html bisa langsung memublikasikan perubahan data & foto ke GitHub dalam 1 klik.
-  // Contoh: "https://peta-muncang-admin-api.akun-desa.workers.dev"
+  // Nomor WhatsApp Tim IT / Operator Desa Muncang (format 628xxx) untuk fitur Usulkan Lokasi.
+  adminWhatsapp: "6281321133177",
+  // Opsional (Gratis Rp 0): URL Cloudflare Worker (lihat folder worker/README.md) agar halaman admin
+  // kelola.html bisa memublikasikan perubahan data & foto dalam 1 klik ke GitHub.
   adminApiUrl: "",
 
   dataPaths: {
